@@ -12,7 +12,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .theme{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer}
 nav a{padding:9px 12px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;color:var(--muted)}
 nav a[aria-current=page]{background:var(--accent);color:var(--on)}
-main{padding-top:24px;padding-bottom:48px;min-height:70vh}
+main{padding-top:24px;padding-bottom:48px;min-height:calc(70vh / var(--z))}
 h1{font-size:clamp(28px,5vw,46px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;margin-bottom:12px}
 h1 em{font-style:normal;font-weight:700;color:var(--text);letter-spacing:-.01em}
 h2{font-size:20px;line-height:1.25}h3{font-size:18px;line-height:1.25}
@@ -169,7 +169,7 @@ header.open .burger i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 @media(max-width:380px){.brand b{font-size:14px}.book{padding:0 12px}}
 main{padding-top:28px}
 
-.hero2{position:relative;display:grid;align-items:end;min-height:min(calc(100svh - 110px),760px);margin:0 -16px;padding:0 16px;overflow:clip;isolation:isolate}
+.hero2{position:relative;display:grid;align-items:end;min-height:min(calc(calc(100svh / var(--z)) - 110px),760px);margin:0 -16px;padding:0 16px;overflow:clip;isolation:isolate}
 .hero-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:28px 0}
 .hero-title{font-size:clamp(40px,6.4vw,84px);line-height:1.02;margin:0;max-width:11ch}
 .hero-title em{display:inline;color:var(--accent)}
@@ -182,7 +182,7 @@ main{padding-top:28px}
   .hero2{grid-template-columns:1.15fr 1fr;align-items:center;padding:0 24px}
   .hero-copy{padding:40px 0 64px}
   .cut{align-self:end;width:min(36vw,430px)}
-  .cut img{max-height:calc(100svh - 120px);width:auto;margin:0 auto}
+  .cut img{max-height:calc(calc(100svh / var(--z)) - 120px);width:auto;margin:0 auto}
 }
 @media(max-width:859px){.hero2{min-height:0}.hero-copy{padding:20px 0 0}}
 
@@ -196,13 +196,13 @@ p.rise{display:block}
 .about2 .cv{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .about2 .cv li{background:var(--bg);backdrop-filter:none}
 
-.stack{display:grid;gap:10vh;margin-bottom:-26vh}
-.stack::after{content:"";height:24vh}
+.stack{display:grid;gap:calc(10vh / var(--z));margin-bottom:-26vh}
+.stack::after{content:"";height:calc(24vh / var(--z))}
 .step{position:sticky;top:calc(88px + var(--i)*62px);flex-direction:row;align-items:flex-start;gap:20px;padding:16px 28px 28px;min-height:170px;box-shadow:0 -1px 0 rgba(0,0,0,.02),0 18px 40px -24px rgba(0,0,0,.3)}
 .step:nth-child(2){background:#fff9f4}.step:nth-child(3){background:var(--soft)}
 .step-n{flex:none;font-family:var(--serif);font-size:52px;line-height:.85;padding-top:4px;color:var(--accent)}
 .step h3{font-size:22px;margin:8px 0 6px}.step p{font-size:16.5px;max-width:52ch}
-@media(max-width:600px){.stack{gap:8vh}.step{padding:14px 22px 22px;gap:14px}.step-n{font-size:46px}}
+@media(max-width:600px){.stack{gap:calc(8vh / var(--z))}.step{padding:14px 22px 22px;gap:14px}.step-n{font-size:46px}}
 
 @media(max-width:759px){
   .flips{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:6px 16px 18px;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -326,7 +326,7 @@ em,i,blockquote{font-style:normal}
 @media(max-width:859px){
   .hero2{display:grid;grid-template-columns:1fr;align-items:start;min-height:0}
   .cut{order:-1;width:auto;justify-self:center;margin-top:6px}
-  .cut img{height:min(46svh,400px);width:auto}
+  .cut img{height:min(calc(46svh / var(--z)),400px);width:auto}
     .hero-copy{padding:18px 0 8px}
 }
 .hero-copy .btn.ghost{background:var(--surface)}
@@ -336,12 +336,12 @@ em,i,blockquote{font-style:normal}
 .sig-w{flex:none;writing-mode:vertical-rl;font-weight:700;font-size:var(--sw);line-height:1;letter-spacing:.08em;white-space:nowrap;color:transparent;background:linear-gradient(180deg,rgba(229,100,16,.24),rgba(229,100,16,.08));-webkit-background-clip:text;background-clip:text;user-select:none;pointer-events:none;transform:translate3d(calc(var(--mx,0)*-14px),0,0)}
 .sig-l{transform:rotate(180deg) translate3d(calc(var(--mx,0)*14px),0,0)}
 .hero2{--sw:clamp(64px,7.4vw,112px)}
-@media(min-width:860px){.cut img{max-height:calc(100svh - 120px);width:auto}}
+@media(min-width:860px){.cut img{max-height:calc(calc(100svh / var(--z)) - 120px);width:auto}}
 @media(max-width:859px){.hero2{--sw:min(15vw,110px)}}
 @media(prefers-reduced-motion:reduce){.sig-w{transform:none}.sig-l{transform:rotate(180deg)}}
 @media(min-width:860px){
   .hero2{grid-template-columns:minmax(0,1fr) auto;column-gap:24px;--sw:clamp(64px,5.6vw,84px)}
-  .cut img{max-height:min(calc(100svh - 140px),700px)}
+  .cut img{max-height:min(calc(calc(100svh / var(--z)) - 140px),700px)}
   .hero-title{font-size:clamp(40px,4.8vw,70px)}
 }
 /* Κουμπί θέματος: η λέξη στη μέση, το «Μάθε για αυτήν» ακριβώς από κάτω */
@@ -352,8 +352,8 @@ em,i,blockquote{font-style:normal}
 /* Ο Χρήστος είναι το κεντρικό πρόσωπο: μεγαλύτερη φωτογραφία, μικρότερο όνομα δίπλα */
 .hero2{--sw:clamp(34px,3.6vw,54px)}
 .sig-w{letter-spacing:.14em}
-@media(min-width:860px){.cut img{max-height:min(calc(100svh - 100px),860px)}}
-@media(max-width:859px){.hero2{--sw:min(8.5vw,60px)}.cut img{height:min(60svh,560px)}}
+@media(min-width:860px){.cut img{max-height:min(calc(calc(100svh / var(--z)) - 100px),860px)}}
+@media(max-width:859px){.hero2{--sw:min(8.5vw,60px)}.cut img{height:min(calc(60svh / var(--z)),560px)}}
 
 /* Ερωτηματολόγιο αναγκών */
 .qz{gap:18px}
@@ -379,7 +379,7 @@ em,i,blockquote{font-style:normal}
 /* Άρθρα: δημοσιεύσεις του Χρήστου */
 .pcard{overflow:hidden;--pad:18px}
 .pcard img{display:block;width:calc(100% + 2*var(--pad,22px));max-width:none;margin:calc(-1*var(--pad,22px)) calc(-1*var(--pad,22px)) 4px;aspect-ratio:16/10;object-fit:cover;background:var(--fill)}
-.post-full img{display:block;width:100%;border-radius:18px;margin:6px 0 10px;max-height:70vh;object-fit:cover;background:var(--fill)}
+.post-full img{display:block;width:100%;border-radius:18px;margin:6px 0 10px;max-height:calc(70vh / var(--z));object-fit:cover;background:var(--fill)}
 .grafo-form{display:flex;flex-direction:column;gap:14px;max-width:680px}
 .grafo-form textarea{width:100%;min-height:220px;padding:12px;border-radius:12px;border:1px solid transparent;background:var(--fill);font:inherit;line-height:1.55;resize:vertical}
 .grafo-form small{color:var(--muted);font-weight:400}
@@ -408,3 +408,15 @@ em,i,blockquote{font-style:normal}
 .money-in{display:flex;flex-direction:row;align-items:center;gap:10px;font-weight:600}
 .money-in input{max-width:220px;font-size:28px;font-weight:700;padding:10px 14px}
 .money-in span{color:var(--muted);font-weight:400}
+
+/* Laptop & desktop: the whole site scales up proportionally to fill ~90% of the width.
+   Viewport heights above are divided by --z so tall elements still fit the screen. */
+:root{--z:1}
+@media(min-width:1240px){:root{--z:1.1}}
+@media(min-width:1340px){:root{--z:1.18}}
+@media(min-width:1420px){:root{--z:1.25}}
+@media(min-width:1520px){:root{--z:1.33}}
+@media(min-width:1660px){:root{--z:1.45}}
+@media(min-width:1900px){:root{--z:1.65}}
+@media(min-width:2300px){:root{--z:1.9}}
+html{zoom:var(--z)}
