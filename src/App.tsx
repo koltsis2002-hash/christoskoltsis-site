@@ -57,6 +57,8 @@ function Home() {
       <figure className="cut"><span className="sig-w sig-l" aria-hidden="true">ΧΡΗΣΤΟΣ</span><img src={cutout} alt="Ο Χρήστος Κόλτσης" width={447} height={897} fetchPriority="high" /><span className="sig-w sig-r" aria-hidden="true">ΚΟΛΤΣΗΣ</span></figure>
     </section>
 
+    <h2 className="section">Λίγα λόγια για μένα</h2>
+    <p className="lead">Ποιος είμαι και πώς δουλεύω.</p>
     <section className="about2">
       <div className="bio">
         <p>Είμαι οικονομολόγος και συνεργάζομαι με τη NN Hellas ως ασφαλιστικός και χρηματοοικονομικός σύμβουλος. Βοηθάω οικογένειες και επιχειρήσεις σε όλη τη Βόρεια Ελλάδα.</p>
@@ -75,14 +77,19 @@ function Home() {
     <MomentCards />
 
     <h2 className="section">Πώς δουλεύει, με απλά λόγια</h2>
+    <p className="lead">Τρία θέματα, τρεις σύντομες παρουσιάσεις. Διάλεξε όποιο σε απασχολεί.</p>
     <div className="deck-more">{DECK_KEYS.map(k => <TopicCard key={k} k={k} />)}</div>
-    <div className="grid" style={{ marginTop: 14 }}>
+    <h2 className="section">Δοκίμασε μόνος σου, σε λίγα λεπτά</h2>
+    <p className="lead">Απλά εργαλεία, χωρίς υποχρέωση. Δες πού βρίσκεσαι και τι αξίζει να κάνεις πρώτο.</p>
+    <div className="grid">
       <a className="card" href={href('erotimatologio')}><span className="tag">5 λεπτά</span><h3>Τι χρειάζεσαι πραγματικά;</h3><p>Λίγες απλές ερωτήσεις, και βλέπεις ποια ανάγκη σου έρχεται πρώτη.</p><span className="more">Ξεκίνα →</span></a>
       <a className="card" href={href('xartis')}><span className="tag">1 λεπτό</span><h3>Ο χάρτης της προστασίας σου</h3><p>Έξι περιοχές, ένα πάτημα στην καθεμιά.</p><span className="more">Ξεκίνα →</span></a>
       <a className="card" href={href('syntaxi')}><span className="tag">3 ερωτήσεις</span><h3>Πόσο να βάζω για τη σύνταξη;</h3><p>Ένα νούμερο για κάθε μήνα, από σήμερα.</p><span className="more">Υπολόγισε →</span></a>
     </div>
 
-    <h2 className="section">Από το blog</h2><Posts n={3} />
+    <h2 className="section">Διάβασε πριν αποφασίσεις</h2>
+    <p className="lead">Σύντομα άρθρα, με απλά λόγια.</p>
+    <Posts n={3} />
     <GoogleReviews />
     <Callback />
   </>
