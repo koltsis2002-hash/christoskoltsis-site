@@ -166,8 +166,8 @@ function Callback({ topic = '' }: { topic?: string }) {
   }
   if (state === 'ok') return <section className="card callback done"><h2>Ευχαριστώ, {f.name.trim().split(' ')[0]}! 😊</h2><p>{f.meet === 'Βιντεοκλήση' ? 'Θα σε καλέσω σύντομα για να κανονίσουμε τη βιντεοκλήση.' : 'Θα σε καλέσω σύντομα.'}</p></section>
   return <section className="card callback">
-    <div className="cbtext"><h2>Πάρε με τηλέφωνο, <em>ή σε παίρνω εγώ</em></h2>
-      <p>Άφησε όνομα, τηλέφωνο και email, πες μου πώς και πότε σε βολεύει, και θα σε καλέσω. Χωρίς καμία δέσμευση.</p>
+    <div className="cbtext"><h2>Κλείσε ραντεβού, <em>σε καλώ εγώ</em></h2>
+      <p>Άφησε όνομα, τηλέφωνο και email, διάλεξε πώς και πότε σε βολεύει, και σε καλώ εγώ. Χωρίς καμία δέσμευση.</p>
       <p className="direct"><a href={'tel:' + PHONE}>{PHONE}</a><span>·</span><a href={'mailto:' + MAIL}>{MAIL}</a></p></div>
     <form onSubmit={send}>
       <label>Όνομα<input id={id + 'n'} autoComplete="name" required value={f.name} onChange={e => set('name', e.target.value)} /></label>
@@ -205,7 +205,7 @@ function Privacy() {
     <ul><li>Χρήστος Κόλτσης, Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος, Έδεσσα</li><li>Email: <a href={'mailto:' + MAIL}>{MAIL}</a> · Τηλέφωνο: <a href={'tel:' + PHONE}>{PHONE}</a></li></ul>
     <h2>Τι στοιχεία κρατάω, μόνο αν μου τα δώσεις εσύ</h2>
     <ul>
-      <li><b>Φόρμα «Σε παίρνω εγώ»:</b> όνομα, τηλέφωνο, email, αν προτιμάς τηλέφωνο ή βιντεοκλήση, ποιες μέρες και ώρες σε βολεύουν, και από ποια σελίδα έστειλες.</li>
+      <li><b>Φόρμα «Κλείσε ραντεβού»:</b> όνομα, τηλέφωνο, email, αν προτιμάς τηλέφωνο ή βιντεοκλήση, ποιες μέρες και ώρες σε βολεύουν, και από ποια σελίδα έστειλες.</li>
       <li><b>Ερωτηματολόγιο αναγκών:</b> όνομα, email, τηλέφωνο (προαιρετικό) και τις απαντήσεις σου, π.χ. ηλικία, οικογενειακή κατάσταση, ηλικίες παιδιών, επάγγελμα, τι σε απασχολεί για υγεία, ζωή και αποταμίευση, και πόσα θα διέθετες τον μήνα.</li>
       <li><b>Για προστασία από spam:</b> ένα κρυπτογραφημένο «αποτύπωμα» της σύνδεσής σου, από το οποίο δεν φαίνεται ποιος είσαι. Χρησιμεύει μόνο για να μπλοκάρει μαζικές αποστολές.</li>
     </ul>
@@ -273,7 +273,7 @@ export default function App({ initial }: { initial?: string }) {
       <a className="brand" href={href('arxiki')}><img className="mark" src={mark} alt="" width={54} height={34} /><span><b>Χρήστος Κόλτσης</b><small>Insurance &amp; Financial Advisor</small></span></a>
       <nav id="menu" aria-label="Κύριο μενού">{NAV.map(([k, l]) => <a key={k} className="nav-topic" href={href(k)} aria-current={active === k ? 'page' : undefined} onClick={() => setMenu(false)}>{l}</a>)}
         <div className="nav-more">{MORE.map(([k, l]) => <a key={k} href={href(k)} aria-current={active === k ? 'page' : undefined} onClick={() => setMenu(false)}>{l}</a>)}</div></nav>
-      <a className="btn book" href={href('epikoinonia')}>Σε παίρνω εγώ</a>
+      <a className="btn book" href={href('epikoinonia')}>Κλείσε ραντεβού</a>
       <button className="burger" aria-expanded={menu} aria-controls="menu" aria-label={menu ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού'} onClick={() => setMenu(m => !m)}><i /><i /><i /></button>
     </div></header>
     <main className="wrap">{page}</main>

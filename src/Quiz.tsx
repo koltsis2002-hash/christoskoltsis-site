@@ -191,7 +191,7 @@ export function QuizPage() {
       <div className="card cta"><h2>Ας τα πούμε από κοντά</h2>
         <p>{sent === 'ok' ? (digits ? 'Έλαβα τις απαντήσεις σου και θα σε καλέσω σύντομα.' : 'Έλαβα τις απαντήσεις σου. Θα σου γράψω στο email σου, ή πάρε με όποτε θέλεις.')
           : `Οι απαντήσεις δεν έφτασαν σε μένα από εδώ. Πάρε με στο ${PHONE} και τα λέμε.`}</p>
-        <div className="actions"><a className="btn" href={'tel:' + PHONE}>Πάρε με τηλέφωνο</a><a className="btn ghost" href={href('epikoinonia')}>Σε παίρνω εγώ</a><button className="btn ghost" onClick={restart}>Από την αρχή</button></div></div>
+        <div className="actions"><a className="btn" href={'tel:' + PHONE}>Πάρε με τηλέφωνο</a><a className="btn ghost" href={href('epikoinonia')}>Κλείσε ραντεβού</a><button className="btn ghost" onClick={restart}>Από την αρχή</button></div></div>
       <ReviewLink />
     </div>
   }
@@ -218,7 +218,7 @@ export function QuizPage() {
         <label>Όνομα<input autoComplete="name" required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>
         <label>Email<input type="email" inputMode="email" autoComplete="email" required value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
         {f.email.trim().length > 3 && !emailOk && <p className="small" role="alert">Έλεγξε το email, π.χ. onoma@gmail.com</p>}
-        <label>Τηλέφωνο <small>(προαιρετικό: αν το αφήσεις, σε παίρνω εγώ)</small><input type="tel" autoComplete="tel" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label>
+        <label>Τηλέφωνο <small>(προαιρετικό: αν το αφήσεις, σε καλώ εγώ)</small><input type="tel" autoComplete="tel" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label>
         {digits.length > 0 && digits.length < 10 && <p className="small" role="alert">Το τηλέφωνο θέλει 10 ψηφία, ή άφησέ το κενό.</p>}
         <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => setF({ ...f, website: e.target.value })} /></label>
         <label className="check"><input type="checkbox" checked={f.consent} onChange={e => setF({ ...f, consent: e.target.checked })} /><span>Συμφωνώ να χρησιμοποιηθούν οι απαντήσεις και τα στοιχεία μου μόνο για να επικοινωνήσεις μαζί μου. <a href={href('aporrito')}>Απόρρητο</a></span></label>
