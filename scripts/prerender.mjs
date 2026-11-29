@@ -26,6 +26,15 @@ const address = { '@type': 'PostalAddress', addressLocality: 'Έδεσσα', add
 const person = {
   '@context': 'https://schema.org',
   '@graph': [
+    // Tells Google the site's name, so results read "Χρήστος Κόλτσης" instead of the bare domain
+    {
+      '@type': 'WebSite',
+      '@id': home + '#website',
+      name: 'Χρήστος Κόλτσης',
+      alternateName: ['Christos Koltsis', 'christoskoltsis.gr'],
+      url: home,
+      inLanguage: 'el',
+    },
     {
       '@type': 'Person',
       '@id': home + '#christos',
