@@ -85,7 +85,7 @@
 Έγινε: repo `koltsis2002-hash/christoskoltsis-site` (δημόσιο προς το παρόν· όταν πάρει GitHub Pro μπορεί να γίνει ιδιωτικό).
 - `.github/workflows/deploy.yml`: ανεβάζει το σάιτ σε κάθε αλλαγή στο `main`. Μία φορά: Settings → Pages → Source: **GitHub Actions**.
 - `.github/workflows/supabase-keepalive.yml`: κάνει ένα ερώτημα στη βάση κάθε μέρα, για να μη μπαίνει σε παύση. Θέλει το secret `SUPABASE_PUBLISHABLE_KEY` (Settings → Secrets and variables → Actions).
-- Μέχρι το domain, το σάιτ ζει στο `koltsis2002-hash.github.io/christoskoltsis-site/` (`SITE_BASE` στο `deploy.yml`).
+- Το σάιτ ζει πλέον στο `https://christoskoltsis.gr` (DNS στο Papaki: 4 εγγραφές A προς GitHub Pages και CNAME `www` → `koltsis2002-hash.github.io.`· οι εγγραφές του email μένουν ως έχουν).
 
 ### Φάση 3: Telegram (τα κάνει ο Χρήστος, εσύ τον καθοδηγείς)
 1. Στο Telegram ανοίγει τον **@BotFather** → `/newbot` → όνομα, π.χ. «Koltsis Leads» → παίρνει τον **κωδικό (token)**.
@@ -114,6 +114,7 @@
 - **Μην αλλάξεις** τίποτα άλλο στο JARVIS. Πάρε αντίγραφο πριν από την αλλαγή και δοκίμασε με ένα δοκιμαστικό lead.
 
 ### Φάση 6: Πριν βγει στο κοινό
+Έγινε (Νοέμβριος 2026): ο Χρήστος επιβεβαίωσε ότι πάρθηκαν οι εγκρίσεις και ενέκρινε την πολιτική απορρήτου. Η λωρίδα «Προεπισκόπηση» αφαιρέθηκε, `SITE_INDEX: 'true'`, και τα αιτήματα στο `site_leads` διαγράφονται αυτόματα 12 μήνες μετά την αποστολή τους (pg_cron, εργασία `site-leads-retention-12-months`, κάθε νύχτα 03:17 UTC). Το σάιτ ζει στο https://christoskoltsis.gr.
 - Βγάζεις τη λωρίδα «Προεπισκόπηση» και βάζεις `SITE_INDEX: 'true'` στο `deploy.yml`.
 - Ο Χρήστος φτιάχνει **Google Business Profile** (όνομα «Χρήστος Κόλτσης», κατηγορίες «Ασφαλιστικό πρακτορείο» και «Χρηματοοικονομικός σύμβουλος», επιχείρηση που εξυπηρετεί περιοχές αν δεν δέχεται κόσμο σε γραφείο, επαλήθευση με βίντεο) και δηλώνει το σάιτ και το `sitemap.xml` στο **Google Search Console** (εσύ τον καθοδηγείς). Ρωτά πρώτα τον manager για τυχόν κανόνες της NN Hellas.
 - Μόλις εγκριθεί το προφίλ: βρίσκει το Place ID και φτιάχνει κλειδί Places API στο Google Cloud (περιορισμένο μόνο στο Places API), και τα βάζει ο ίδιος στα secrets του Supabase (`GOOGLE_PLACE_ID`, `GOOGLE_PLACES_KEY`). Τότε εμφανίζεται μόνη της η ενότητα κριτικών.
