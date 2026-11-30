@@ -97,13 +97,14 @@ Deno.serve(async (req) => {
     } catch { tg = false; }
     await sb.from("site_leads").update({ telegram_ok: tg }).eq("id", data.id);
   }
-  // Confirmation email to the visitor. Skipped silently until RESEND_API_KEY is set, and at most one per address per hour.
+  // Confirmation email to the visitor. Skipped silently until RESEND_API_KEY is set, and at most 10 per address per 24 hours
+  // (so nobody can flood a stranger's inbox, while a real visitor can use every form on the site).
   const rk = Deno.env.get("RESEND_API_KEY");
   if (rk && lead.email && emailOk) {
     try {
-      const since = new Date(Date.now() - 3600e3).toISOString();
+      const since = new Date(Date.now() - 24 * 3600e3).toISOString();
       const { count } = await sb.from("site_leads").select("id", { count: "exact", head: true }).eq("email", lead.email).gte("emailed_at", since);
-      if ((count ?? 0) === 0) {
+      if ((count ?? 0) < 10) {
         const m = buildEmail(lead, answers as A | null);
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
         const r = await fetch("https://api.resend.com/emails", {
