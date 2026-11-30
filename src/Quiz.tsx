@@ -139,13 +139,9 @@ export function QuizPage() {
         <ul>{reasons(x.d, a).map(t => <li key={t}>{t}</li>)}</ul>
         <a className="learn" href={href(x.d)}>Μάθε για αυτήν →</a></div>)}</div>
       <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.</div>
-      <section className="card letter" aria-labelledby="lt-h">
+      <section className="card letter">
         <span className="tag">Για σένα, {first}</span>
-        <h2 id="lt-h">Με το μυαλό</h2>
-        <ul>{L.mind.map(t => <li key={t}>{t}</li>)}</ul>
-        <h2>Με την καρδιά</h2>
-        <p>{L.heart}</p>
-        <p className="lt-close"><b>{L.closing}</b></p>
+        {L.map(par => <p key={par}>{par}</p>)}
       </section>
       <div className="card cta"><h2>Ας τα πούμε από κοντά</h2>
         <p>{sent === 'ok' ? (digits ? 'Έλαβα τις απαντήσεις σου και θα σε καλέσω σύντομα. Θα σου έρθει και email με τα αποτελέσματα. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.' : 'Έλαβα τις απαντήσεις σου. Θα σου έρθει και email με τα αποτελέσματα, και θα σου γράψω εγώ. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.')

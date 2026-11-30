@@ -63,11 +63,11 @@ const KIDS: Record<string, string> = { '1': 'ένα παιδί', '2': 'δύο π
 
 function profile(a: A): string | null {
   const kids = Number(a.children || 0)
-  if (a.marital_status === 'single_parent') return 'Μεγαλώνεις τα παιδιά σου μόνος/η. Όλα στηρίζονται σε σένα, γι\' αυτό μετράει περισσότερο να είσαι προστατευμένος/η.'
+  if (a.marital_status === 'single_parent') return 'Μεγαλώνεις τα παιδιά σου χωρίς δεύτερο γονιό δίπλα σου. Όλα στηρίζονται σε σένα, γι\' αυτό μετράει διπλά η προστασία σου.'
   if (kids > 0) return `Έχεις ${KIDS[String(Math.min(kids, 3))]}. Για πολλά χρόνια θα χρειάζονται εσένα και το εισόδημά σου κάθε μήνα.`
   if (a.marital_status === 'married') return 'Μοιράζεσαι τη ζωή σου με κάποιον. Ό,τι αποφασίζεις τον αφορά κι εκείνον.'
   if (a.occupation === 'freelancer') return 'Η δουλειά σου στηρίζεται σε σένα. Αν σταματήσεις εσύ, σταματά και το εισόδημα.'
-  if (a.occupation === 'retired') return 'Μετά από χρόνια δουλειάς, αξίζει να ξέρεις ότι είσαι καλυμμένος/η.'
+  if (a.occupation === 'retired') return 'Μετά από χρόνια δουλειάς, αξίζει να ξέρεις ότι έχεις προστασία.'
   if (a.marital_status === 'single' || a.marital_status === 'divorced') return 'Αυτή τη στιγμή αποφασίζεις μόνο για σένα. Έχεις την άνεση να ξεκινήσεις απλά και από νωρίς.'
   return null
 }
@@ -75,9 +75,9 @@ function profile(a: A): string | null {
 function need(d: Deck, a: A): string[] {
   const out: string[] = [], n = list(a.uncovered_needs)
   if (d === 'ygeia') {
-    if (['none', 'little'].includes(str(a.fund_satisfaction))) out.push('Μου είπες ότι δεν νιώθεις σίγουρος/η για τα έξοδα ενός θέματος υγείας. Είναι το σημείο που αξίζει να δούμε πρώτο.')
+    if (['none', 'little'].includes(str(a.fund_satisfaction))) out.push('Μου είπες ότι δεν νιώθεις σιγουριά για τα έξοδα ενός θέματος υγείας. Είναι το σημείο που αξίζει να δούμε πρώτο.')
     else if (a.ci_pref && a.ci_pref !== 'none') out.push('Σκέφτεσαι και τι θα γινόταν αν προκύψει κάτι σοβαρό. Είναι σωστή σκέψη.')
-    else if (['enough', 'fully'].includes(str(a.fund_satisfaction))) out.push('Νιώθεις ήδη αρκετά καλυμμένος/η. Αξίζει να ελέγξουμε μαζί αν η κάλυψή σου ταιριάζει ακόμα στη ζωή σου.')
+    else if (['enough', 'fully'].includes(str(a.fund_satisfaction))) out.push('Έχεις ήδη μια αρκετά καλή κάλυψη. Αξίζει να ελέγξουμε μαζί αν ταιριάζει ακόμα στη ζωή σου.')
     else out.push('Ένα θέμα υγείας δεν το διαλέγει κανείς. Είναι καλό να ξέρεις από πριν τι καλύπτεται.')
   } else if (d === 'zoi') {
     if (a.income_concern === 'yes') out.push('Μου είπες ότι αν δεν μπορούσες να δουλέψεις, το σπίτι θα δυσκολευόταν. Αυτό είναι το κενό που αξίζει να κλείσει πρώτο.')
@@ -101,12 +101,23 @@ const HEART: Record<Deck, string> = {
 }
 const CLOSING = 'Δεν χρειάζεται να τα λύσουμε όλα σήμερα. Ξεκινάμε από το πρώτο, μαζί, και εσύ αποφασίζεις.'
 
-export function letter(a: A) {
+// One continuous text: the approved sentences are only joined with small linking words, in three paragraphs
+// (what the answers say, what matters beyond the facts, and the closing).
+const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
+function join(parts: string[]) {
+  return parts.map((t, i) => {
+    if (i === 0) return t
+    if (t.startsWith('Μου είπες ότι ')) return i === 1 ? 'Και μου είπες ότι ' + t.slice(14) : 'Λες επίσης ότι ' + t.slice(14)
+    return (i % 2 === 1 ? 'Και ' : 'Επιπλέον, ') + lower(t)
+  }).join(' ')
+}
+
+export function letter(a: A): string[] {
   const r = rank(a), top = r[0], second = r[1]
-  const mind: string[] = []
+  const parts: string[] = []
   const p = profile(a)
-  if (p) mind.push(p)
-  mind.push(...need(top.d, a))
-  if (second.score >= 45) mind.push(need(second.d, a)[0])
-  return { mind, heart: HEART[top.d], closing: CLOSING }
+  if (p) parts.push(p)
+  parts.push(...need(top.d, a))
+  if (second.score >= 45) parts.push(need(second.d, a)[0])
+  return [join(parts), 'Και πέρα από τη λογική, ' + lower(HEART[top.d]), CLOSING]
 }

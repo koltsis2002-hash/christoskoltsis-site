@@ -44,9 +44,9 @@ export function buildEmail(lead: Lead, answers: A | null) {
       r.map((x, i) => `<div style="background:#f6f6f6;border-radius:12px;padding:12px 16px;margin-bottom:8px"><span style="font-size:12px;color:#5c5c5c">${i + 1}η ανάγκη</span><br><span style="font-size:24px;font-weight:bold;color:#e56410">${WORD[x.d]}</span><br><span style="font-size:14px;color:#4a4a4a">${reasons(x.d, answers).slice(0, 2).map(esc).join(" ")}</span></div>`).join("") +
       `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:4px">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.</div></td></tr>`;
     const L = letter(answers);
-    letterHtml = `<tr><td style="padding:14px 32px 4px">${label("ΜΕ ΤΟ ΜΥΑΛΟ")}<ul style="margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.6">${L.mind.map((t) => `<li style="margin-bottom:6px">${esc(t)}</li>`).join("")}</ul>${label("ΜΕ ΤΗΝ ΚΑΡΔΙΑ")}<p style="margin:0 0 12px;font-size:15px;line-height:1.6">${esc(L.heart)}</p><p style="margin:0;font-size:15px;line-height:1.6"><b>${esc(L.closing)}</b></p></td></tr>`;
+    letterHtml = `<tr><td style="padding:14px 32px 4px">${label("ΓΙΑ ΣΕΝΑ")}${L.map((t) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6">${esc(t)}</p>`).join("")}</td></tr>`;
     needsText = rank(answers).map((x, i) => `${i + 1}η ανάγκη: ${WORD[x.d]}`).join("\n");
-    letterText = `Με το μυαλό:\n${L.mind.map((t) => "- " + t).join("\n")}\n\nΜε την καρδιά:\n${L.heart}\n\n${L.closing}`;
+    letterText = L.join("\n\n");
   }
 
   const steps = [
