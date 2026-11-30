@@ -1,12 +1,12 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { href } from './routes'
-import { Topic, type DeckKey } from './Decks'
+import { Topic } from './Decks'
 import { ReviewLink } from './Reviews'
+import { type A, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
 
 const LEAD_URL = 'https://rcvdnisyznxhwdfakhfl.supabase.co/functions/v1/site-lead'
 const PHONE = '6989118348'
 
-type A = Record<string, string | string[] | number>
 type Opt = [string, string]
 type Q = {
   id: string; part: string; q: string; hint?: string
@@ -47,55 +47,6 @@ const QS: Q[] = [
   { id: 'target_years', part: 'apotamieusi', q: 'Σε πόσα χρόνια θα ήθελες να τα έχεις μαζέψει;', kind: 'range', min: 10, max: 60, def: 15, unit: 'χρόνια', show: a => !!a.target_amount && a.target_amount !== 'none' },
   { id: 'monthly_budget', part: 'Τέλος', q: 'Πόσα θα μπορούσες να διαθέτεις άνετα κάθε μήνα;', hint: 'Ένα ποσό που δεν σε πιέζει. Από αυτό ξεκινάμε, και μπορεί να αλλάξει όποτε θέλεις.', kind: 'range', min: 30, max: 1000, step: 10, def: 100, unit: '€ τον μήνα' },
 ]
-
-// Scoring ported from the questionnaire engine (DATA.scoring): identical points, so the order of needs is the same
-const S = {
-  fund: { none: 40, little: 28, enough: 11, fully: 0 } as Record<string, number>,
-  mild: { local_pub: 0, city_pub: 7, local_priv: 20, big_priv: 30 } as Record<string, number>,
-  severe: { local_pub: 0, city_pub: 7, local_priv: 14, big_priv: 30, abroad: 30 } as Record<string, number>,
-  marital: { single: 0, married: 7, divorced: 0, widowed: 9, single_parent: 9 } as Record<string, number>,
-  children: { 0: 0, 1: 6, 2: 9, 3: 13 } as Record<string, number>,
-  capital: { '50k': 15, '100k': 25, '150k': 30, '200k': 28 } as Record<string, number>,
-  pension: { none: 59, small: 41, adequate: 19, big: 4 } as Record<string, number>,
-  savings: { no: 30, soon: 30, family: 13, yes: 0 } as Record<string, number>,
-}
-const str = (v: A[string] | undefined) => String(v ?? '')
-export function scores(a: A) {
-  const needs = Array.isArray(a.uncovered_needs) ? a.uncovered_needs : []
-  const health = (S.fund[str(a.fund_satisfaction)] ?? 0) + (S.mild[str(a.hospital_mild)] ?? 0) + (S.severe[str(a.hospital_severe)] ?? 0)
-  const life = (S.marital[str(a.marital_status)] ?? 0) + (S.children[str(a.children || '0')] ?? 0) + (a.income_concern === 'yes' ? 32 : 0)
-    + Math.min(needs.length * 4, 16) + (S.capital[str(a.life_capital)] ?? 0)
-  const retirement = (S.pension[str(a.pension_estimate)] ?? 0) + (S.savings[str(a.savings_plan)] ?? 0) + (Number(a.age) > 40 ? 11 : 0)
-  return { health, life, retirement }
-}
-
-const KEYS: [keyof ReturnType<typeof scores>, DeckKey][] = [['health', 'ygeia'], ['life', 'zoi'], ['retirement', 'apotamieusi']]
-const rank = (a: A) => { const s = scores(a); return KEYS.map(([k, d]) => ({ k, d, score: s[k] })).sort((x, y) => y.score - x.score) }
-
-function reasons(d: DeckKey, a: A) {
-  const out: string[] = [], needs = Array.isArray(a.uncovered_needs) ? a.uncovered_needs : []
-  if (d === 'ygeia') {
-    if (['none', 'little'].includes(str(a.fund_satisfaction))) out.push('Νιώθεις ότι υπάρχουν κενά στα έξοδα υγείας.')
-    if (['big_priv', 'abroad'].includes(str(a.hospital_severe))) out.push('Για κάτι σοβαρό θέλεις να διαλέγεις εσύ πού θα πας.')
-    if (a.ci_pref && a.ci_pref !== 'none') out.push('Θέλεις ένα ποσό στο χέρι, αν εμφανιστεί σοβαρή ασθένεια.')
-    if (a.coverage_scope === 'family') out.push('Θέλεις να είναι καλυμμένη όλη η οικογένεια.')
-    if (a.hospital_allowance === 'yes') out.push('Ένα ποσό για κάθε μέρα στο νοσοκομείο θα σε βοηθούσε.')
-    if (!out.length) out.push('Ένα θέμα υγείας δεν το διαλέγει κανείς. Καλό είναι να ξέρεις από πριν τι καλύπτεται.')
-  } else if (d === 'zoi') {
-    if (a.income_concern === 'yes') out.push('Εσύ φέρνεις το βασικό εισόδημα στο σπίτι.')
-    if (Number(a.children || 0) > 0) out.push('Έχεις παιδιά που στηρίζονται σε σένα.')
-    if (needs.includes('mortgage')) out.push('Θέλεις να μη μείνει ακάλυπτο το σπίτι.')
-    if (needs.includes('education')) out.push('Θέλεις να είναι σίγουρες οι σπουδές των παιδιών.')
-    if (needs.includes('spouse_income')) out.push('Θέλεις να συνεχίσει κανονικά η καθημερινότητα των δικών σου.')
-    if (!out.length) out.push('Ένα «δίχτυ» για τους δικούς σου, αν συμβεί κάτι απρόοπτο.')
-  } else {
-    if (['none', 'small'].includes(str(a.pension_estimate))) out.push('Δεν περιμένεις ότι η σύνταξη θα σου φτάνει.')
-    if (['soon', 'no'].includes(str(a.savings_plan))) out.push('Θέλεις να ξεκινήσεις να βάζεις χρήματα στην άκρη.')
-    if (a.target_amount && a.target_amount !== 'none') out.push(`Έχεις έναν στόχο για τα επόμενα ${a.target_years ?? 15} χρόνια.`)
-    if (!out.length) out.push('Λίγα χρήματα κάθε μήνα, με σταθερότητα, κάνουν μεγάλη διαφορά με τα χρόνια.')
-  }
-  return out
-}
 
 const label = (id: string, v: A[string] | undefined) => {
   const q = QS.find(x => x.id === id && x.opts?.some(([k]) => k === v))
@@ -178,7 +129,7 @@ export function QuizPage() {
   const restart = () => { setA({}); setI(0); setPhase('q'); setSent('idle'); scroll() }
 
   if (phase === 'done') {
-    const r = rank(a), calm = r[0].score < 45, first = f.name.trim().split(' ')[0]
+    const r = rank(a), L = letter(a), calm = r[0].score < 45, first = f.name.trim().split(' ')[0]
     return <div ref={top} className="quiz">
       <span className="tag">Τα αποτελέσματά σου</span>
       <h1>{first}, {calm ? <em>είσαι σε καλό δρόμο</em> : <em>από εδώ ξεκινάμε</em>}</h1>
@@ -188,8 +139,16 @@ export function QuizPage() {
         <ul>{reasons(x.d, a).map(t => <li key={t}>{t}</li>)}</ul>
         <a className="learn" href={href(x.d)}>Μάθε για αυτήν →</a></div>)}</div>
       <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.</div>
+      <section className="card letter" aria-labelledby="lt-h">
+        <span className="tag">Για σένα, {first}</span>
+        <h2 id="lt-h">Με το μυαλό</h2>
+        <ul>{L.mind.map(t => <li key={t}>{t}</li>)}</ul>
+        <h2>Με την καρδιά</h2>
+        <p>{L.heart}</p>
+        <p className="lt-close"><b>{L.closing}</b></p>
+      </section>
       <div className="card cta"><h2>Ας τα πούμε από κοντά</h2>
-        <p>{sent === 'ok' ? (digits ? 'Έλαβα τις απαντήσεις σου και θα σε καλέσω σύντομα.' : 'Έλαβα τις απαντήσεις σου. Θα σου γράψω στο email σου, ή πάρε με όποτε θέλεις.')
+        <p>{sent === 'ok' ? (digits ? 'Έλαβα τις απαντήσεις σου και θα σε καλέσω σύντομα. Θα σου έρθει και email με τα αποτελέσματα. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.' : 'Έλαβα τις απαντήσεις σου. Θα σου έρθει και email με τα αποτελέσματα, και θα σου γράψω εγώ. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.')
           : `Οι απαντήσεις δεν έφτασαν σε μένα από εδώ. Πάρε με στο ${PHONE} και τα λέμε.`}</p>
         <div className="actions"><a className="btn" href={'tel:' + PHONE}>Πάρε με τηλέφωνο</a><a className="btn ghost" href={href('epikoinonia')}>Κλείσε ραντεβού</a><button className="btn ghost" onClick={restart}>Από την αρχή</button></div></div>
       <ReviewLink />
