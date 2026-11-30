@@ -50,13 +50,15 @@ function Home() {
     <section className="hero2" id="sxetika" ref={hero}>
       <div className="hero-copy">
         <span className="tag rise" style={{ ['--d' as string]: 0 }}>Γεια σου, είμαι ο Χρήστος</span>
-        <h1 className="hero-title"><Words text="Ο σύμβουλός σου για" /> <em><Words text="ό,τι μετράει" from={4} /></em></h1>
-        <p className="rise" style={{ ['--d' as string]: 7 }}>Ασφαλιστικός και χρηματοοικονομικός σύμβουλος στην Έδεσσα. Σε ακούω πρώτα, σου εξηγώ απλά και αποφασίζεις εσύ.</p>
-        <div className="actions rise" style={{ ['--d' as string]: 8 }}><a className="btn" href={href('epikoinonia')}>Πάρε με τηλέφωνο</a><a className="btn ghost" href={href('stigmes')}>Τι σε απασχολεί;</a></div>
+        <h1 className="hero-title"><Words text="Ο σύμβουλός σου για ό,τι μετράει," /> <em><Words text="με απλά λόγια." from={6} /></em></h1>
+        <p className="rise" style={{ ['--d' as string]: 9 }}>Είμαι ασφαλιστικός και χρηματοοικονομικός σύμβουλος στην Έδεσσα και σε βοηθάω να διαλέξεις με σιγουριά αυτό που σου ταιριάζει. Πρώτα σε ακούω, μετά σου τα εξηγώ με απλό τρόπο, και εσύ παίρνεις την απόφαση που σου κάνει.</p>
+        <div className="actions rise" style={{ ['--d' as string]: 10 }}><a className="btn" href={href('epikoinonia')}>Πάρε με τηλέφωνο</a><a className="btn ghost" href={href('stigmes')}>Τι σε απασχολεί;</a></div>
       </div>
       <figure className="cut"><span className="sig-w sig-l" aria-hidden="true">ΧΡΗΣΤΟΣ</span><img src={cutout} alt="Ο Χρήστος Κόλτσης" width={447} height={897} fetchPriority="high" /><span className="sig-w sig-r" aria-hidden="true">ΚΟΛΤΣΗΣ</span></figure>
     </section>
 
+    <h2 className="section">Λίγα λόγια για μένα</h2>
+    <p className="lead">Ποιος είμαι και πώς δουλεύω.</p>
     <section className="about2">
       <div className="bio">
         <p>Είμαι οικονομολόγος και συνεργάζομαι με τη NN Hellas ως ασφαλιστικός και χρηματοοικονομικός σύμβουλος. Βοηθάω οικογένειες και επιχειρήσεις σε όλη τη Βόρεια Ελλάδα.</p>
@@ -75,14 +77,19 @@ function Home() {
     <MomentCards />
 
     <h2 className="section">Πώς δουλεύει, με απλά λόγια</h2>
+    <p className="lead">Τρία θέματα, τρεις σύντομες παρουσιάσεις. Διάλεξε όποιο σε απασχολεί.</p>
     <div className="deck-more">{DECK_KEYS.map(k => <TopicCard key={k} k={k} />)}</div>
-    <div className="grid" style={{ marginTop: 14 }}>
+    <h2 className="section">Δοκίμασε μόνος σου, σε λίγα λεπτά</h2>
+    <p className="lead">Απλά εργαλεία, χωρίς υποχρέωση. Δες πού βρίσκεσαι και τι αξίζει να κάνεις πρώτο.</p>
+    <div className="grid">
       <a className="card" href={href('erotimatologio')}><span className="tag">5 λεπτά</span><h3>Τι χρειάζεσαι πραγματικά;</h3><p>Λίγες απλές ερωτήσεις, και βλέπεις ποια ανάγκη σου έρχεται πρώτη.</p><span className="more">Ξεκίνα →</span></a>
       <a className="card" href={href('xartis')}><span className="tag">1 λεπτό</span><h3>Ο χάρτης της προστασίας σου</h3><p>Έξι περιοχές, ένα πάτημα στην καθεμιά.</p><span className="more">Ξεκίνα →</span></a>
       <a className="card" href={href('syntaxi')}><span className="tag">3 ερωτήσεις</span><h3>Πόσο να βάζω για τη σύνταξη;</h3><p>Ένα νούμερο για κάθε μήνα, από σήμερα.</p><span className="more">Υπολόγισε →</span></a>
     </div>
 
-    <h2 className="section">Από το blog</h2><Posts n={3} />
+    <h2 className="section">Διάβασε πριν αποφασίσεις</h2>
+    <p className="lead">Σύντομα άρθρα, με απλά λόγια.</p>
+    <Posts n={3} />
     <GoogleReviews />
     <Callback />
   </>
@@ -159,8 +166,8 @@ function Callback({ topic = '' }: { topic?: string }) {
   }
   if (state === 'ok') return <section className="card callback done"><h2>Ευχαριστώ, {f.name.trim().split(' ')[0]}! 😊</h2><p>{f.meet === 'Βιντεοκλήση' ? 'Θα σε καλέσω σύντομα για να κανονίσουμε τη βιντεοκλήση.' : 'Θα σε καλέσω σύντομα.'}</p></section>
   return <section className="card callback">
-    <div className="cbtext"><h2>Πάρε με τηλέφωνο, <em>ή σε παίρνω εγώ</em></h2>
-      <p>Άφησε όνομα, τηλέφωνο και email, πες μου πώς και πότε σε βολεύει, και θα σε καλέσω. Χωρίς καμία δέσμευση.</p>
+    <div className="cbtext"><h2>Κλείσε ραντεβού, <em>σε καλώ εγώ</em></h2>
+      <p>Άφησε όνομα, τηλέφωνο και email, διάλεξε πώς και πότε σε βολεύει, και σε καλώ εγώ. Χωρίς καμία δέσμευση.</p>
       <p className="direct"><a href={'tel:' + PHONE}>{PHONE}</a><span>·</span><a href={'mailto:' + MAIL}>{MAIL}</a></p></div>
     <form onSubmit={send}>
       <label>Όνομα<input id={id + 'n'} autoComplete="name" required value={f.name} onChange={e => set('name', e.target.value)} /></label>
@@ -198,8 +205,9 @@ function Privacy() {
     <ul><li>Χρήστος Κόλτσης, Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος, Έδεσσα</li><li>Email: <a href={'mailto:' + MAIL}>{MAIL}</a> · Τηλέφωνο: <a href={'tel:' + PHONE}>{PHONE}</a></li></ul>
     <h2>Τι στοιχεία κρατάω, μόνο αν μου τα δώσεις εσύ</h2>
     <ul>
-      <li><b>Φόρμα «Σε παίρνω εγώ»:</b> όνομα, τηλέφωνο, email, αν προτιμάς τηλέφωνο ή βιντεοκλήση, ποιες μέρες και ώρες σε βολεύουν, και από ποια σελίδα έστειλες.</li>
+      <li><b>Φόρμα «Κλείσε ραντεβού»:</b> όνομα, τηλέφωνο, email, αν προτιμάς τηλέφωνο ή βιντεοκλήση, ποιες μέρες και ώρες σε βολεύουν, και από ποια σελίδα έστειλες.</li>
       <li><b>Ερωτηματολόγιο αναγκών:</b> όνομα, email, τηλέφωνο (προαιρετικό) και τις απαντήσεις σου, π.χ. ηλικία, οικογενειακή κατάσταση, ηλικίες παιδιών, επάγγελμα, τι σε απασχολεί για υγεία, ζωή και αποταμίευση, και πόσα θα διέθετες τον μήνα.</li>
+      <li><b>Email επιβεβαίωσης:</b> όταν στέλνεις φόρμα ή ερωτηματολόγιο, σου στέλνω αυτόματα ένα email στη διεύθυνση που έδωσες, με τα στοιχεία που μου έδωσες και, στο ερωτηματολόγιο, τις ανάγκες σου. Κρατάω μόνο την ένδειξη ότι στάλθηκε.</li>
       <li><b>Για προστασία από spam:</b> ένα κρυπτογραφημένο «αποτύπωμα» της σύνδεσής σου, από το οποίο δεν φαίνεται ποιος είσαι. Χρησιμεύει μόνο για να μπλοκάρει μαζικές αποστολές.</li>
     </ul>
     <h2>Τι δεν κάνω</h2>
@@ -210,6 +218,7 @@ function Privacy() {
     <ul><li><b>Μόνο εγώ.</b> Για να λειτουργεί το σάιτ χρησιμοποιώ αξιόπιστους παρόχους:</li>
       <li><b>Supabase:</b> εκεί αποθηκεύονται τα στοιχεία, σε server στη Γερμανία (ΕΕ).</li>
       <li><b>Telegram:</b> μου έρχεται ειδοποίηση με το όνομα και τα στοιχεία επικοινωνίας σου, για να σε καλέσω γρήγορα.</li>
+      <li><b>Resend:</b> η υπηρεσία από την οποία στέλνεται το email επιβεβαίωσης. Περνούν από εκεί το email σου, το όνομά σου και το περιεχόμενο του μηνύματος.</li>
       <li><b>GitHub Pages:</b> φιλοξενεί τις σελίδες του σάιτ.</li></ul>
     <h2>Για πόσο τα κρατάω</h2>
     <ul><li>Έως 12 μήνες από την αποστολή τους, αν δεν συνεργαστούμε. Μετά διαγράφονται αυτόματα.</li><li>Αν συνεργαστούμε, ισχύουν όσα προβλέπει ο νόμος για τα ασφαλιστικά συμβόλαια.</li></ul>
@@ -266,7 +275,7 @@ export default function App({ initial }: { initial?: string }) {
       <a className="brand" href={href('arxiki')}><img className="mark" src={mark} alt="" width={54} height={34} /><span><b>Χρήστος Κόλτσης</b><small>Insurance &amp; Financial Advisor</small></span></a>
       <nav id="menu" aria-label="Κύριο μενού">{NAV.map(([k, l]) => <a key={k} className="nav-topic" href={href(k)} aria-current={active === k ? 'page' : undefined} onClick={() => setMenu(false)}>{l}</a>)}
         <div className="nav-more">{MORE.map(([k, l]) => <a key={k} href={href(k)} aria-current={active === k ? 'page' : undefined} onClick={() => setMenu(false)}>{l}</a>)}</div></nav>
-      <a className="btn book" href={href('epikoinonia')}>Σε παίρνω εγώ</a>
+      <a className="btn book" href={href('epikoinonia')}>Κλείσε ραντεβού</a>
       <button className="burger" aria-expanded={menu} aria-controls="menu" aria-label={menu ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού'} onClick={() => setMenu(m => !m)}><i /><i /><i /></button>
     </div></header>
     <main className="wrap">{page}</main>

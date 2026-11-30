@@ -1,5 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { buildEmail } from "./email.ts";
+import type { A } from "./needs.ts";
 
 // Επιτρεπόμενες διευθύνσεις του σάιτ
 const ALLOWED = [
@@ -40,7 +42,7 @@ Deno.serve(async (req) => {
   const lead = {
     name: clip(b.name, 120),
     phone: clip(b.phone, 30),
-    email: clip(b.email, 160),
+    email: clip(b.email, 160).toLowerCase(),
     topic: clip(b.topic, 80),
     meet: clip(b.meet, 40),
     pref_day: clip(b.pref_day, 20),
@@ -94,6 +96,24 @@ Deno.serve(async (req) => {
       tg = r.ok;
     } catch { tg = false; }
     await sb.from("site_leads").update({ telegram_ok: tg }).eq("id", data.id);
+  }
+  // Confirmation email to the visitor. Skipped silently until RESEND_API_KEY is set, and at most one per address per hour.
+  const rk = Deno.env.get("RESEND_API_KEY");
+  if (rk && lead.email && emailOk) {
+    try {
+      const since = new Date(Date.now() - 3600e3).toISOString();
+      const { count } = await sb.from("site_leads").select("id", { count: "exact", head: true }).eq("email", lead.email).gte("emailed_at", since);
+      if ((count ?? 0) === 0) {
+        const m = buildEmail(lead, answers as A | null);
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+        const r = await fetch("https://api.resend.com/emails", {
+          method: "POST", signal: ctl.signal, headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: Deno.env.get("EMAIL_FROM") ?? "Χρήστος Κόλτσης <onboarding@resend.dev>", to: [lead.email], reply_to: "christos.koltsis@nnadvisors.gr", subject: m.subject, html: m.html, text: m.text }),
+        });
+        clearTimeout(timer);
+        if (r.ok) await sb.from("site_leads").update({ emailed_at: new Date().toISOString() }).eq("id", data.id);
+      }
+    } catch { /* the request is already saved and Christos already notified */ }
   }
   return json({ ok: true }, 200, origin);
 });

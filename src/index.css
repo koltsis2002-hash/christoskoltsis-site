@@ -235,6 +235,7 @@ p.rise{display:block}
 .mhead .ico{width:54px;height:54px;padding:10px;border-radius:16px;background:var(--soft);flex:none}
 .mhead h1{margin:6px 0 0}
 .worry{font-size:21px;line-height:1.45;border-left:4px solid var(--accent);padding:6px 0 6px 18px;max-width:60ch;color:var(--ink)}
+.letter{gap:10px}.letter p{margin:0;line-height:1.65}
 .callback{margin-top:36px;padding:24px;display:grid;gap:20px;scroll-margin-top:110px}
 @media(min-width:820px){.callback{grid-template-columns:1fr 1.2fr;align-items:start}}
 .callback h2 em{color:var(--text)}

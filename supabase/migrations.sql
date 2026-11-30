@@ -10,3 +10,7 @@ create table public.site_leads (
 alter table public.site_leads enable row level security;
 create index site_leads_unsynced on public.site_leads (id) where synced_at is null;
 create index site_leads_ip_recent on public.site_leads (ip_hash, created_at);
+
+-- Για το email επιβεβαίωσης προς τον επισκέπτη (προς εφαρμογή στο λανσάρισμα, πριν την ενημέρωση της συνάρτησης).
+alter table public.site_leads add column if not exists emailed_at timestamptz;
+create index if not exists site_leads_email_recent on public.site_leads (email, emailed_at);
