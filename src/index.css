@@ -414,6 +414,25 @@ em,i,blockquote{font-style:normal}
 .money-in input{max-width:220px;font-size:28px;font-weight:700;padding:10px 14px}
 .money-in span{color:var(--muted);font-weight:400}
 
+/* Άρθρα και εσωτερικές σελίδες: πλήρες πλάτος και μέγεθος γραμμάτων σαν των μεγάλων σάιτ.
+   Τα μεγέθη ορίζονται ως τελικά pixel στην οθόνη και διαιρούνται με --z, ώστε το zoom να μη τα φουσκώνει. */
+main h1:not(.hero-title){font-size:calc(clamp(28px,2.8vw,56px)/var(--z));line-height:1.12}
+.lead{font-size:calc(clamp(17px,1.25vw,22px)/var(--z))}
+.sav-slide h2{font-size:calc(clamp(24px,2.5vw,40px)/var(--z))}
+.sav-lead{font-size:calc(clamp(18px,1.4vw,24px)/var(--z))}
+.article{max-width:none;align-items:stretch}
+.article.post-full{gap:12px}
+.article h1{text-wrap:pretty}
+.article.post-full .tag{align-self:flex-start}
+.post-full img{max-height:calc(58vh/var(--z));border-radius:16px}
+.post-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:28px 44px;align-items:start;margin-top:6px}
+.post-text{display:flex;flex-direction:column;gap:1.05em;max-width:72ch}
+.post-text p{margin:0;font-size:calc(clamp(19px,1.2vw,22px)/var(--z));line-height:1.72;color:var(--ink)}
+.post-side{position:sticky;top:calc(96px/var(--z));gap:12px}
+.post-side h3{font-size:calc(clamp(19px,1.2vw,22px)/var(--z))}
+.post-side .btn{width:100%;text-align:center}
+@media(max-width:860px){.post-cols{grid-template-columns:1fr}.post-side{position:static}.post-text{max-width:none}}
+
 /* Laptop & desktop: the whole site scales up proportionally to fill ~90% of the width.
    Viewport heights above are divided by --z so tall elements still fit the screen. */
 :root{--z:1}
