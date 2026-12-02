@@ -4,7 +4,7 @@ export const BASE = import.meta.env.BASE_URL
 // Preview builds (claude.ai artifact) can't use real paths, so pages switch on #key there
 export const HASH = import.meta.env.VITE_HASH_ROUTES === 'true'
 
-export const PAGES = ['arxiki', 'stigmes', 'ygeia', 'zoi', 'apotamieusi', 'ergaleia', 'erotimatologio', 'xartis', 'syntaxi', 'blog', 'epikoinonia', 'aporrito', 'grafo'] as const
+export const PAGES = ['arxiki', 'stigmes', 'ygeia', 'zoi', 'apotamieusi', 'ergaleia', 'erotimatologio', 'xartis', 'syntaxi', 'spoudes', 'blog', 'epikoinonia', 'aporrito', 'grafo'] as const
 // Christos's own posting page: no menu link, not in the sitemap, never indexed
 export const PRIVATE = ['grafo']
 export const ROUTES: string[] = [...PAGES, ...MOMENTS.map(m => 'stigmi-' + m.id), ...POSTS.map(p => 'arthro-' + p.id)]
@@ -41,10 +41,11 @@ const META: Record<string, Meta> = {
   ygeia: { title: 'Πώς δουλεύει η ασφάλεια υγείας', description: 'Νοσηλεία, γιατροί και εξετάσεις, αποζημίωση ή επίδομα, συμβεβλημένο νοσοκομείο και τι να ρωτήσεις πριν διαλέξεις. Μια μικρή παρουσίαση με απλά λόγια.' },
   zoi: { title: 'Πώς δουλεύει η ασφάλεια ζωής', description: 'Τι κάνει μια ασφάλεια ζωής για τους δικούς σου, πώς βρίσκεις πόσο κεφάλαιο χρειάζεσαι και γιατί συμφέρει από νωρίς. Με απλά λόγια.' },
   apotamieusi: { title: 'Πώς δουλεύει η αποταμίευση', description: 'Μια μικρή παρουσίαση με απλά λόγια: πώς ένα σταθερό ποσό κάθε μήνα γίνεται κεφάλαιο για τη σύνταξη ή για τα παιδιά.' },
-  ergaleia: { title: 'Δωρεάν εργαλεία', description: 'Ο χάρτης της προστασίας σου, πόσο να βάζεις για τη σύνταξη και πώς δουλεύει η αποταμίευση. Μικρά, δωρεάν εργαλεία, χωρίς εγγραφή.' },
+  ergaleia: { title: 'Δωρεάν εργαλεία', description: 'Ο χάρτης της προστασίας σου, πόσο να βάζεις για τη σύνταξη, το κόστος των σπουδών και πώς δουλεύει η αποταμίευση. Μικρά, δωρεάν εργαλεία, χωρίς εγγραφή.' },
   erotimatologio: { title: 'Τι χρειάζεσαι πραγματικά; Ερωτηματολόγιο αναγκών', description: 'Λίγες απλές ερωτήσεις, μία τη φορά: δες ποια ανάγκη σου έρχεται πρώτη, υγεία, ζωή ή αποταμίευση. Δωρεάν, χωρίς υποχρέωση.' },
   xartis: { title: 'Ο χάρτης της προστασίας σου', description: 'Έξι περιοχές, ένα πάτημα στην καθεμιά: δες αμέσως πού είσαι καλυμμένος και πού υπάρχουν κενά.' },
   syntaxi: { title: 'Πόσο να βάζω για τη σύνταξη;', description: 'Τρεις ερωτήσεις, μία τη φορά, και ένα νούμερο για κάθε μήνα από σήμερα, για να ζεις στη σύνταξη όπως θέλεις.' },
+  spoudes: { title: 'Πόσο θα κοστίσουν οι σπουδές των παιδιών;', description: 'Γράψε τα έξοδα που υπολογίζεις και δες το κόστος των σπουδών σε σημερινά χρήματα και με πληθωρισμό, και πόσο να βάζεις στην άκρη κάθε μήνα.' },
   blog: { title: 'Άρθρα', description: 'Σκέψεις, νέα και μικρές, απλές εξηγήσεις από τον Χρήστο Κόλτση για όσα αξίζει να ξέρεις πριν διαλέξεις ασφάλιση υγείας, ζωής ή σύνταξης.' },
   grafo: { title: 'Νέα δημοσίευση', description: 'Σελίδα δημοσιεύσεων του Χρήστου Κόλτση.' },
   epikoinonia: { title: 'Επικοινωνία', description: `Μίλα με τον ${NAME}: τηλέφωνο 6989118348 ή άφησε το τηλέφωνό σου και σε καλώ εγώ, τηλεφωνικά ή με βιντεοκλήση.` },
