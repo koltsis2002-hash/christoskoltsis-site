@@ -6,6 +6,7 @@ import logo from './logo.webp'
 import { useDepth, useFx } from './Fx'
 import { Pension, CoverMap, ToolsPage } from './Tools'
 import { QuizPage } from './Quiz'
+import { Spoudes } from './Spoudes'
 import { Articles } from './Articles'
 import { Grafo } from './Grafo'
 import { GoogleReviews } from './Reviews'
@@ -24,6 +25,7 @@ const ICON: Record<string, ReactElement> = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
   key: <><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3M15 8l2 2" /></>,
   briefcase: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" /></>,
+  cap: <><path d="M2 9l10-5 10 5-10 5z" /><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6" /></>,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" /></>,
 }
 const Ico = ({ n }: { n: string }) => <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[n]}</svg>
@@ -40,7 +42,8 @@ function Posts({ n }: { n?: number }) {
 }
 
 function MomentCards() {
-  return <div className="moments">{MOMENTS.map(m => <a key={m.id} className="card moment" href={href('stigmi-' + m.id)}><Ico n={m.icon} /><h3>{m.title}</h3><p>{m.lead}</p><span className="more">Δες τι χρειάζεσαι →</span></a>)}</div>
+  return <div className="moments">{MOMENTS.map(m => <a key={m.id} className="card moment" href={href('stigmi-' + m.id)}><Ico n={m.icon} /><h3>{m.title}</h3><p>{m.lead}</p><span className="more">Δες τι χρειάζεσαι →</span></a>)}
+    <a className="card moment" href={href('spoudes')}><Ico n="cap" /><h3>Σπουδές παιδιών</h3><p>Δες από τώρα πόσο θα κοστίσουν και πώς το ετοιμάζεις.</p><span className="more">Υπολόγισε →</span></a></div>
 }
 
 function Home() {
@@ -85,6 +88,7 @@ function Home() {
       <a className="card" href={href('erotimatologio')}><span className="tag">5 λεπτά</span><h3>Τι χρειάζεσαι πραγματικά;</h3><p>Λίγες απλές ερωτήσεις, και βλέπεις ποια ανάγκη σου έρχεται πρώτη.</p><span className="more">Ξεκίνα →</span></a>
       <a className="card" href={href('xartis')}><span className="tag">1 λεπτό</span><h3>Ο χάρτης της προστασίας σου</h3><p>Έξι περιοχές, ένα πάτημα στην καθεμιά.</p><span className="more">Ξεκίνα →</span></a>
       <a className="card" href={href('syntaxi')}><span className="tag">3 ερωτήσεις</span><h3>Πόσο να βάζω για τη σύνταξη;</h3><p>Ένα νούμερο για κάθε μήνα, από σήμερα.</p><span className="more">Υπολόγισε →</span></a>
+      <a className="card" href={href('spoudes')}><span className="tag">Σπουδές</span><h3>Πόσο θα κοστίσουν οι σπουδές;</h3><p>Το κόστος, και πόσο βάζεις στην άκρη κάθε μήνα.</p><span className="more">Υπολόγισε →</span></a>
     </div>
 
     <h2 className="section">Διάβασε πριν αποφασίσεις</h2>
@@ -207,7 +211,8 @@ function Privacy() {
     <ul>
       <li><b>Φόρμα «Κλείσε ραντεβού»:</b> όνομα, τηλέφωνο, email, αν προτιμάς τηλέφωνο ή βιντεοκλήση, ποιες μέρες και ώρες σε βολεύουν, και από ποια σελίδα έστειλες.</li>
       <li><b>Ερωτηματολόγιο αναγκών:</b> όνομα, email, τηλέφωνο (προαιρετικό) και τις απαντήσεις σου, π.χ. ηλικία, οικογενειακή κατάσταση, ηλικίες παιδιών, επάγγελμα, τι σε απασχολεί για υγεία, ζωή και αποταμίευση, και πόσα θα διέθετες τον μήνα.</li>
-      <li><b>Email επιβεβαίωσης:</b> όταν στέλνεις φόρμα ή ερωτηματολόγιο, σου στέλνω αυτόματα ένα email στη διεύθυνση που έδωσες, με τα στοιχεία που μου έδωσες και, στο ερωτηματολόγιο, τις ανάγκες σου. Κρατάω μόνο την ένδειξη ότι στάλθηκε.</li>
+      <li><b>Εργαλείο «Σπουδές παιδιών»:</b> τα ποσά και οι ηλικίες που γράφεις υπολογίζονται στη συσκευή σου και δεν αποθηκεύονται πουθενά. Αν διαλέξεις «Στείλε μου το αποτέλεσμα», κρατάω το όνομα, το email, το τηλέφωνο (προαιρετικό) και τα στοιχεία του υπολογισμού, για να σου στείλω το αποτέλεσμα και να το δούμε μαζί.</li>
+      <li><b>Email επιβεβαίωσης:</b> όταν στέλνεις φόρμα, ερωτηματολόγιο ή το αποτέλεσμα των σπουδών, σου στέλνω αυτόματα ένα email στη διεύθυνση που έδωσες, με τα στοιχεία που μου έδωσες και, στο ερωτηματολόγιο, τις ανάγκες σου. Κρατάω μόνο την ένδειξη ότι στάλθηκε.</li>
       <li><b>Για προστασία από spam:</b> ένα κρυπτογραφημένο «αποτύπωμα» της σύνδεσής σου, από το οποίο δεν φαίνεται ποιος είσαι. Χρησιμεύει μόνο για να μπλοκάρει μαζικές αποστολές.</li>
     </ul>
     <h2>Τι δεν κάνω</h2>
@@ -262,9 +267,9 @@ export default function App({ initial }: { initial?: string }) {
     addEventListener('keydown', k); return () => removeEventListener('keydown', k)
   }, [menu])
   useFx(route)
-  const active = route.startsWith('arthro-') ? 'blog' : route.startsWith('stigmi-') ? 'stigmes' : ['xartis', 'syntaxi'].includes(route) ? 'ergaleia' : route
+  const active = route.startsWith('arthro-') ? 'blog' : route.startsWith('stigmi-') ? 'stigmes' : ['xartis', 'syntaxi', 'spoudes'].includes(route) ? 'ergaleia' : route
   const page = route === 'stigmes' ? <Moments /> : route.startsWith('stigmi-') ? <MomentPage key={route} id={route.slice(7)} />
-    : route === 'erotimatologio' ? <QuizPage /> : route === 'ergaleia' ? <ToolsPage /> : route === 'xartis' ? <CoverMap /> : route === 'syntaxi' ? <Pension /> : DECK_KEYS.includes(route as DeckKey) ? <DeckPage k={route as DeckKey} />
+    : route === 'erotimatologio' ? <QuizPage /> : route === 'ergaleia' ? <ToolsPage /> : route === 'xartis' ? <CoverMap /> : route === 'syntaxi' ? <Pension /> : route === 'spoudes' ? <><Spoudes /><div id="rantevou"><Callback topic="Σπουδές" /></div></> : DECK_KEYS.includes(route as DeckKey) ? <DeckPage k={route as DeckKey} />
     : route === 'blog' ? <Articles key={postId ?? 0} postId={postId} guides={<Posts />} />
     : route === 'grafo' ? <Grafo />
     : route.startsWith('arthro-') ? <Article id={route.slice(7)} />

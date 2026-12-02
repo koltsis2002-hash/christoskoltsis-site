@@ -445,3 +445,11 @@ main h1:not(.hero-title){font-size:calc(clamp(28px,2.8vw,56px)/var(--z));line-he
 @media(min-width:2300px){:root{--z:1.9}}
 html{zoom:var(--z)}
 .privacy ul{padding-left:20px;line-height:1.65;margin:6px 0 12px}.privacy li{margin:4px 0}.privacy a{color:var(--text);font-weight:600}
+.sp{max-width:760px}
+.sp-row{flex-wrap:wrap}.sp-lbl{flex:1 1 160px;color:var(--text)}.sp .money-in input{font-size:22px;max-width:150px}
+.sp-table{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.sp-table table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.sp-table th,.sp-table td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.sp-table th:first-child,.sp-table td:first-child{text-align:left}.sp-table tr:last-child td{border-bottom:0}
+.sp-table small{color:var(--muted)}.sp-table .ov td{background:var(--soft)}
+.sp-send{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px}

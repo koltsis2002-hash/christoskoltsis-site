@@ -9,7 +9,7 @@ const eur = (n: number) => (isFinite(n) ? Math.round(n) : 0).toLocaleString('el-
 export function Pension() {
   const [step, setStep] = useState(0)
   const [age, setAge] = useState(35), [state, setState] = useState(''), [want, setWant] = useState('')
-  const RET = 67, R = 0.04, INF = 0.02, RR = 0.03, END = 85
+  const RET = 67, R = 0.064, INF = 0.02, RR = 0.03, END = 85
   const st = Number(state) || 0, wa = Number(want) || 0
   const res = useMemo(() => {
     const gap = Math.max(0, wa - st)
@@ -50,7 +50,7 @@ export function Pension() {
         <div className="actions"><a className="btn" href={href('epikoinonia')}>Ας το σχεδιάσουμε μαζί</a><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
       </>}
     </div>
-    <p className="small disclaimer">Ενδεικτικός υπολογισμός με απλές παραδοχές: απόδοση 4%, πληθωρισμός 2%, κεφάλαιο που φτάνει ως τα 85. Τα ποσά σύνταξης τα δίνεις εσύ. Ποσά σε σημερινά χρήματα. Δεν είναι επενδυτική συμβουλή και δεν εγγυάται αποδόσεις.</p>
+    <p className="small disclaimer">Ενδεικτικός υπολογισμός με απλές παραδοχές: μεσαίο σενάριο απόδοσης μετά τις χρεώσεις, πληθωρισμός 2%, κεφάλαιο που φτάνει ως τα 85. Τα ποσά σύνταξης τα δίνεις εσύ. Ποσά σε σημερινά χρήματα. Δεν είναι επενδυτική συμβουλή και δεν εγγυάται αποδόσεις.</p>
   </>
 }
 
@@ -81,6 +81,7 @@ export function ToolsPage() {
   const T: [string, string, string, string][] = [
     [href('xartis'), '1 λεπτό', 'Ο χάρτης της προστασίας σου', 'Έξι περιοχές, ένα πάτημα στην καθεμιά, και βλέπεις τα κενά σου.'],
     [href('syntaxi'), '3 ερωτήσεις', 'Πόσο να βάζω για τη σύνταξη', 'Ένα νούμερο για κάθε μήνα, από σήμερα.'],
+    [href('spoudes'), 'Σπουδές', 'Πόσο θα κοστίσουν οι σπουδές', 'Το κόστος για ένα έως τρία παιδιά, και πόσο βάζεις στην άκρη κάθε μήνα.'],
     [href('erotimatologio'), '5 λεπτά', 'Τι χρειάζεσαι πραγματικά;', 'Λίγες απλές ερωτήσεις, και βλέπεις ποια ανάγκη σου έρχεται πρώτη.'],
   ]
   return <>
