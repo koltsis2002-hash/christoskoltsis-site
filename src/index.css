@@ -383,8 +383,8 @@ em,i,blockquote{font-style:normal}
 
 /* Άρθρα: δημοσιεύσεις του Χρήστου */
 .pcard{overflow:hidden;--pad:18px}
-.pcard img{display:block;width:calc(100% + 2*var(--pad,22px));max-width:none;margin:calc(-1*var(--pad,22px)) calc(-1*var(--pad,22px)) 4px;aspect-ratio:16/10;object-fit:cover;background:var(--fill)}
-.post-full img{display:block;width:100%;border-radius:18px;margin:6px 0 10px;max-height:calc(70vh / var(--z));object-fit:cover;background:var(--fill)}
+.pcard img{display:block;width:calc(100% + 2*var(--pad,22px));max-width:none;margin:calc(-1*var(--pad,22px)) calc(-1*var(--pad,22px)) 4px;height:auto;background:var(--fill)}
+.post-full img{display:block;width:100%;border-radius:18px;margin:6px 0 10px;height:auto;background:var(--fill)}
 .grafo-form{display:flex;flex-direction:column;gap:14px;max-width:680px}
 .grafo-form textarea{width:100%;min-height:220px;padding:12px;border-radius:12px;border:1px solid transparent;background:var(--fill);font:inherit;line-height:1.55;resize:vertical}
 .grafo-form small{color:var(--muted);font-weight:400}
@@ -424,7 +424,7 @@ main h1:not(.hero-title){font-size:calc(clamp(28px,2.8vw,56px)/var(--z));line-he
 .article.post-full{gap:12px}
 .article h1{text-wrap:pretty}
 .article.post-full .tag{align-self:flex-start}
-.post-full img{max-height:calc(58vh/var(--z));border-radius:16px}
+.post-full img{border-radius:16px}
 .post-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:28px 44px;align-items:start;margin-top:6px}
 .post-text{display:flex;flex-direction:column;gap:1.05em;max-width:72ch}
 .post-text p{margin:0;font-size:calc(clamp(19px,1.2vw,22px)/var(--z));line-height:1.72;color:var(--ink)}
