@@ -13,7 +13,7 @@ const DAYS: Record<string, string> = { "Δε": "Δευτέρα", "Τρ": "Τρί
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const row = (k: string, v: string) =>
-  `<tr><td style="padding:7px 0;color:#5c5c5c;font-size:14px;width:34%;vertical-align:top">${k}</td><td style="padding:7px 0;font-size:15px;font-weight:bold;color:#111">${esc(v)}</td></tr>`;
+  `<tr><td style="padding:7px 12px 7px 0;color:#5c5c5c;font-size:14px;width:34%;min-width:96px;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:7px 0;font-size:15px;font-weight:bold;color:#111">${esc(v)}</td></tr>`;
 const step = (n: string, t: string, d: string, on = false) =>
   `<tr><td style="vertical-align:top;padding:8px 14px 8px 0;width:36px"><div style="width:30px;height:30px;border-radius:15px;background:${on ? "#e56410" : "#ffffff"};border:2px solid #e56410;color:#111;font-weight:bold;font-size:14px;line-height:26px;text-align:center">${n}</div></td><td style="padding:8px 0;font-size:15px;line-height:1.5"><b>${t}</b><br><span style="color:#4a4a4a">${d}</span></td></tr>`;
 const label = (t: string) => `<div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410;padding-bottom:6px">${t}</div>`;
@@ -89,7 +89,7 @@ export function buildEmail(lead: Lead, input: unknown) {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f0f0f0;padding:24px 0"><tr><td align="center">
 <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background:#fff;border-radius:16px;border:1px solid #e3e3e3">
 <tr><td style="background:#e56410;border-radius:16px 16px 0 0;padding:18px 32px"><table role="presentation" width="100%"><tr><td style="width:44px"><img src="${SITE}/icon-192.png" width="40" height="40" alt="" style="display:block;border-radius:9px"></td><td style="font-size:18px;font-weight:bold;color:#111;padding-left:10px">Χρήστος Κόλτσης</td></tr></table></td></tr>
-<tr><td style="padding:28px 32px 6px"><div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410">${studies ? "ΤΟ ΑΠΟΤΕΛΕΣΜΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : quiz ? "ΤΑ ΑΠΟΤΕΛΕΣΜΑΤΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : "ΤΟ ΑΙΤΗΜΑ ΣΟΥ ΦΤΑΣΕ"}</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;color:#111">Σε ευχαριστώ${first ? ", " + esc(first) : ""}!</h1></td></tr>
+<tr><td style="padding:28px 32px 6px"><div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410">${studies ? "ΤΟ ΑΠΟΤΕΛΕΣΜΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : quiz ? "ΤΑ ΑΠΟΤΕΛΕΣΜΑΤΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : "ΤΟ ΑΙΤΗΜΑ ΣΟΥ ΕΦΤΑΣΕ"}</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;color:#111">Σε ευχαριστώ${first ? ", " + esc(first) : ""}!</h1></td></tr>
 <tr><td style="padding:10px 32px 14px;font-size:16px;line-height:1.6">${intro}</td></tr>
 ${needs}${letterHtml}${studiesHtml}
 <tr><td style="padding:10px 32px 4px">${label("ΤΑ ΣΤΟΙΧΕΙΑ ΠΟΥ ΜΟΥ ΕΔΩΣΕΣ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #eee">${rows}</table></td></tr>
