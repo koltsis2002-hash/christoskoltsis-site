@@ -16,7 +16,7 @@ import { href, keyFromPath, currentKey, meta, BASE, HASH, OLD, ROUTES } from './
 
 const PHONE = '6989118348'
 const MAIL = 'christos.koltsis@nnadvisors.gr'
-const NAV = [['ygeia', 'ΥΓΕΙΑ'], ['zoi', 'ΖΩΗ'], ['apotamieusi', 'ΑΠΟΤΑΜΙΕΥΣΗ'], ['blog', 'ΑΡΘΡΑ']]
+const NAV = [['ygeia', 'ΥΓΕΙΑ'], ['zoi', 'ΖΩΗ'], ['apotamieusi', 'ΑΠΟΤΑΜΙΕΥΣΗ'], ['diaxeirisi', 'ΚΕΦΑΛΑΙΑ'], ['blog', 'ΑΡΘΡΑ']]
 const MORE = [['stigmes', 'Στιγμές ζωής'], ['erotimatologio', 'Ερωτηματολόγιο'], ['ergaleia', 'Εργαλεία'], ['epikoinonia', 'Επικοινωνία']]
 const DECK_KEYS = Object.keys(DECKS) as DeckKey[]
 
@@ -80,7 +80,7 @@ function Home() {
     <MomentCards />
 
     <h2 className="section">Πώς δουλεύει, με απλά λόγια</h2>
-    <p className="lead">Τρία θέματα, τρεις σύντομες παρουσιάσεις. Διάλεξε όποιο σε απασχολεί.</p>
+    <p className="lead">Τέσσερα θέματα, τέσσερις σύντομες παρουσιάσεις. Διάλεξε όποιο σε απασχολεί.</p>
     <div className="deck-more">{DECK_KEYS.map(k => <TopicCard key={k} k={k} />)}</div>
     <h2 className="section">Δοκίμασε μόνος σου, σε λίγα λεπτά</h2>
     <p className="lead">Απλά εργαλεία, χωρίς υποχρέωση. Δες πού βρίσκεσαι και τι αξίζει να κάνεις πρώτο.</p>
