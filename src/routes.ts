@@ -62,3 +62,34 @@ export function meta(key: string): Meta {
     : META[key] ?? META.arxiki
   return key === 'arxiki' ? m : { ...m, title: `${m.title} · ${NAME}` }
 }
+
+// Breadcrumbs above the title: the parent pages, from the home page down (the current page itself is not repeated)
+const PARENT: Record<string, string> = { spoudes: 'ergaleia', syntaxi: 'ergaleia', xartis: 'ergaleia' }
+const LABEL: Record<string, string> = { arxiki: 'Αρχική', blog: 'Άρθρα', stigmes: 'Στιγμές ζωής', ergaleia: 'Εργαλεία' }
+export function crumbs(key: string, post = false): [string, string][] {
+  if (key === 'arxiki' || PRIVATE.includes(key)) return []
+  const parent = post || key.startsWith('arthro-') ? 'blog' : key.startsWith('stigmi-') ? 'stigmes' : PARENT[key]
+  return [['arxiki', LABEL.arxiki], ...(parent ? [[parent, LABEL[parent]] as [string, string]] : [])]
+}
+export const crumbLabel = (key: string) => LABEL[key] ?? meta(key).title.replace(/ · Χρήστος Κόλτσης$/, '')
+
+// "Δες επίσης": two or three related pages at the end of each page, so readers (and Google) find the rest of the site
+const GUIDES = ['arthro-symvevlimeno', 'arthro-anamoni', 'arthro-epidoma', 'arthro-apallagi']
+export function related(key: string, post = false): string[] {
+  if (post) return ['erotimatologio', 'ygeia', 'zoi']
+  if (key.startsWith('arthro-')) return [...GUIDES.filter(g => g !== key).slice(0, 2), 'erotimatologio']
+  if (key.startsWith('stigmi-')) return ['erotimatologio', 'xartis', 'ergaleia']
+  const R: Record<string, string[]> = {
+    ygeia: ['arthro-symvevlimeno', 'arthro-apallagi', 'erotimatologio'],
+    zoi: ['stigmi-oikogeneia', 'stigmi-spiti', 'xartis'],
+    apotamieusi: ['spoudes', 'syntaxi', 'diaxeirisi'],
+    diaxeirisi: ['apotamieusi', 'syntaxi', 'erotimatologio'],
+    spoudes: ['apotamieusi', 'stigmi-oikogeneia', 'syntaxi'],
+    syntaxi: ['apotamieusi', 'stigmi-syntaxi', 'spoudes'],
+    xartis: ['erotimatologio', 'ygeia', 'zoi'],
+    erotimatologio: ['xartis', 'ygeia', 'zoi'],
+    blog: ['erotimatologio', 'ergaleia', 'ygeia'],
+    epikoinonia: ['erotimatologio', 'ergaleia', 'stigmes'],
+  }
+  return R[key] ?? []
+}

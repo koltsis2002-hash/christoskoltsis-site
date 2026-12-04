@@ -1,7 +1,7 @@
 import { renderToString } from 'react-dom/server'
 import App from './App'
 import { bake, type Post } from './posts'
-export { PRIVATE, ROUTES, href, meta } from './routes'
+export { PRIVATE, ROUTES, href, meta, crumbs, crumbLabel } from './routes'
 export { POSTS } from './data'
 export { FAQ } from './Decks'
 export { SB_URL, SB_KEY, excerpt, postHref } from './posts'

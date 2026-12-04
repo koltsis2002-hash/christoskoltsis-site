@@ -1,3 +1,4 @@
+import { Share } from './Share'
 import { useMemo, useState } from 'react'
 import { SendResult } from './SendResult'
 import { Banner } from './Banner'
@@ -79,6 +80,7 @@ export function Spoudes() {
         <SendResult source="spoudes" topic="Σπουδές" answers={{ kids }} message={`Σπουδές ${kids.length} παιδιών: ${eur(res.totalToday)} σήμερα, ${eur(res.totalNominal)} με 2%, ${eur(res.saveTotal)}/μήνα`} />
         </div></div>
         <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
+        <Share text="Δες πόσο θα κοστίσουν οι σπουδές του παιδιού σου, σε 2 λεπτά:" />
       </>}
     </div>
     <p className="small disclaimer">Ενδεικτικός υπολογισμός με τα ποσά που έγραψες εσύ, πληθωρισμό 2% και μεσαίο σενάριο απόδοσης, μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</p>

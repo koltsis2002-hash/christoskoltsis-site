@@ -33,7 +33,7 @@ jobs:
           SITE_BASE: /
           SITE_URL: https://christoskoltsis.gr
           # Comma-separated profile links for Google (Business Profile, LinkedIn).
-          SITE_SAMEAS: 'https://maps.app.goo.gl/aD2kr2K9VKemrfUd9'
+          SITE_SAMEAS: 'https://maps.app.goo.gl/aD2kr2K9VKemrfUd9,https://www.instagram.com/koltsis_advisor/,https://www.linkedin.com/in/christos-koltsis'
           # Texts approved by Christos, his manager, Thanasis and NN Hellas (Phase 6): visible to Google.
           SITE_INDEX: 'true'
       - uses: actions/configure-pages@v5

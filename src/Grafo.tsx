@@ -1,3 +1,4 @@
+import { Visits } from './Visits'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient, Session } from '@supabase/supabase-js'
 import { href } from './routes'
@@ -32,6 +33,7 @@ export function Grafo() {
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState('')
   const formTop = useRef<HTMLFormElement>(null)
+  const [tab, setTab] = useState<'posts' | 'visits'>('posts')
 
   useEffect(() => {
     let off = () => {}
@@ -132,8 +134,10 @@ export function Grafo() {
     <button className="btn ghost" onClick={() => sb.current!.auth.signOut()}>Αποσύνδεση</button>
   </>
 
+  const tabs = <div className="seg3 grafo-tabs" style={{ marginBottom: 14 }}><button type="button" aria-pressed={tab === 'posts'} onClick={() => setTab('posts')}>Δημοσιεύσεις</button><button type="button" aria-pressed={tab === 'visits'} onClick={() => setTab('visits')}>Επισκέψεις</button></div>
+  if (tab === 'visits') return <><span className="tag">Για τον Χρήστο</span><h1>Επισκέψεις</h1>{tabs}<Visits sb={sb.current!} /></>
   return <>
-    <span className="tag">Για τον Χρήστο</span><h1>{f.id ? 'Διόρθωση δημοσίευσης' : 'Νέα δημοσίευση'}</h1>
+    <span className="tag">Για τον Χρήστο</span><h1>{f.id ? 'Διόρθωση δημοσίευσης' : 'Νέα δημοσίευση'}</h1>{tabs}
     <p className="lead">Γράψε, βάλε φωτογραφία και πάτα «Δημοσίευση». Βγαίνει αμέσως στα <a href={href('blog')}>Άρθρα</a>.</p>
     <form ref={formTop} className="card grafo-form" onSubmit={save}>
       <label>Τίτλος<input required maxLength={200} value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
