@@ -83,7 +83,7 @@ select{width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px
 .big-num b{font-size:34px;line-height:1.15;font-variant-numeric:tabular-nums}.big-num span{font-size:16px;color:var(--muted);font-weight:500}
 .big-num.accent{background:var(--soft)}.big-num.accent b{color:var(--text)}
 .result .btn{margin-top:6px}.ok{color:var(--ink)}.disclaimer{margin-top:20px;max-width:75ch}
-.quiz{max-width:640px;gap:14px}.prog{height:8px;background:var(--fill);border-radius:99px;overflow:hidden}.prog span{display:block;height:100%;background:var(--accent);transition:width .25s}
+.quiz{max-width:none;gap:14px}.prog{height:8px;background:var(--fill);border-radius:99px;overflow:hidden}.prog span{display:block;height:100%;background:var(--accent);transition:width .25s}
 .opts{display:flex;flex-direction:column;gap:8px}.opts button{text-align:left;min-height:52px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
 .opts button:hover{border-color:var(--accent)}.linkbtn{align-self:flex-start;background:none;border:0;color:var(--text);font-weight:600;cursor:pointer;min-height:40px}
 .gaps{padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted)}.gaps b{color:var(--ink)}
@@ -248,7 +248,7 @@ p.rise{display:block}
 .seg3{display:flex;gap:6px;flex-wrap:wrap}
 .seg3 button{flex:1;min-height:42px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.8);cursor:pointer;font-size:15px}
 .seg3 button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.stepper{max-width:620px;gap:16px;padding:24px}
+.stepper{max-width:none;width:100%;gap:18px;padding:24px}
 .stepper input[type=range]{width:100%;accent-color:var(--accent);background:none;padding:0}
 .dots{display:flex;gap:6px}.dots span{height:6px;flex:1;border-radius:9px;background:var(--fill)}.dots .on{background:var(--accent)}.dots .cur{background:var(--ink)}
 .bigval{font-size:56px;font-weight:700;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}.bigval small{font-size:22px;margin-left:6px;color:var(--muted)}
@@ -305,7 +305,9 @@ header{background:linear-gradient(var(--bg) 75%,rgba(240,240,240,0))}
 .step-deck{margin-top:14px}
 .sav-deck.bare{display:flex;flex-direction:column;gap:16px;min-height:0;padding:16px 0 0;border-top:1px solid var(--line)}
 @media(max-width:600px){.step.open{flex-direction:column;gap:6px}.step.open .step-n{font-size:40px}}
-.deck-more{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:18px}
+.deck-more{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:18px}
+@media(min-width:600px){.deck-more:has(>:nth-child(4)){grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1240px){.deck-more:has(>:nth-child(4)){grid-template-columns:repeat(4,1fr)}}
 .sav-deck{scroll-margin-top:100px}.step{scroll-margin-top:96px}
 /* ---- Arial, χωρίς πλάγια · θέματα ΥΓΕΙΑ / ΖΩΗ / ΑΠΟΤΑΜΙΕΥΣΗ ---- */
 em,i,blockquote{font-style:normal}
@@ -378,8 +380,7 @@ em,i,blockquote{font-style:normal}
 .need-res ul{text-align:left;margin:4px 0 6px;padding-left:20px;font-size:16px;line-height:1.6}
 .quiz,.qz{scroll-margin-top:96px}
 /* Topic words scale with their card, so ΑΠΟΤΑΜΙΕΥΣΗ always fits inside (iPad: 3 cards in a row) */
-.deck-more .card,.need-res .card{container-type:inline-size}
-.deck-more .card .topic,.need-res .card .topic{font-size:clamp(22px,11.5cqi,40px);max-width:100%}
+.deck-more .card .topic,.need-res .card .topic{font-size:24px;max-width:100%}
 
 /* Άρθρα: δημοσιεύσεις του Χρήστου */
 .pcard{overflow:hidden;--pad:18px}
@@ -445,7 +446,7 @@ main h1:not(.hero-title){font-size:calc(clamp(28px,2.8vw,56px)/var(--z));line-he
 @media(min-width:2300px){:root{--z:1.9}}
 html{zoom:var(--z)}
 .privacy ul{padding-left:20px;line-height:1.65;margin:6px 0 12px}.privacy li{margin:4px 0}.privacy a{color:var(--text);font-weight:600}
-.sp{max-width:760px}
+.sp{max-width:none}
 .sp-row{flex-wrap:wrap}.sp-lbl{flex:1 1 160px;color:var(--text)}.sp .money-in input{font-size:22px;max-width:150px}
 .sp-table{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 .sp-table table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
@@ -453,3 +454,16 @@ html{zoom:var(--z)}
 .sp-table th:first-child,.sp-table td:first-child{text-align:left}.sp-table tr:last-child td{border-bottom:0}
 .sp-table small{color:var(--muted)}.sp-table .ov td{background:var(--soft)}
 .sp-send{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+
+/* Tools and questionnaire use the whole card width: question on the left, answer on the right, result in two columns */
+.q2,.q2-t,.q2-a{display:flex;flex-direction:column;gap:14px}.q2-t h2,.q2-t p{margin:0}
+.res2,.res2>div{display:flex;flex-direction:column;gap:14px}
+@media(min-width:900px){
+  .q2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
+  .q2-t{position:sticky;top:110px}
+  .res2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+  .stepper{padding:32px 36px}.stepper h2{font-size:clamp(24px,2.4vw,32px);line-height:1.2}
+  .stepper .pills3 b{font-size:28px}
+  .need-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.quiz .letter{margin-top:8px}.letter p{max-width:100ch}

@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildEmail } from "./email.ts";
 import type { A } from "./needs.ts";
 import { sanitize } from "./spoudes.ts";
+import { sanitize as sanitizePension } from "./syntaxi.ts";
 
 // Επιτρεπόμενες διευθύνσεις του σάιτ
 const ALLOWED = [
@@ -54,7 +55,8 @@ Deno.serve(async (req) => {
   };
   // Το ερωτηματολόγιο ζητά υποχρεωτικά email· το τηλέφωνο είναι προαιρετικό
   const studies = lead.source === "spoudes";
-  const quiz = lead.source === "erotimatologio" || studies;
+  const pension = lead.source === "syntaxi";
+  const quiz = lead.source === "erotimatologio" || studies || pension;
   const digits = lead.phone.replace(/\D/g, "");
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email);
   const phoneOk = quiz ? digits.length === 0 || digits.length >= 10 : digits.length >= 10;
@@ -63,8 +65,8 @@ Deno.serve(async (req) => {
   const raw = quiz && b.answers && typeof b.answers === "object" ? JSON.stringify(b.answers) : "";
   const parsed = raw && raw.length <= 4000 ? JSON.parse(raw) : null;
   // The studies figures are recomputed from sanitized inputs, never taken from the browser
-  const answers = studies ? (sanitize(parsed) ? { kids: sanitize(parsed) } : null) : parsed;
-  if (studies && !answers) return json({ ok: false, error: "invalid" }, 422, origin);
+  const answers = studies ? (sanitize(parsed) ? { kids: sanitize(parsed) } : null) : pension ? sanitizePension(parsed) : parsed;
+  if ((studies || pension) && !answers) return json({ ok: false, error: "invalid" }, 422, origin);
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
@@ -85,7 +87,7 @@ Deno.serve(async (req) => {
   let tg = false;
   if (token && chat) {
     const lines = [
-      studies ? "🟠 <b>Νέος υπολογισμός σπουδών από το σάιτ</b>" : quiz ? "🟠 <b>Νέο ερωτηματολόγιο από το σάιτ</b>" : "🟠 <b>Νέο αίτημα από το σάιτ</b>",
+      studies ? "🟠 <b>Νέος υπολογισμός σπουδών από το σάιτ</b>" : pension ? "🟠 <b>Νέος υπολογισμός σύνταξης από το σάιτ</b>" : quiz ? "🟠 <b>Νέο ερωτηματολόγιο από το σάιτ</b>" : "🟠 <b>Νέο αίτημα από το σάιτ</b>",
       `👤 ${esc(lead.name)}`,
       lead.phone && `📞 ${esc(lead.phone)}`,
       lead.email && `✉️ ${esc(lead.email)}`,
