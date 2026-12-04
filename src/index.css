@@ -381,6 +381,8 @@ em,i,blockquote{font-style:normal}
 .quiz,.qz{scroll-margin-top:96px}
 /* Topic words scale with their card, so ΑΠΟΤΑΜΙΕΥΣΗ always fits inside (iPad: 3 cards in a row) */
 .deck-more .card .topic,.need-res .card .topic{font-size:24px;max-width:100%}
+.deck-more .card .learn{margin-top:auto}
+@media(min-width:1240px){.deck-more:has(>:nth-child(4)) .card .topic{min-height:2.1em}}
 
 /* Άρθρα: δημοσιεύσεις του Χρήστου */
 .pcard{overflow:hidden;--pad:18px}
