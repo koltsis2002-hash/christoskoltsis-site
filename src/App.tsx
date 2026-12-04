@@ -7,6 +7,7 @@ import { useDepth, useFx } from './Fx'
 import { Pension, CoverMap, ToolsPage } from './Tools'
 import { QuizPage } from './Quiz'
 import { Spoudes } from './Spoudes'
+import { Banner } from './Banner'
 import { Articles } from './Articles'
 import { Grafo } from './Grafo'
 import { GoogleReviews } from './Reviews'
@@ -273,7 +274,7 @@ export default function App({ initial }: { initial?: string }) {
     : route === 'blog' ? <Articles key={postId ?? 0} postId={postId} guides={<Posts />} />
     : route === 'grafo' ? <Grafo />
     : route.startsWith('arthro-') ? <Article id={route.slice(7)} />
-    : route === 'epikoinonia' ? <><span className="tag">Επαφή</span><h1>Ας μιλήσουμε</h1><p className="lead">Ένα τηλεφώνημα, ένας καφές στην Έδεσσα ή μια βιντεοκλήση. Όπως σε βολεύει.</p><Callback /><GoogleReviews /></>
+    : route === 'epikoinonia' ? <><span className="tag">Επαφή</span><h1>Ας μιλήσουμε</h1><p className="lead">Ένα τηλεφώνημα, ένας καφές στην Έδεσσα ή μια βιντεοκλήση. Όπως σε βολεύει.</p><Banner k="thema" /><Callback /><GoogleReviews /></>
     : route === 'aporrito' ? <Privacy /> : <Home />
   return <>
     <header className={menu ? 'open' : undefined}><div className="pill">

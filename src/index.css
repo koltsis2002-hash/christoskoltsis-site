@@ -467,3 +467,4 @@ html{zoom:var(--z)}
   .need-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 .quiz .letter{margin-top:8px}.letter p{max-width:100ch}
+.banner{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover;border-radius:18px;margin:4px 0 18px;background:var(--fill)}

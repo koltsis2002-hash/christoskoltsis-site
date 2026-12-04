@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { SendResult } from './SendResult'
+import { Banner } from './Banner'
 import { type Kid, type Model, MODEL_LABEL, calc, sanitize } from '../supabase/functions/site-lead/spoudes'
 
 const eur = (n: number) => (isFinite(n) ? Math.round(n) : 0).toLocaleString('el-GR') + ' €'
@@ -34,6 +35,7 @@ export function Spoudes() {
     <span className="tag">Εργαλείο · Σπουδές παιδιών</span>
     <h1>Πόσο θα κοστίσουν <em>οι σπουδές</em>;</h1>
     <p className="lead">Γράψε τα έξοδα που υπολογίζεις εσύ και δες το κόστος σε σημερινά χρήματα και με πληθωρισμό, μαζί με το ποσό που χρειάζεται να βάζεις στην άκρη κάθε μήνα.</p>
+    <Banner k="spoudes" />
     <div className="card stepper sp">
       <div className="dots">{Array.from({ length: count + 2 }, (_, j) => <span key={j} className={j < step ? 'on' : j === step ? 'cur' : ''} />)}</div>
       {step === 0 && <>
