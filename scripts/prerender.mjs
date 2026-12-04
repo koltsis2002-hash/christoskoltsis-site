@@ -1,7 +1,7 @@
 // Writes one ready-made HTML file per page (so search engines see the text and a proper title), plus sitemap.xml and robots.txt.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { render, ROUTES, PRIVATE, href, meta, cutout } from '../dist-ssr/entry-server.js'
+import { render, ROUTES, PRIVATE, href, meta, cutout, POSTS, FAQ, SB_URL, SB_KEY, excerpt, postHref } from '../dist-ssr/entry-server.js'
 
 const SITE = (process.env.SITE_URL || 'https://christoskoltsis.gr').replace(/\/$/, '')
 const INDEX = process.env.SITE_INDEX === 'true'
@@ -68,41 +68,69 @@ const person = {
   ],
 }
 
-function head(key) {
-  const m = meta(key), url = abs(href(key)), img = abs(BASE + 'og.jpg')
+const ld = (o) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`
+const author = { '@type': 'Person', name: 'Χρήστος Κόλτσης', url: home }
+
+// Posts Christos writes in /grafo/: baked in at build time (the deploy also runs daily, so new posts get their own page)
+let posts = []
+try {
+  const r = await fetch(`${SB_URL}/rest/v1/site_posts?select=id,created_at,updated_at,title,body,image_url&published=eq.true&order=created_at.desc&limit=100`, { headers: { apikey: SB_KEY } })
+  if (r.ok) posts = await r.json()
+} catch { /* build the site without them; the page still loads them in the browser */ }
+
+// Extra structured data per page: questions on the four topic pages, Article on guides
+function extra(key) {
+  if (FAQ[key]) return ld({ '@type': 'FAQPage', mainEntity: FAQ[key].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
+  const g = key.startsWith('arthro-') && POSTS.find(p => p.id === key.slice(7))
+  if (g) return ld({ '@type': 'Article', headline: g.title, description: g.lead, author, publisher: author, inLanguage: 'el', mainEntityOfPage: abs(href(key)), image: abs(BASE + 'og.jpg') })
+  return ''
+}
+
+function head(key, o = {}) {
+  const m = { ...meta(key), ...o }, url = o.url ?? abs(href(key)), img = o.image ?? abs(BASE + 'og.jpg')
   return [
     `<title>${esc(m.title)}</title>`,
     `<meta name="description" content="${esc(m.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
     `<meta name="robots" content="${INDEX && !PRIVATE.includes(key) ? 'index, follow' : 'noindex, nofollow'}" />`,
-    `<meta property="og:type" content="${key.startsWith('arthro-') ? 'article' : 'website'}" />`,
+    `<meta property="og:type" content="${key.startsWith('arthro-') || o.url ? 'article' : 'website'}" />`,
     `<meta property="og:locale" content="el_GR" />`,
     `<meta property="og:site_name" content="Χρήστος Κόλτσης" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,
     `<meta property="og:description" content="${esc(m.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${img}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    o.image ? '' : `<meta property="og:image:width" content="1200" />`,
+    o.image ? '' : `<meta property="og:image:height" content="630" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     key === 'arxiki' ? `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>` : '',
+    o.url ? '' : extra(key),
   ].filter(Boolean).join('\n')
 }
 
-const page = (key, extraHead = '') => template
-  .replace('<!--head-->', head(key) + extraHead)
-  .replace('<div id="root"></div>', `<div id="root">${render(key)}</div>`)
-
-for (const key of ROUTES) {
-  const file = 'dist' + href(key).slice(BASE.length - 1) + 'index.html'
+const baked = (list) => `<script type="application/json" id="posts-data">${JSON.stringify(list).replace(/</g, '\\u003c')}</script>`
+const page = (key, extraHead = '', o = {}, list = null, id = null) => template
+  .replace('<!--head-->', head(key, o) + extraHead)
+  .replace('<div id="root"></div>', `<div id="root">${render(key, list, id)}</div>`)
+const write = (path, html) => {
+  const file = 'dist' + path.slice(BASE.length - 1) + 'index.html'
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, page(key))
+  writeFileSync(file, html)
+}
+
+const list = posts.map(({ updated_at, ...p }) => p)
+for (const key of ROUTES) write(href(key), key === 'blog' && list.length ? page(key, baked(list), {}, list) : page(key))
+for (const p of posts) {
+  const url = abs(postHref(p.id)), description = excerpt(p.body, 155)
+  const article = ld({ '@type': 'BlogPosting', headline: p.title, description, datePublished: p.created_at, dateModified: p.updated_at || p.created_at, author, publisher: author, inLanguage: 'el', mainEntityOfPage: url, ...(p.image_url ? { image: p.image_url } : {}) })
+  write(postHref(p.id), page('blog', article + baked(list), { title: `${p.title} · Χρήστος Κόλτσης`, description, url, ...(p.image_url ? { image: p.image_url } : {}) }, list, p.id))
 }
 writeFileSync('dist/404.html', page('arxiki').replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />'))
 
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${ROUTES.filter(k => !PRIVATE.includes(k)).map(k => `  <url><loc>${abs(href(k))}</loc></url>`).join('\n')}
+${posts.map(p => `  <url><loc>${abs(postHref(p.id))}</loc><lastmod>${(p.updated_at || p.created_at).slice(0, 10)}</lastmod></url>`).join('\n')}
 </urlset>
 `)
 writeFileSync('dist/robots.txt', INDEX
@@ -110,4 +138,4 @@ writeFileSync('dist/robots.txt', INDEX
   : `User-agent: *\nDisallow: /\n`)
 
 rmSync('dist-ssr', { recursive: true, force: true })
-console.log(`prerendered ${ROUTES.length} pages for ${SITE} (${INDEX ? 'indexable' : 'noindex'})`)
+console.log(`prerendered ${ROUTES.length} pages and ${posts.length} posts for ${SITE} (${INDEX ? 'indexable' : 'noindex'})`)

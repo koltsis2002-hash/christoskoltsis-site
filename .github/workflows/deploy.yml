@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Once a day, so new posts written in /grafo/ get their own page and enter the sitemap
+  schedule:
+    - cron: '23 3 * * *'
   workflow_dispatch:
 
 permissions:
