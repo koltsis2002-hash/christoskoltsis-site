@@ -24,6 +24,7 @@
 - Λογότυπο: `src/logo.png` (ολόκληρο) και `src/mark.png` (σήμα) είναι τα πρωτότυπα· το σάιτ χρησιμοποιεί τα `src/logo.webp` και `src/mark.webp` ως κανονικές εικόνες (ποτέ base64 μέσα στον κώδικα, βαραίνει τη σελίδα). Φωτογραφία: `src/photo.jpg`. Στα κείμενα το όνομα γράφεται πάντα «Χρήστος Κόλτσης».
 - Εικονίδιο σάιτ (favicon): το πορτοκαλί σήμα σε λευκό τετράγωνο, φτιαγμένο από το `src/mark.png`: `public/favicon.ico` (16/32/48), `favicon-96.png`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` και `site.webmanifest`. Τα στοιχεία για τη Google έχουν και `WebSite` με όνομα «Χρήστος Κόλτσης», για να εμφανίζεται αυτό στα αποτελέσματα αντί για το σκέτο domain.
 - Καρτέλα Google Business Profile (ενεργή): https://maps.app.goo.gl/aD2kr2K9VKemrfUd9 (μπαίνει στο `SITE_SAMEAS`).
+- **Κανάλια επικοινωνίας** (`CHANNELS` στο `src/social.tsx`, ένα σημείο για όλα): τηλέφωνο, Viber και WhatsApp στο 6989118348, Facebook (σύνδεσμος κοινοποίησης https://www.facebook.com/share/1dAr6VsC8o/ μέχρι να δώσει ο Χρήστος την κανονική διεύθυνση), Instagram @koltsis_advisor, LinkedIn https://www.linkedin.com/in/christos-koltsis, email. Εμφανίζονται στην Επικοινωνία («Βρες με παντού») και ως εικονίδια στο κάτω μέρος κάθε σελίδας. Instagram και LinkedIn είναι και στο `SITE_SAMEAS`. Messenger: μόλις δώσει ο Χρήστος το όνομα της σελίδας (`m.me/…`).
 - Το παλιό ερωτηματολόγιο αναγκών (μένει ως έχει): https://koltsis2002-hash.github.io/--questionnaire/ · Μέσα στο σάιτ: `/erotimatologio/`
 
 ## Τεχνικά

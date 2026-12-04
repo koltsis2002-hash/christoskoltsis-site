@@ -1,3 +1,4 @@
+import { Channels, FooterIcons } from './social'
 import { Share } from './Share'
 import { countVisit } from './visits'
 import { type FormEvent, type ReactElement, useEffect, useRef, useState } from 'react'
@@ -313,7 +314,7 @@ export default function App({ initial }: { initial?: string }) {
     : route === 'blog' ? <Articles key={postId ?? 0} postId={postId} guides={<Posts />} />
     : route === 'grafo' ? <Grafo />
     : route.startsWith('arthro-') ? <Article id={route.slice(7)} />
-    : route === 'epikoinonia' ? <><span className="tag">Επαφή</span><h1>Ας μιλήσουμε</h1><p className="lead">Ένα τηλεφώνημα, ένας καφές στην Έδεσσα ή μια βιντεοκλήση. Όπως σε βολεύει.</p><Banner k="thema" /><Callback /><GoogleReviews /></>
+    : route === 'epikoinonia' ? <><span className="tag">Επαφή</span><h1>Ας μιλήσουμε</h1><p className="lead">Ένα τηλεφώνημα, ένας καφές στην Έδεσσα ή μια βιντεοκλήση. Όπως σε βολεύει.</p><Banner k="thema" /><Callback /><Channels /><GoogleReviews /></>
     : route === 'aporrito' ? <Privacy /> : <Home />
   return <>
     <header className={menu ? 'open' : undefined}><div className="pill">
@@ -325,6 +326,6 @@ export default function App({ initial }: { initial?: string }) {
     </div></header>
     <main className="wrap">{page}</main>
     <StickyBar route={route} />
-    <footer><div className="wrap"><img className="flogo" src={logo} alt="Χρήστος Κόλτσης · Insurance & Financial Advisor" width={200} height={145} loading="lazy" /><span>Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος · NN Hellas</span><span>{PHONE} · {MAIL}</span><span>Έδεσσα · Βόρεια Ελλάδα</span><nav className="flinks" aria-label="Περισσότερα">{[...NAV, ...MORE].map(([k, l]) => <a key={k} href={href(k)}>{l}</a>)}<a href={href('aporrito')}>Πολιτική απορρήτου</a></nav></div></footer>
+    <footer><div className="wrap"><img className="flogo" src={logo} alt="Χρήστος Κόλτσης · Insurance & Financial Advisor" width={200} height={145} loading="lazy" /><span>Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος · NN Hellas</span><span>{PHONE} · {MAIL}</span><span>Έδεσσα · Βόρεια Ελλάδα</span><FooterIcons /><nav className="flinks" aria-label="Περισσότερα">{[...NAV, ...MORE].map(([k, l]) => <a key={k} href={href(k)}>{l}</a>)}<a href={href('aporrito')}>Πολιτική απορρήτου</a></nav></div></footer>
   </>
 }
