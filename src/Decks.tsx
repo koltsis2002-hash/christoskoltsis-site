@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { href } from './routes'
 import { SAVINGS } from './Savings'
 import { CAPITAL_EXAMPLE } from './Capital'
+import { Banner } from './Banner'
 
 export type Slide = { tag: string; title: string; body: ReactNode }
 export type DeckKey = 'ygeia' | 'zoi' | 'apotamieusi' | 'diaxeirisi'
@@ -209,6 +210,7 @@ export function DeckPage({ k }: { k: DeckKey }) {
   return <>
     <h1><Topic k={k} /><span className="h1-sub">{d.label}</span></h1>
     <p className="lead">{d.lead} Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.</p>
+    {k !== 'diaxeirisi' && <Banner k={k} />}
     <Deck k={k} />
     <Faq k={k} />
     <div className="deck-more">{(Object.keys(DECKS) as DeckKey[]).filter(x => x !== k).map(x => <TopicCard key={x} k={x} />)}</div>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { href } from './routes'
 import { TopicCard, type DeckKey } from './Decks'
 import { SendResult } from './SendResult'
+import { Banner } from './Banner'
 import { calc as calcPension } from '../supabase/functions/site-lead/syntaxi'
 
 const eur = (n: number) => (isFinite(n) ? Math.round(n) : 0).toLocaleString('el-GR') + ' €'
@@ -26,6 +27,7 @@ export function Pension() {
     <span className="tag">Εργαλείο · Σύνταξη</span>
     <h1>Τρεις ερωτήσεις για <em>το αύριο</em></h1>
     <p className="lead">Απάντησε σε τρία πράγματα και δες πόσο πρέπει να βάζεις στην άκρη κάθε μήνα, για να ζεις στη σύνταξη όπως θέλεις.</p>
+    <Banner k="syntaxi" />
     <div className="card stepper">
       <div className="dots">{steps.map((_, j) => <span key={j} className={j < step ? 'on' : j === step ? 'cur' : ''} />)}<span className={done ? 'cur' : ''} /></div>
       {!done ? <>

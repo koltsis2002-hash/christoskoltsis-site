@@ -38,6 +38,11 @@ export function prettyPhone(p: string) {
   return d.length === 10 ? d.slice(0, 4) + " " + d.slice(4, 7) + " " + d.slice(7) : String(p || "").trim();
 }
 
+// One photo under the orange header, matched to the topic. The files live in public/img/email and must be online before this runs.
+const PHOTO: Record<string, string> = { spoudes: "spoudes", syntaxi: "syntaxi" };
+const photoRow = (source: string) =>
+  `<tr><td style="padding:0"><img src="${SITE}/img/email/${PHOTO[source] ?? "thema"}.jpg" width="600" height="240" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>`;
+
 const eur = (n: number) => Math.round(n).toLocaleString("el-GR") + " €";
 
 export function buildEmail(lead: Lead, input: unknown) {
@@ -133,6 +138,7 @@ export function buildEmail(lead: Lead, input: unknown) {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f0f0f0;padding:24px 0"><tr><td align="center">
 <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background:#fff;border-radius:16px;border:1px solid #e3e3e3">
 <tr><td style="background:#e56410;border-radius:16px 16px 0 0;padding:18px 32px"><table role="presentation" width="100%"><tr><td style="width:44px"><img src="${SITE}/icon-192.png" width="40" height="40" alt="" style="display:block;border-radius:9px"></td><td style="font-size:18px;font-weight:bold;color:#111;padding-left:10px">Χρήστος Κόλτσης</td></tr></table></td></tr>
+${photoRow(lead.source)}
 <tr><td style="padding:28px 32px 6px"><div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410">${calcDone ? "ΤΟ ΑΠΟΤΕΛΕΣΜΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : quiz ? "ΤΑ ΑΠΟΤΕΛΕΣΜΑΤΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : "ΤΟ ΑΙΤΗΜΑ ΣΟΥ ΕΦΤΑΣΕ"}</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;color:#111">Σε ευχαριστώ${first ? ", " + esc(first) : ""}!</h1></td></tr>
 <tr><td style="padding:10px 32px 14px;font-size:16px;line-height:1.6">${intro}</td></tr>
 ${needs}${letterHtml}${studiesHtml}${pensionHtml}
