@@ -1,5 +1,6 @@
 import { type A, WORD, letter, rank, reasons } from "./needs.ts";
 import { type Kid, MODEL_LABEL, calc } from "./spoudes.ts";
+import { calc as calcPension, sanitize as sanitizePension } from "./syntaxi.ts";
 
 // The confirmation email the visitor receives after any form on the site.
 // Built only from fields the function has already validated, never from free HTML sent by the browser.
@@ -18,6 +19,25 @@ const step = (n: string, t: string, d: string, on = false) =>
   `<tr><td style="vertical-align:top;padding:8px 14px 8px 0;width:36px"><div style="width:30px;height:30px;border-radius:15px;background:${on ? "#e56410" : "#ffffff"};border:2px solid #e56410;color:#111;font-weight:bold;font-size:14px;line-height:26px;text-align:center">${n}</div></td><td style="padding:8px 0;font-size:15px;line-height:1.5"><b>${t}</b><br><span style="color:#4a4a4a">${d}</span></td></tr>`;
 const label = (t: string) => `<div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410;padding-bottom:6px">${t}</div>`;
 
+// Το μικρό όνομα για το «Σε ευχαριστώ, …». Όταν δεν μοιάζει με όνομα, το email γράφει απλώς «Σε ευχαριστώ!».
+export function firstName(full: string) {
+  const w = String(full || "").trim().split(/\s+/)[0] || "";
+  if (w.length < 3 || w.length > 20 || /[\d@._'"]/.test(w) || /(.)\1\1/i.test(w)) return "";
+  if (!/^[A-Za-zΆ-ώ]+$/.test(w)) return "";
+  let t = w.charAt(0).toLocaleUpperCase("el") + w.slice(1).toLocaleLowerCase("el");
+  // Ελληνικά ονόματα σε κλητική: Νίκος → Νίκο, Μιχάλης → Μιχάλη, Ηλίας → Ηλία, Νικόλαος → Νικόλα, Αθανάσιος → Αθανάσιε
+  if (/^[Ά-ώ]+$/.test(t) && /ιος$/.test(t)) t = t.slice(0, -2) + "ε";
+  else if (/^[Ά-ώ]+$/.test(t) && /[αά]ος$/.test(t)) t = t.slice(0, -2);
+  else if (/^[Ά-ώ]+$/.test(t) && t.endsWith("ς")) t = t.slice(0, -1);
+  return t;
+}
+
+export function prettyPhone(p: string) {
+  let d = String(p || "").replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("30")) d = d.slice(2);
+  return d.length === 10 ? d.slice(0, 4) + " " + d.slice(4, 7) + " " + d.slice(7) : String(p || "").trim();
+}
+
 const eur = (n: number) => Math.round(n).toLocaleString("el-GR") + " €";
 
 export function buildEmail(lead: Lead, input: unknown) {
@@ -25,22 +45,27 @@ export function buildEmail(lead: Lead, input: unknown) {
   const studies = kids !== null;
   const answers = input as A | null;
   const quiz = lead.source === "erotimatologio" && answers !== null;
-  const first = lead.name.trim().split(/\s+/)[0] || "";
+  const pen = lead.source === "syntaxi" ? sanitizePension(input) : null;
+  const pension = pen !== null;
+  const calcDone = studies || pension;
+  const first = firstName(lead.name);
+  const phone = prettyPhone(lead.phone);
   const hasPhone = lead.phone.replace(/\D/g, "").length >= 10;
   const days = lead.pref_day.split(",").map((d) => DAYS[d.trim()]).filter(Boolean).join(", ");
-  const subject = studies ? `Το κόστος των σπουδών, ${first}` : quiz ? `Τα αποτελέσματά σου, ${first}` : `Έλαβα το αίτημά σου, ${first}`;
+  const withName = (t: string) => (first ? `${t}, ${first}` : t);
+  const subject = studies ? withName("Το κόστος των σπουδών") : pension ? withName("Η σύνταξή σου") : quiz ? withName("Τα αποτελέσματά σου") : withName("Έλαβα το αίτημά σου");
 
-  const intro = studies
+  const intro = calcDone
     ? hasPhone ? "Σε ευχαριστώ που έκανες τον υπολογισμό. Εδώ είναι το αποτέλεσμά σου και θα σε καλέσω σύντομα για να το δούμε μαζί." : "Σε ευχαριστώ που έκανες τον υπολογισμό. Εδώ είναι το αποτέλεσμά σου και θα σου γράψω εγώ για να το δούμε μαζί."
     : quiz
     ? hasPhone ? "Σε ευχαριστώ που απάντησες στις ερωτήσεις. Εδώ είναι τα αποτελέσματά σου και θα σε καλέσω σύντομα." : "Σε ευχαριστώ που απάντησες στις ερωτήσεις. Εδώ είναι τα αποτελέσματά σου και θα σου γράψω εγώ."
     : "Σε ευχαριστώ που συμπλήρωσες τη φόρμα. Την έλαβα και θα σε καλέσω τις ώρες που διάλεξες.";
 
   const rows = [
-    !quiz && !studies && lead.meet && row("Τρόπος", lead.meet),
-    !quiz && !studies && days && row("Μέρες", days),
-    !quiz && !studies && lead.pref_slot && row("Ώρες", lead.pref_slot),
-    hasPhone && row("Τηλέφωνο", lead.phone),
+    !quiz && !calcDone && lead.meet && row("Τρόπος", lead.meet),
+    !quiz && !calcDone && days && row("Μέρες", days),
+    !quiz && !calcDone && lead.pref_slot && row("Ώρες", lead.pref_slot),
+    hasPhone && row("Τηλέφωνο", phone),
     row("Email", lead.email),
     lead.topic && row("Θέμα", lead.topic),
   ].filter(Boolean).join("");
@@ -57,7 +82,7 @@ export function buildEmail(lead: Lead, input: unknown) {
     letterText = L.join("\n\n");
   }
 
-  let studiesHtml = "", studiesText = "";
+  let studiesHtml = "", studiesText = "", pensionHtml = "", pensionText = "";
   if (studies && kids) {
     const r = calc(kids), year = new Date().getFullYear();
     const th = (t: string, left = false) => `<th style="padding:7px 8px;font-size:12px;color:#5c5c5c;text-align:${left ? "left" : "right"};border-bottom:1px solid #ddd">${t}</th>`;
@@ -68,16 +93,35 @@ export function buildEmail(lead: Lead, input: unknown) {
     const wait = r.delayTotal !== null ? `Αν ξεκινήσεις ${r.delayYears} ${r.delayYears === 1 ? "χρόνο" : "χρόνια"} αργότερα, χρειάζεσαι ${eur(r.delayTotal)} τον μήνα αντί για ${eur(r.saveTotal)}.` : "";
     const where = kids.map((k, i) => `${kids.length > 1 ? `Παιδί ${i + 1}: ` : ""}${k.age} ετών, ${MODEL_LABEL[k.model]}, ${k.years} χρόνια σπουδών`).join(" · ");
     studiesHtml = `<tr><td style="padding:6px 32px 4px">${label("ΤΟ ΚΟΣΤΟΣ ΤΩΝ ΣΠΟΥΔΩΝ")}<div style="font-size:13px;color:#5c5c5c;padding-bottom:8px">${esc(where)}</div>` +
-      `<table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr><td style="background:#f6f6f6;border-radius:12px;padding:12px;font-size:12px;color:#5c5c5c">Σήμερα<br><b style="font-size:20px;color:#111">${eur(r.totalToday)}</b></td><td style="background:#f6f6f6;border-radius:12px;padding:12px;font-size:12px;color:#5c5c5c">Με πληθωρισμό 2%<br><b style="font-size:20px;color:#111">${eur(r.totalNominal)}</b></td><td style="background:#e56410;border-radius:12px;padding:12px;font-size:12px;color:#111">Βάλε στην άκρη<br><b style="font-size:20px">${eur(r.saveTotal)}/μήνα</b></td></tr></table>` +
+      `<table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr><td style="background:#f6f6f6;border-radius:12px;padding:12px;font-size:12px;color:#5c5c5c">Σήμερα<br><b style="font-size:18px;color:#111;white-space:nowrap">${eur(r.totalToday)}</b></td><td style="background:#f6f6f6;border-radius:12px;padding:12px;font-size:12px;color:#5c5c5c">Με πληθωρισμό 2%<br><b style="font-size:18px;color:#111;white-space:nowrap">${eur(r.totalNominal)}</b></td><td style="background:#e56410;border-radius:12px;padding:12px;font-size:12px;color:#111">Βάλε στην άκρη<br><b style="font-size:18px;white-space:nowrap">${eur(r.saveTotal)}</b><br>/μήνα</td></tr></table>` +
       `${table}${overlap ? box(esc(overlap) + " Γι' αυτό αξίζει να ξεκινήσεις νωρίς.") : ""}${wait ? box(esc(wait)) : ""}` +
       `<div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">Ενδεικτικός υπολογισμός με τα ποσά που έγραψες εσύ, πληθωρισμό 2% και μεσαίο σενάριο απόδοσης, μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</div></td></tr>`;
     studiesText = [`Το κόστος των σπουδών (${where})`, `Σήμερα: ${eur(r.totalToday)}\nΜε πληθωρισμό 2%: ${eur(r.totalNominal)}\nΒάλε στην άκρη: ${eur(r.saveTotal)} τον μήνα`, r.rows.map((x) => `${year + x.t}: ${eur(x.totalToday)} σήμερα, ${eur(x.totalNominal)} με 2%`).join("\n"), overlap, wait, "Ενδεικτικός υπολογισμός με τα ποσά που έγραψες εσύ, πληθωρισμό 2% και μεσαίο σενάριο απόδοσης, μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή."].filter(Boolean).join("\n\n");
   }
 
-  const steps = (studies ? [
+  if (pen) {
+    const r = calcPension(pen);
+    const box = (t: string) => `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px">${t}</div>`;
+    const where = `${pen.age} ετών · σύνταξη από τα 67`;
+    const assumptions = "Ενδεικτικός υπολογισμός με απλές παραδοχές: μεσαίο σενάριο απόδοσης μετά τις χρεώσεις, πληθωρισμός 2%, κεφάλαιο που φτάνει ως τα 85. Τα ποσά σύνταξης τα έδωσες εσύ. Ποσά σε σημερινά χρήματα. Δεν είναι επενδυτική συμβουλή και δεν εγγυάται αποδόσεις.";
+    const capLine = `Για να καλύψεις τα ${eur(r.gap)} τον μήνα ως τα 85, χρειάζεσαι κεφάλαιο ${eur(r.capital)} σε σημερινά χρήματα (περίπου ${eur(r.capitalNominal)} με πληθωρισμό 2%).`;
+    const wait = r.delayMonthly !== null && r.gap > 0 ? `Αν ξεκινήσεις ${r.delayYears} ${r.delayYears === 1 ? "χρόνο" : "χρόνια"} αργότερα, χρειάζεσαι ${eur(r.delayMonthly)} τον μήνα αντί για ${eur(r.monthly)}, δηλαδή ${eur(r.delayMonthly - r.monthly)} παραπάνω κάθε μήνα.` : "";
+    const covered = "Με όσα υπολογίζεις, η σύνταξη που θέλεις καλύπτεται. Αξίζει να το ξαναδούμε μαζί κάθε λίγα χρόνια.";
+    pensionHtml = `<tr><td style="padding:6px 32px 4px">${label("Η ΣΥΝΤΑΞΗ ΣΟΥ")}<div style="font-size:13px;color:#5c5c5c;padding-bottom:8px">${esc(where)}</div>` +
+      `<table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr><td style="background:#f6f6f6;border-radius:12px;padding:12px;font-size:12px;color:#5c5c5c">Θέλεις<br><b style="font-size:18px;color:#111;white-space:nowrap">${eur(pen.want)}</b><br>/μήνα</td><td style="background:#f6f6f6;border-radius:12px;padding:12px;font-size:12px;color:#5c5c5c">Από το κράτος<br><b style="font-size:18px;color:#111;white-space:nowrap">${eur(pen.state)}</b><br>/μήνα</td><td style="background:#e56410;border-radius:12px;padding:12px;font-size:12px;color:#111">Βάλε στην άκρη<br><b style="font-size:18px;white-space:nowrap">${eur(r.monthly)}</b><br>/μήνα</td></tr></table>` +
+      (r.gap > 0 ? `<p style="margin:10px 0 0;font-size:15px;line-height:1.6">${esc(capLine)}</p>${wait ? box(esc(wait)) : ""}` : `<p style="margin:10px 0 0;font-size:15px;line-height:1.6">${esc(covered)}</p>`) +
+      `<div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">${esc(assumptions)}</div></td></tr>`;
+    pensionText = ["Η σύνταξή σου (" + where + ")", `Θέλεις: ${eur(pen.want)} τον μήνα\nΑπό το κράτος: ${eur(pen.state)} τον μήνα\nΒάλε στην άκρη: ${eur(r.monthly)} τον μήνα`, r.gap > 0 ? capLine : covered, wait, assumptions].filter(Boolean).join("\n\n");
+  }
+
+  const steps = (calcDone ? [
     step("✓", "Σου έστειλα το αποτέλεσμα", "Το έχεις εδώ, για να το δεις με την ησυχία σου.", true),
     step("2", "Το βλέπουμε μαζί", "Αν θες να το προσαρμόσουμε στα δικά σου νούμερα, κλείσε ραντεβού από το christoskoltsis.gr ή πάρε με."),
     step("3", hasPhone ? "Σε καλώ εγώ" : "Μιλάμε", hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Θα σου γράψω εγώ, ή πάρε με όποτε θέλεις."),
+  ] : quiz ? [
+    step("✓", "Σου έστειλα τα αποτελέσματα", "Τα έχεις εδώ, για να τα δεις με την ησυχία σου.", true),
+    step("2", hasPhone ? "Σε καλώ εγώ" : "Μιλάμε", hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Θα σου γράψω εγώ, ή πάρε με όποτε θέλεις."),
+    step("3", "Βλέπουμε μαζί τι σου ταιριάζει", "Ξεκινάμε από την πρώτη σου ανάγκη."),
   ] : [
     step("✓", "Έλαβα το αίτημά σου", "Έγινε μόλις τώρα.", true),
     step("2", "Δεύτερο email με την ακριβή ώρα", "Θα σου γράψω με τη συγκεκριμένη μέρα και ώρα. Εκείνο το email επιβεβαιώνει ότι το ραντεβού θα γίνει."),
@@ -85,13 +129,13 @@ export function buildEmail(lead: Lead, input: unknown) {
   ]).join("");
 
   const html = `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f0f0f0;font-family:Arial,Helvetica,sans-serif;color:#111">
-<div style="display:none;max-height:0;overflow:hidden">${studies ? "Το αποτέλεσμα του υπολογισμού σου, μαζί με τα επόμενα βήματα." : "Θα σου γράψω και δεύτερο email με την ακριβή ώρα του ραντεβού."}</div>
+<div style="display:none;max-height:0;overflow:hidden">${calcDone ? "Το αποτέλεσμα του υπολογισμού σου, μαζί με τα επόμενα βήματα." : quiz ? "Τα αποτελέσματά σου, μαζί με τα επόμενα βήματα." : "Θα σου γράψω και δεύτερο email με την ακριβή ώρα του ραντεβού."}</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f0f0f0;padding:24px 0"><tr><td align="center">
 <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background:#fff;border-radius:16px;border:1px solid #e3e3e3">
 <tr><td style="background:#e56410;border-radius:16px 16px 0 0;padding:18px 32px"><table role="presentation" width="100%"><tr><td style="width:44px"><img src="${SITE}/icon-192.png" width="40" height="40" alt="" style="display:block;border-radius:9px"></td><td style="font-size:18px;font-weight:bold;color:#111;padding-left:10px">Χρήστος Κόλτσης</td></tr></table></td></tr>
-<tr><td style="padding:28px 32px 6px"><div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410">${studies ? "ΤΟ ΑΠΟΤΕΛΕΣΜΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : quiz ? "ΤΑ ΑΠΟΤΕΛΕΣΜΑΤΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : "ΤΟ ΑΙΤΗΜΑ ΣΟΥ ΕΦΤΑΣΕ"}</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;color:#111">Σε ευχαριστώ${first ? ", " + esc(first) : ""}!</h1></td></tr>
+<tr><td style="padding:28px 32px 6px"><div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410">${calcDone ? "ΤΟ ΑΠΟΤΕΛΕΣΜΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : quiz ? "ΤΑ ΑΠΟΤΕΛΕΣΜΑΤΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : "ΤΟ ΑΙΤΗΜΑ ΣΟΥ ΕΦΤΑΣΕ"}</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;color:#111">Σε ευχαριστώ${first ? ", " + esc(first) : ""}!</h1></td></tr>
 <tr><td style="padding:10px 32px 14px;font-size:16px;line-height:1.6">${intro}</td></tr>
-${needs}${letterHtml}${studiesHtml}
+${needs}${letterHtml}${studiesHtml}${pensionHtml}
 <tr><td style="padding:10px 32px 4px">${label("ΤΑ ΣΤΟΙΧΕΙΑ ΠΟΥ ΜΟΥ ΕΔΩΣΕΣ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #eee">${rows}</table></td></tr>
 <tr><td style="padding:18px 32px 4px">${label("ΤΙ ΑΚΟΛΟΥΘΕΙ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${steps}</table></td></tr>
 <tr><td style="padding:10px 32px 0;font-size:14px;line-height:1.6;color:#4a4a4a">Αν κάτι από τα παραπάνω δεν σου κάνει, απάντησε σε αυτό το email ή πάρε με κατευθείαν.</td></tr>
@@ -101,9 +145,10 @@ ${needs}${letterHtml}${studiesHtml}
 </table></td></tr></table></body></html>`;
 
   const text = [
-    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, letterText, studiesText,
-    `Τα στοιχεία που μου έδωσες:\n${[!quiz && !studies && lead.meet && `Τρόπος: ${lead.meet}`, !quiz && !studies && days && `Μέρες: ${days}`, !quiz && !studies && lead.pref_slot && `Ώρες: ${lead.pref_slot}`, hasPhone && `Τηλέφωνο: ${lead.phone}`, `Email: ${lead.email}`, lead.topic && `Θέμα: ${lead.topic}`].filter(Boolean).join("\n")}`,
-    studies ? "Τι ακολουθεί:\n1. Σου έστειλα το αποτέλεσμα.\n2. Αν θες, το βλέπουμε μαζί σε ραντεβού.\n3. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Μιλάμε όποτε θέλεις.")
+    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, letterText, studiesText, pensionText,
+    `Τα στοιχεία που μου έδωσες:\n${[!quiz && !calcDone && lead.meet && `Τρόπος: ${lead.meet}`, !quiz && !calcDone && days && `Μέρες: ${days}`, !quiz && !calcDone && lead.pref_slot && `Ώρες: ${lead.pref_slot}`, hasPhone && `Τηλέφωνο: ${phone}`, `Email: ${lead.email}`, lead.topic && `Θέμα: ${lead.topic}`].filter(Boolean).join("\n")}`,
+    calcDone ? "Τι ακολουθεί:\n1. Σου έστειλα το αποτέλεσμα.\n2. Αν θες, το βλέπουμε μαζί σε ραντεβού.\n3. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Μιλάμε όποτε θέλεις.")
+      : quiz ? "Τι ακολουθεί:\n1. Σου έστειλα τα αποτελέσματα.\n2. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Θα σου γράψω εγώ, ή πάρε με όποτε θέλεις.") + "\n3. Βλέπουμε μαζί τι σου ταιριάζει, ξεκινώντας από την πρώτη σου ανάγκη."
       : "Τι ακολουθεί:\n1. Έλαβα το αίτημά σου.\n2. Θα σου γράψω δεύτερο email με την ακριβή μέρα και ώρα, που επιβεβαιώνει ότι το ραντεβού θα γίνει.\n3. " + (hasPhone ? "Σε καλώ εγώ." : "Μιλάμε."),
     `Χρήστος Κόλτσης\nΑσφαλιστικός & Χρηματοοικονομικός Σύμβουλος · NN Hellas · Έδεσσα\n${PHONE} · ${MAIL} · christoskoltsis.gr`,
     `Έλαβες αυτό το μήνυμα επειδή συμπλήρωσες μια φόρμα στο christoskoltsis.gr. Τα στοιχεία σου διαγράφονται αυτόματα μετά από 12 μήνες. Για νωρίτερη διαγραφή, απάντησε σε αυτό το email. Πολιτική απορρήτου: ${SITE}/aporrito/`,

@@ -1,23 +1,19 @@
 import { useMemo, useState } from 'react'
 import { href } from './routes'
 import { TopicCard, type DeckKey } from './Decks'
+import { SendResult } from './SendResult'
+import { calc as calcPension } from '../supabase/functions/site-lead/syntaxi'
 
 const eur = (n: number) => (isFinite(n) ? Math.round(n) : 0).toLocaleString('el-GR') + ' €'
 
 /* ---------- Σύνταξη, σε 3 βήματα ---------- */
-// The visitor gives both pension figures; the site never assumes what the state will pay
+// The visitor gives both pension figures; the site never assumes what the state will pay.
+// The calculation is shared with the lead function (supabase/functions/site-lead/syntaxi.ts), so the email shows the same numbers.
 export function Pension() {
   const [step, setStep] = useState(0)
   const [age, setAge] = useState(35), [state, setState] = useState(''), [want, setWant] = useState('')
-  const RET = 67, R = 0.064, INF = 0.02, RR = 0.03, END = 85
   const st = Number(state) || 0, wa = Number(want) || 0
-  const res = useMemo(() => {
-    const gap = Math.max(0, wa - st)
-    const real = (x: number) => (1 + x) / (1 + INF) - 1
-    const ra = real(R) / 12, rd = real(RR) / 12, nRet = (END - RET) * 12, nAcc = Math.max(1, (RET - age) * 12)
-    const capital = gap * (1 - Math.pow(1 + rd, -nRet)) / rd
-    return { gap, monthly: capital * ra / (Math.pow(1 + ra, nAcc) - 1) }
-  }, [age, st, wa])
+  const res = useMemo(() => calcPension({ age, state: st, want: wa }), [age, st, wa])
   const money = (v: string, set: (s: string) => void, id: string) => <label className="money-in" htmlFor={id}>
     <input id={id} inputMode="numeric" placeholder="Γράψε ποσό" value={v} onChange={e => set(e.target.value.replace(/\D/g, '').slice(0, 5))} /><span>€ τον μήνα</span></label>
   const steps = [
@@ -44,10 +40,14 @@ export function Pension() {
           <div><small>Από το κράτος (όπως το υπολογίζεις)</small><b>{eur(st)}</b><span>/μήνα</span></div>
           <div className="hot"><small>Βάλε στην άκρη</small><b>{eur(res.monthly)}</b><span>/μήνα</span></div>
         </div>
-        {res.gap > 0
-          ? <p>Τόσο χρειάζεται κάθε μήνα από σήμερα μέχρι τα 67 σου, για να καλύψεις τα <b>{eur(res.gap)}</b> τον μήνα που λείπουν.</p>
-          : <p>Με όσα υπολογίζεις, η σύνταξη που θέλεις καλύπτεται. Αξίζει πάντως να το ξαναδούμε μαζί κάθε λίγα χρόνια.</p>}
-        <div className="actions"><a className="btn" href={href('epikoinonia')}>Ας το σχεδιάσουμε μαζί</a><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
+        {res.gap > 0 ? <>
+          <p>Τόσο χρειάζεται κάθε μήνα από σήμερα μέχρι τα 67 σου, για να καλύψεις τα <b>{eur(res.gap)}</b> τον μήνα που λείπουν.</p>
+          <p>Για να καλύψεις τα {eur(res.gap)} τον μήνα ως τα 85, χρειάζεσαι κεφάλαιο <b>{eur(res.capital)}</b> σε σημερινά χρήματα (περίπου {eur(res.capitalNominal)} με πληθωρισμό 2%).</p>
+          {res.delayMonthly !== null && <div className="note"><b>Τι κοστίζει να περιμένεις:</b> αν ξεκινήσεις {res.delayYears} {res.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, χρειάζεσαι {eur(res.delayMonthly)} τον μήνα αντί για {eur(res.monthly)}, δηλαδή {eur(res.delayMonthly - res.monthly)} παραπάνω κάθε μήνα.</div>}
+        </> : <p>Με όσα υπολογίζεις, η σύνταξη που θέλεις καλύπτεται. Αξίζει πάντως να το ξαναδούμε μαζί κάθε λίγα χρόνια.</p>}
+        <SendResult source="syntaxi" topic="Σύνταξη" answers={{ age, state: st, want: wa }}
+          message={`Σύνταξη: ${age} ετών, θέλει ${eur(wa)}, από το κράτος ${eur(st)}, ${res.gap > 0 ? `λείπουν ${eur(res.gap)}/μήνα, βάλε στην άκρη ${eur(res.monthly)}/μήνα` : 'καλύπτεται'}`} />
+        <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
       </>}
     </div>
     <p className="small disclaimer">Ενδεικτικός υπολογισμός με απλές παραδοχές: μεσαίο σενάριο απόδοσης μετά τις χρεώσεις, πληθωρισμός 2%, κεφάλαιο που φτάνει ως τα 85. Τα ποσά σύνταξης τα δίνεις εσύ. Ποσά σε σημερινά χρήματα. Δεν είναι επενδυτική συμβουλή και δεν εγγυάται αποδόσεις.</p>

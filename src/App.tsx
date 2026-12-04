@@ -269,7 +269,7 @@ export default function App({ initial }: { initial?: string }) {
   useFx(route)
   const active = route.startsWith('arthro-') ? 'blog' : route.startsWith('stigmi-') ? 'stigmes' : ['xartis', 'syntaxi', 'spoudes'].includes(route) ? 'ergaleia' : route
   const page = route === 'stigmes' ? <Moments /> : route.startsWith('stigmi-') ? <MomentPage key={route} id={route.slice(7)} />
-    : route === 'erotimatologio' ? <QuizPage /> : route === 'ergaleia' ? <ToolsPage /> : route === 'xartis' ? <CoverMap /> : route === 'syntaxi' ? <Pension /> : route === 'spoudes' ? <><Spoudes /><div id="rantevou"><Callback topic="Σπουδές" /></div></> : DECK_KEYS.includes(route as DeckKey) ? <DeckPage k={route as DeckKey} />
+    : route === 'erotimatologio' ? <QuizPage /> : route === 'ergaleia' ? <ToolsPage /> : route === 'xartis' ? <CoverMap /> : route === 'syntaxi' ? <><Pension /><div id="rantevou"><Callback topic="Σύνταξη" /></div></> : route === 'spoudes' ? <><Spoudes /><div id="rantevou"><Callback topic="Σπουδές" /></div></> : DECK_KEYS.includes(route as DeckKey) ? <DeckPage k={route as DeckKey} />
     : route === 'blog' ? <Articles key={postId ?? 0} postId={postId} guides={<Posts />} />
     : route === 'grafo' ? <Grafo />
     : route.startsWith('arthro-') ? <Article id={route.slice(7)} />

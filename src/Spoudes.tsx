@@ -1,8 +1,7 @@
-import { type FormEvent, useMemo, useState } from 'react'
-import { href } from './routes'
+import { useMemo, useState } from 'react'
+import { SendResult } from './SendResult'
 import { type Kid, type Model, MODEL_LABEL, calc, sanitize } from '../supabase/functions/site-lead/spoudes'
 
-const LEAD_URL = 'https://rcvdnisyznxhwdfakhfl.supabase.co/functions/v1/site-lead'
 const eur = (n: number) => (isFinite(n) ? Math.round(n) : 0).toLocaleString('el-GR') + ' €'
 const MODELS: Model[] = ['home', 'city', 'abroad']
 const FIELDS: [keyof Kid, string, boolean][] = [['housing', 'Στέγαση', true], ['food', 'Φαγητό', false], ['transport', 'Μετακίνηση', false], ['books', 'Βιβλία και υλικά', false], ['other', 'Άλλα έξοδα', false]]
@@ -69,41 +68,10 @@ export function Spoudes() {
             {count > 1 && r.nominal.map((x, i) => <td key={i}>{x ? eur(x) : '—'}</td>)}<td>{eur(r.totalToday)}</td><td><b>{eur(r.totalNominal)}</b></td></tr>)}</tbody></table></div>
         {res.overlap.length > 0 && <div className="note"><b>Τι σημαίνει που οι σπουδές πέφτουν μαζί:</b> στα έτη {year + res.overlap[0]}–{year + res.overlap[res.overlap.length - 1]} σπουδάζουν ταυτόχρονα περισσότερα από ένα παιδιά. Η πιο βαριά χρονιά είναι το {year + res.peak.t}, με {eur(res.peak.totalNominal)}. Γι' αυτό αξίζει να ξεκινήσεις νωρίς και να μοιράσεις το βάρος σε πολλά χρόνια.</div>}
         {res.delayTotal !== null && <div className="note"><b>Τι κοστίζει να περιμένεις:</b> αν ξεκινήσεις {res.delayYears} {res.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, χρειάζεσαι {eur(res.delayTotal)} τον μήνα αντί για {eur(res.saveTotal)}, δηλαδή {eur(res.delayTotal - res.saveTotal)} παραπάνω κάθε μήνα.</div>}
-        <SendResult kids={kids} res={res} />
+        <SendResult source="spoudes" topic="Σπουδές" answers={{ kids }} message={`Σπουδές ${kids.length} παιδιών: ${eur(res.totalToday)} σήμερα, ${eur(res.totalNominal)} με 2%, ${eur(res.saveTotal)}/μήνα`} />
         <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
       </>}
     </div>
     <p className="small disclaimer">Ενδεικτικός υπολογισμός με τα ποσά που έγραψες εσύ, πληθωρισμό 2% και μεσαίο σενάριο απόδοσης, μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</p>
   </>
-}
-
-function SendResult({ kids, res }: { kids: Kid[]; res: ReturnType<typeof calc> }) {
-  const [f, setF] = useState({ name: '', email: '', phone: '', consent: false, website: '' })
-  const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
-  const [t0] = useState(() => Date.now())
-  const digits = f.phone.replace(/\D/g, '')
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())
-  const valid = f.name.trim().length > 1 && emailOk && (digits.length === 0 || digits.length >= 10) && f.consent
-  const set = (k: string, v: string | boolean) => setF(o => ({ ...o, [k]: v }))
-  const send = async (e: FormEvent) => {
-    e.preventDefault(); if (!valid || state === 'sending') return
-    setState('sending')
-    const message = `Σπουδές ${kids.length} παιδιών: ${eur(res.totalToday)} σήμερα, ${eur(res.totalNominal)} με 2%, ${eur(res.saveTotal)}/μήνα`
-    try {
-      const r = await fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), consent: f.consent, website: f.website, topic: 'Σπουδές', source: 'spoudes', message, answers: { kids }, elapsed_ms: Date.now() - t0 }) })
-      const j = await r.json().catch(() => ({}))
-      setState(r.ok && j.ok ? 'ok' : 'err')
-    } catch { setState('err') }
-  }
-  if (state === 'ok') return <div className="note"><b>Το έστειλα στο email σου!</b> Θα σε ενημερώσω σύντομα κι εγώ.</div>
-  return <form className="sp-send" onSubmit={send}>
-    <h3>Θες να σου το στείλω στο email;</h3>
-    <label>Όνομα<input autoComplete="name" required value={f.name} onChange={e => set('name', e.target.value)} /></label>
-    <label>Email<input type="email" autoComplete="email" inputMode="email" required value={f.email} onChange={e => set('email', e.target.value)} /></label>
-    <label>Τηλέφωνο (προαιρετικά)<input type="tel" autoComplete="tel" value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
-    <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => set('website', e.target.value)} /></label>
-    <label className="check"><input type="checkbox" checked={f.consent} onChange={e => set('consent', e.target.checked)} /><span>Συμφωνώ να χρησιμοποιηθούν τα στοιχεία μου μόνο για να επικοινωνήσεις μαζί μου. <a href={href('aporrito')}>Απόρρητο</a></span></label>
-    <button className="btn" disabled={!valid || state === 'sending'}>{state === 'sending' ? 'Αποστολή…' : 'Στείλε μου το αποτέλεσμα'}</button>
-    {state === 'err' && <p className="small" role="alert">Κάτι δεν πήγε καλά. Δοκίμασε ξανά ή κάλεσέ με στο 6989118348.</p>}
-  </form>
 }
