@@ -37,21 +37,25 @@ export function Spoudes() {
     <div className="card stepper sp">
       <div className="dots">{Array.from({ length: count + 2 }, (_, j) => <span key={j} className={j < step ? 'on' : j === step ? 'cur' : ''} />)}</div>
       {step === 0 && <>
-        <h2>Πόσα παιδιά θα σπουδάσουν;</h2>
-        <div className="seg3">{[1, 2, 3].map(c => <button key={c} aria-pressed={count === c} onClick={() => setCount(c)}>{c}</button>)}</div>
+        <div className="q2">
+          <div className="q2-t"><h2>Πόσα παιδιά θα σπουδάσουν;</h2><p className="small">Για κάθε παιδί θα γράψεις χωριστά τα έξοδά του.</p></div>
+          <div className="q2-a"><div className="seg3">{[1, 2, 3].map(c => <button key={c} aria-pressed={count === c} onClick={() => setCount(c)}>{c}</button>)}</div></div>
+        </div>
         <div className="actions"><button className="btn" onClick={() => setStep(1)}>Επόμενο →</button></div>
       </>}
       {k && <>
-        <h2>Στοιχεία {count > 1 ? NAMES[kid] : 'του παιδιού'}</h2>
+        <div className="q2">
+        <div className="q2-t"><h2>Στοιχεία {count > 1 ? NAMES[kid] : 'του παιδιού'}</h2>
         <div className="num-in"><span className="lbl">Πόσων χρονών είναι σήμερα;<b>{k.age} ετών</b></span>
           <input type="range" aria-label="Ηλικία παιδιού" min={0} max={17} value={k.age} onChange={e => upd(kid, { age: +e.target.value })} /></div>
         <fieldset><legend>Πού θα σπουδάσει;</legend>
           <div className="seg3">{MODELS.map(m => <button key={m} aria-pressed={k.model === m} onClick={() => upd(kid, { model: m })}>{MODEL_LABEL[m]}</button>)}</div></fieldset>
         <div className="num-in"><span className="lbl">Πόσα χρόνια σπουδών;<b>{k.years}</b></span>
-          <input type="range" aria-label="Χρόνια σπουδών" min={1} max={8} value={k.years} onChange={e => upd(kid, { years: +e.target.value })} /></div>
-        <p className="small">Γράψε ό,τι υπολογίζεις εσύ, σε σημερινά χρήματα. Όσα δεν σε αφορούν, άφησέ τα κενά.</p>
+          <input type="range" aria-label="Χρόνια σπουδών" min={1} max={8} value={k.years} onChange={e => upd(kid, { years: +e.target.value })} /></div></div>
+        <div className="q2-a"><p className="small">Γράψε ό,τι υπολογίζεις εσύ, σε σημερινά χρήματα. Όσα δεν σε αφορούν, άφησέ τα κενά.</p>
         {FIELDS.filter(([key]) => !(key === 'housing' && k.model === 'home')).map(([key, label]) => num(k.amounts[key] ?? '', v => upd(kid, { amounts: { ...k.amounts, [key]: v } }), `sp${kid}${key}`, label, '€ τον μήνα'))}
-        {num(k.tuition, v => upd(kid, { tuition: v }), `sp${kid}t`, 'Δίδακτρα και εγγραφή', '€ τον χρόνο')}
+        {num(k.tuition, v => upd(kid, { tuition: v }), `sp${kid}t`, 'Δίδακτρα και εγγραφή', '€ τον χρόνο')}</div>
+        </div>
         <div className="actions"><button className="btn ghost" onClick={() => setStep(step - 1)}>← Πίσω</button><button className="btn" disabled={!any} onClick={() => setStep(step + 1)}>{step === count ? 'Δες το αποτέλεσμα →' : 'Επόμενο →'}</button></div>
       </>}
       {done && <>
@@ -61,14 +65,17 @@ export function Spoudes() {
           <div><small>Με πληθωρισμό 2%</small><b>{eur(res.totalNominal)}</b><span>όπως θα έχει πάει</span></div>
           <div className="hot"><small>Βάλε στην άκρη</small><b>{eur(res.saveTotal)}</b><span>/μήνα</span></div>
         </div>
+        <div className="res2"><div>
         <p>Αν ξεκινήσεις από σήμερα και βάζεις στην άκρη {eur(res.saveTotal)} τον μήνα μέχρι να γίνει {count > 1 ? 'κάθε παιδί 18' : 'το παιδί 18'}, φτάνεις στο ποσό που χρειάζεσαι.</p>
         <div className="sp-table" role="region" aria-label="Κόστος ανά έτος" tabIndex={0}><table>
           <thead><tr><th>Έτος</th>{count > 1 && kids.map((_, i) => <th key={i}>Παιδί {i + 1}</th>)}<th>Σήμερα</th><th>Με 2%</th></tr></thead>
           <tbody>{res.rows.map(r => <tr key={r.t} className={r.kids > 1 ? 'ov' : ''}><td>{year + r.t}<small> · σε {r.t} {r.t === 1 ? 'χρόνο' : 'χρόνια'}</small></td>
             {count > 1 && r.nominal.map((x, i) => <td key={i}>{x ? eur(x) : '—'}</td>)}<td>{eur(r.totalToday)}</td><td><b>{eur(r.totalNominal)}</b></td></tr>)}</tbody></table></div>
+        </div><div>
         {res.overlap.length > 0 && <div className="note"><b>Τι σημαίνει που οι σπουδές πέφτουν μαζί:</b> στα έτη {year + res.overlap[0]}–{year + res.overlap[res.overlap.length - 1]} σπουδάζουν ταυτόχρονα περισσότερα από ένα παιδιά. Η πιο βαριά χρονιά είναι το {year + res.peak.t}, με {eur(res.peak.totalNominal)}. Γι' αυτό αξίζει να ξεκινήσεις νωρίς και να μοιράσεις το βάρος σε πολλά χρόνια.</div>}
         {res.delayTotal !== null && <div className="note"><b>Τι κοστίζει να περιμένεις:</b> αν ξεκινήσεις {res.delayYears} {res.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, χρειάζεσαι {eur(res.delayTotal)} τον μήνα αντί για {eur(res.saveTotal)}, δηλαδή {eur(res.delayTotal - res.saveTotal)} παραπάνω κάθε μήνα.</div>}
         <SendResult source="spoudes" topic="Σπουδές" answers={{ kids }} message={`Σπουδές ${kids.length} παιδιών: ${eur(res.totalToday)} σήμερα, ${eur(res.totalNominal)} με 2%, ${eur(res.saveTotal)}/μήνα`} />
+        </div></div>
         <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
       </>}
     </div>

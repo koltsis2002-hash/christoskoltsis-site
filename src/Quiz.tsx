@@ -160,13 +160,15 @@ export function QuizPage() {
       <div className="qz-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at + 1} aria-label="Πρόοδος"><span style={{ width: `${((at + 1) / total) * 100}%` }} /></div>
       <div className="qz-part">{part === 'ygeia' || part === 'zoi' || part === 'apotamieusi' ? <Topic k={part} sm /> : <b>{part}</b>}<small>{at + 1} από {total}</small></div>
       {phase === 'q' ? <>
-        <h2 id="qz-q">{q.q}</h2>
-        {q.hint && <p className="qz-hint">{q.hint}</p>}
+        <div className="q2"><div className="q2-t"><h2 id="qz-q">{q.q}</h2>
+        {q.hint && <p className="qz-hint">{q.hint}</p>}</div>
+        <div className="q2-a">
         {q.kind === 'one' && <div className="qz-opts" role="radiogroup" aria-labelledby="qz-q">{q.opts!.map(([v, l]) => <label className="pick" key={v}><input type="radio" name={q.id + i} checked={val === v} onChange={() => pick(v)} /><span>{l}</span></label>)}</div>}
         {q.kind === 'many' && <div className="qz-opts" role="group" aria-labelledby="qz-q">{q.opts!.map(([v, l]) => <label className="pick" key={v}><input type="checkbox" checked={Array.isArray(val) && val.includes(v)} onChange={() => toggle(v)} /><span>{l}</span></label>)}</div>}
         {q.kind === 'range' && <><div className="bigval">{q.unit?.startsWith('€') ? Number(val).toLocaleString('el-GR') + ' €' : val}<small>{q.unit?.startsWith('€') ? 'τον μήνα' : q.unit}</small></div>
           <div className="num-in"><input type="range" aria-labelledby="qz-q" min={q.min} max={q.max} step={q.step ?? 1} value={Number(val)} onChange={e => setA(o => ({ ...o, [q.id]: +e.target.value }))} /></div></>}
         {q.kind === 'kids' && <div className="qz-kids">{Array.from({ length: kidsN }, (_, j) => <label key={j}>{`${j + 1}ο παιδί`}<input inputMode="numeric" placeholder="π.χ. 6" value={kidsAges[j] ?? ''} onChange={e => setKid(j, e.target.value)} /></label>)}</div>}
+        </div></div>
         <div className="actions">{i > 0 && <button className="btn ghost" onClick={back}>← Πίσω</button>}<button className="btn" disabled={!ok} onClick={next}>Επόμενο →</button></div>
       </> : <form onSubmit={submit} className="qz-form">
         <h2>Πού να σου στείλω τα αποτελέσματα;</h2>

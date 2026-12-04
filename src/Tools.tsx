@@ -29,9 +29,10 @@ export function Pension() {
     <div className="card stepper">
       <div className="dots">{steps.map((_, j) => <span key={j} className={j < step ? 'on' : j === step ? 'cur' : ''} />)}<span className={done ? 'cur' : ''} /></div>
       {!done ? <>
-        <h2>{steps[step].q}</h2>
-        {steps[step].hint && <p className="small">{steps[step].hint}</p>}
-        {steps[step].node}
+        <div className="q2">
+          <div className="q2-t"><h2>{steps[step].q}</h2>{steps[step].hint && <p className="small">{steps[step].hint}</p>}</div>
+          <div className="q2-a">{steps[step].node}</div>
+        </div>
         <div className="actions">{step > 0 && <button className="btn ghost" onClick={() => setStep(step - 1)}>← Πίσω</button>}<button className="btn" disabled={!steps[step].ok} onClick={() => setStep(step + 1)}>Επόμενο →</button></div>
       </> : <>
         <h2>Το αποτέλεσμά σου</h2>
@@ -40,13 +41,16 @@ export function Pension() {
           <div><small>Από το κράτος (όπως το υπολογίζεις)</small><b>{eur(st)}</b><span>/μήνα</span></div>
           <div className="hot"><small>Βάλε στην άκρη</small><b>{eur(res.monthly)}</b><span>/μήνα</span></div>
         </div>
+        <div className="res2"><div>
         {res.gap > 0 ? <>
           <p>Τόσο χρειάζεται κάθε μήνα από σήμερα μέχρι τα 67 σου, για να καλύψεις τα <b>{eur(res.gap)}</b> τον μήνα που λείπουν.</p>
           <p>Για να καλύψεις τα {eur(res.gap)} τον μήνα ως τα 85, χρειάζεσαι κεφάλαιο <b>{eur(res.capital)}</b> σε σημερινά χρήματα (περίπου {eur(res.capitalNominal)} με πληθωρισμό 2%).</p>
           {res.delayMonthly !== null && <div className="note"><b>Τι κοστίζει να περιμένεις:</b> αν ξεκινήσεις {res.delayYears} {res.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, χρειάζεσαι {eur(res.delayMonthly)} τον μήνα αντί για {eur(res.monthly)}, δηλαδή {eur(res.delayMonthly - res.monthly)} παραπάνω κάθε μήνα.</div>}
         </> : <p>Με όσα υπολογίζεις, η σύνταξη που θέλεις καλύπτεται. Αξίζει πάντως να το ξαναδούμε μαζί κάθε λίγα χρόνια.</p>}
+        </div><div>
         <SendResult source="syntaxi" topic="Σύνταξη" answers={{ age, state: st, want: wa }}
           message={`Σύνταξη: ${age} ετών, θέλει ${eur(wa)}, από το κράτος ${eur(st)}, ${res.gap > 0 ? `λείπουν ${eur(res.gap)}/μήνα, βάλε στην άκρη ${eur(res.monthly)}/μήνα` : 'καλύπτεται'}`} />
+        </div></div>
         <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
       </>}
     </div>
