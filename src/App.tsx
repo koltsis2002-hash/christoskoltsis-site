@@ -16,7 +16,7 @@ import { Grafo } from './Grafo'
 import { GoogleReviews } from './Reviews'
 import { postParam, bakedId } from './posts'
 import { DECKS, Deck, DeckPage, Topic, TopicCard, type DeckKey } from './Decks'
-import { href, keyFromPath, currentKey, meta, BASE, HASH, OLD, ROUTES } from './routes'
+import { href, keyFromPath, currentKey, meta, BASE, HASH, OLD, ROUTES, crumbs, crumbLabel, related } from './routes'
 
 const PHONE = '6989118348'
 const MAIL = 'christos.koltsis@nnadvisors.gr'
@@ -61,7 +61,7 @@ function Home() {
         <p className="rise" style={{ ['--d' as string]: 9 }}>Είμαι ασφαλιστικός και χρηματοοικονομικός σύμβουλος στην Έδεσσα και σε βοηθάω να διαλέξεις με σιγουριά αυτό που σου ταιριάζει. Πρώτα σε ακούω, μετά σου τα εξηγώ με απλό τρόπο, και εσύ παίρνεις την απόφαση που σου κάνει.</p>
         <div className="actions rise" style={{ ['--d' as string]: 10 }}><a className="btn" href={href('epikoinonia')}>Πάρε με τηλέφωνο</a><a className="btn ghost" href={href('stigmes')}>Τι σε απασχολεί;</a></div>
       </div>
-      <figure className="cut"><span className="sig-w sig-l" aria-hidden="true">ΧΡΗΣΤΟΣ</span><img src={cutout} alt="Ο Χρήστος Κόλτσης" width={447} height={897} fetchPriority="high" /><span className="sig-w sig-r" aria-hidden="true">ΚΟΛΤΣΗΣ</span></figure>
+      <figure className="cut"><span className="sig-w sig-l" aria-hidden="true">ΧΡΗΣΤΟΣ</span><img src={cutout} alt="Ο Χρήστος Κόλτσης, ασφαλιστικός και χρηματοοικονομικός σύμβουλος στην Έδεσσα" width={447} height={897} fetchPriority="high" /><span className="sig-w sig-r" aria-hidden="true">ΚΟΛΤΣΗΣ</span></figure>
     </section>
 
     <h2 className="section">Λίγα λόγια για μένα</h2>
@@ -230,10 +230,23 @@ function StickyBar({ route }: { route: string }) {
   </div>
 }
 
+function Crumbs({ k, post }: { k: string; post: boolean }) {
+  const c = crumbs(k, post)
+  if (!c.length) return null
+  return <nav className="crumbs" aria-label="Πού βρίσκεσαι">{c.map(([key, l], i) => <span key={key}>{i > 0 && <i aria-hidden="true">›</i>}<a href={href(key)}>{l}</a></span>)}</nav>
+}
+
+function Related({ k, post }: { k: string; post: boolean }) {
+  const r = related(k, post)
+  if (!r.length) return null
+  return <section className="related" aria-labelledby="rel-h"><h2 className="section" id="rel-h">Δες επίσης</h2>
+    <div className="rel-grid">{r.map(x => <a key={x} className="card" href={href(x)}><b>{crumbLabel(x)}</b><span>{meta(x).description.replace(/^(.{0,110}\S*).*$/s, (m, a) => a.length < m.length ? a + '…' : m)}</span><span className="more">Δες το →</span></a>)}</div></section>
+}
+
 function Article({ id }: { id: string }) {
   const p = POSTS.find(x => x.id === id)
   if (!p) return <Posts />
-  return <article className="article"><a className="more" href={href('blog')}>← Όλα τα άρθρα</a><span className="tag">{p.cat}</span><h1>{p.title}</h1><p className="lead">{p.lead}</p>
+  return <article className="article"><span className="tag">{p.cat}</span><h1>{p.title}</h1><p className="lead">{p.lead}</p>
     {p.body.map(t => <p key={t}>{t}</p>)}
     <div className="note"><b>Μια συμβουλή:</b> {p.tip}</div>
     <p className="small">Γενική ενημέρωση. Ισχύουν πάντα οι όροι του κάθε συμβολαίου.</p>
@@ -324,7 +337,7 @@ export default function App({ initial }: { initial?: string }) {
       <a className="btn book" href={href('epikoinonia')}>Κλείσε ραντεβού</a>
       <button className="burger" aria-expanded={menu} aria-controls="menu" aria-label={menu ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού'} onClick={() => setMenu(m => !m)}><i /><i /><i /></button>
     </div></header>
-    <main className="wrap">{page}</main>
+    <main className="wrap"><Crumbs k={route} post={route === 'blog' && postId != null} />{page}<Related k={route} post={route === 'blog' && postId != null} /></main>
     <StickyBar route={route} />
     <footer><div className="wrap"><img className="flogo" src={logo} alt="Χρήστος Κόλτσης · Insurance & Financial Advisor" width={200} height={145} loading="lazy" /><span>Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος · NN Hellas</span><span>{PHONE} · {MAIL}</span><span>Έδεσσα · Βόρεια Ελλάδα</span><FooterIcons /><nav className="flinks" aria-label="Περισσότερα">{[...NAV, ...MORE].map(([k, l]) => <a key={k} href={href(k)}>{l}</a>)}<a href={href('aporrito')}>Πολιτική απορρήτου</a></nav></div></footer>
   </>

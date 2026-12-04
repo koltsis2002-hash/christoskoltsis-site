@@ -17,7 +17,7 @@ export function Articles({ postId, guides }: { postId: number | null; guides: Re
   if (postId != null) {
     if (!one && !fresh && !err) return <p className="lead">Φορτώνει…</p>
     if (!one) return <><a className="more" href={href('blog')}>← Όλα τα άρθρα</a><h1>Δεν βρέθηκε η δημοσίευση</h1><p className="lead">Ίσως έχει αφαιρεθεί. Δες τις υπόλοιπες στα Άρθρα.</p></>
-    return <article className="article post-full"><a className="more" href={href('blog')}>← Όλα τα άρθρα</a>
+    return <article className="article post-full">
       <span className="tag">{postDate(one.created_at)}</span><h1>{one.title}</h1>
       {one.image_url && <img src={one.image_url} alt="" loading="eager" />}
       <div className="post-cols">

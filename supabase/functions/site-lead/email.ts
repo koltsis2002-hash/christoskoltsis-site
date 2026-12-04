@@ -43,6 +43,9 @@ const PHOTO: Record<string, string> = { spoudes: "spoudes", syntaxi: "syntaxi" }
 const photoRow = (source: string) =>
   `<tr><td style="padding:0"><img src="${SITE}/img/email/${PHOTO[source] ?? "thema"}.jpg" width="600" height="240" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>`;
 
+// Christos's profiles, the same as CHANNELS in src/social.tsx
+const SOCIAL: [string, string][] = [["Facebook", "https://www.facebook.com/share/1dAr6VsC8o/"], ["Instagram", "https://www.instagram.com/koltsis_advisor/"], ["LinkedIn", "https://www.linkedin.com/in/christos-koltsis"], ["WhatsApp", `https://wa.me/30${PHONE}`]];
+
 const eur = (n: number) => Math.round(n).toLocaleString("el-GR") + " €";
 
 export function buildEmail(lead: Lead, input: unknown) {
@@ -146,7 +149,8 @@ ${needs}${letterHtml}${studiesHtml}${pensionHtml}
 <tr><td style="padding:18px 32px 4px">${label("ΤΙ ΑΚΟΛΟΥΘΕΙ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${steps}</table></td></tr>
 <tr><td style="padding:10px 32px 0;font-size:14px;line-height:1.6;color:#4a4a4a">Αν κάτι από τα παραπάνω δεν σου κάνει, απάντησε σε αυτό το email ή πάρε με κατευθείαν.</td></tr>
 <tr><td align="center" style="padding:20px 32px"><a href="tel:${PHONE}" style="display:inline-block;background:#e56410;color:#111;font-weight:bold;font-size:16px;text-decoration:none;padding:14px 26px;border-radius:999px;margin:4px;border:2px solid #111">Πάρε με στο ${PHONE}</a> <a href="mailto:${MAIL}" style="display:inline-block;background:#fff;color:#111;font-weight:bold;font-size:16px;text-decoration:none;padding:12px 24px;border-radius:999px;margin:4px;border:2px solid #111">Στείλε μου email</a></td></tr>
-<tr><td style="padding:16px 32px 8px;border-top:1px solid #f0f0f0;font-size:14px;line-height:1.6;color:#5c5c5c"><strong style="color:#111">Χρήστος Κόλτσης</strong><br>Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος · NN Hellas · Έδεσσα<br>${PHONE} · ${MAIL} · christoskoltsis.gr</td></tr>
+<tr><td style="padding:16px 32px 8px;border-top:1px solid #f0f0f0;font-size:14px;line-height:1.6;color:#5c5c5c"><strong style="color:#111">Χρήστος Κόλτσης</strong><br>Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος · NN Hellas · Έδεσσα<br>${PHONE} · ${MAIL} · christoskoltsis.gr<br>${SOCIAL.map(([l, u]) => `<a href="${u}" style="color:#a84306;font-weight:bold;text-decoration:none">${l}</a>`).join(" · ")}</td></tr>
+<tr><td style="padding:6px 32px 4px;font-size:14px;line-height:1.6;color:#4a4a4a">Ξέρεις κάποιον που θα το χρειαζόταν; Προώθησέ του αυτό το email ή στείλε του το <a href="${SITE}/?apo=email-filos" style="color:#a84306;font-weight:bold">christoskoltsis.gr</a>. Θα χαρώ να τον βοηθήσω.</td></tr>
 <tr><td style="padding:8px 32px 26px;font-size:12px;line-height:1.55;color:#777">Έλαβες αυτό το μήνυμα επειδή συμπλήρωσες μια φόρμα στο christoskoltsis.gr. Τα στοιχεία σου τα χρησιμοποιώ μόνο για να επικοινωνήσω μαζί σου και διαγράφονται αυτόματα μετά από 12 μήνες. Για να τα διαγράψω νωρίτερα, απάντησε σε αυτό το email. <a href="${SITE}/aporrito/" style="color:#777">Πολιτική απορρήτου</a></td></tr>
 </table></td></tr></table></body></html>`;
 
@@ -156,7 +160,8 @@ ${needs}${letterHtml}${studiesHtml}${pensionHtml}
     calcDone ? "Τι ακολουθεί:\n1. Σου έστειλα το αποτέλεσμα.\n2. Αν θες, το βλέπουμε μαζί σε ραντεβού.\n3. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Μιλάμε όποτε θέλεις.")
       : quiz ? "Τι ακολουθεί:\n1. Σου έστειλα τα αποτελέσματα.\n2. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Θα σου γράψω εγώ, ή πάρε με όποτε θέλεις.") + "\n3. Βλέπουμε μαζί τι σου ταιριάζει, ξεκινώντας από την πρώτη σου ανάγκη."
       : "Τι ακολουθεί:\n1. Έλαβα το αίτημά σου.\n2. Θα σου γράψω δεύτερο email με την ακριβή μέρα και ώρα, που επιβεβαιώνει ότι το ραντεβού θα γίνει.\n3. " + (hasPhone ? "Σε καλώ εγώ." : "Μιλάμε."),
-    `Χρήστος Κόλτσης\nΑσφαλιστικός & Χρηματοοικονομικός Σύμβουλος · NN Hellas · Έδεσσα\n${PHONE} · ${MAIL} · christoskoltsis.gr`,
+    `Χρήστος Κόλτσης\nΑσφαλιστικός & Χρηματοοικονομικός Σύμβουλος · NN Hellas · Έδεσσα\n${PHONE} · ${MAIL} · christoskoltsis.gr\n${SOCIAL.map(([l, u]) => `${l}: ${u}`).join("\n")}`,
+    `Ξέρεις κάποιον που θα το χρειαζόταν; Προώθησέ του αυτό το email ή στείλε του το ${SITE}/?apo=email-filos`,
     `Έλαβες αυτό το μήνυμα επειδή συμπλήρωσες μια φόρμα στο christoskoltsis.gr. Τα στοιχεία σου διαγράφονται αυτόματα μετά από 12 μήνες. Για νωρίτερη διαγραφή, απάντησε σε αυτό το email. Πολιτική απορρήτου: ${SITE}/aporrito/`,
   ].filter(Boolean).join("\n\n");
 

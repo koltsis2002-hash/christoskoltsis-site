@@ -1,7 +1,7 @@
 // Writes one ready-made HTML file per page (so search engines see the text and a proper title), plus sitemap.xml and robots.txt.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { render, ROUTES, PRIVATE, href, meta, cutout, POSTS, FAQ, SB_URL, SB_KEY, excerpt, postHref } from '../dist-ssr/entry-server.js'
+import { render, ROUTES, PRIVATE, href, meta, cutout, POSTS, FAQ, SB_URL, SB_KEY, excerpt, postHref, crumbs, crumbLabel } from '../dist-ssr/entry-server.js'
 
 const SITE = (process.env.SITE_URL || 'https://christoskoltsis.gr').replace(/\/$/, '')
 const INDEX = process.env.SITE_INDEX === 'true'
@@ -78,8 +78,14 @@ try {
   if (r.ok) posts = await r.json()
 } catch { /* build the site without them; the page still loads them in the browser */ }
 
+// Breadcrumbs for Google: the same parents shown above the title, then the page itself
+const trail = (key, last) => { const c = crumbs(key, !!last); return c.length ? ld({ '@type': 'BreadcrumbList', itemListElement: [...c.map(([k, l]) => [l, abs(href(k))]), last ?? [crumbLabel(key), abs(href(key))]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }) : '' }
+
 // Extra structured data per page: questions on the four topic pages, Article on guides
 function extra(key) {
+  return trail(key) + extra1(key)
+}
+function extra1(key) {
   if (FAQ[key]) return ld({ '@type': 'FAQPage', mainEntity: FAQ[key].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
   const g = key.startsWith('arthro-') && POSTS.find(p => p.id === key.slice(7))
   if (g) return ld({ '@type': 'Article', headline: g.title, description: g.lead, author, publisher: author, inLanguage: 'el', mainEntityOfPage: abs(href(key)), image: abs(BASE + 'og.jpg') })
@@ -126,7 +132,7 @@ for (const key of ROUTES) write(href(key), key === 'blog' && list.length ? page(
 for (const p of posts) {
   const url = abs(postHref(p.id)), description = excerpt(p.body, 155)
   const article = ld({ '@type': 'BlogPosting', headline: p.title, description, datePublished: p.created_at, dateModified: p.updated_at || p.created_at, author, publisher: author, inLanguage: 'el', mainEntityOfPage: url, ...(p.image_url ? { image: p.image_url } : {}) })
-  write(postHref(p.id), page('blog', article + baked(list), { title: `${p.title} · Χρήστος Κόλτσης`, description, url, ...(p.image_url ? { image: p.image_url } : {}) }, list, p.id))
+  write(postHref(p.id), page('blog', article + trail('blog', [p.title, url]) + baked(list), { title: `${p.title} · Χρήστος Κόλτσης`, description, url, ...(p.image_url ? { image: p.image_url } : {}) }, list, p.id))
 }
 writeFileSync('dist/404.html', page('arxiki').replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />'))
 
