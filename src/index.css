@@ -241,6 +241,24 @@ p.rise{display:block}
 .callback h2 em{color:var(--text)}
 .cbtext{display:flex;flex-direction:column;gap:10px}
 .direct{display:flex;flex-wrap:wrap;gap:6px 10px;font-weight:700}.direct a{color:var(--text)}
+.quick{display:flex;flex-wrap:wrap;gap:8px}.quick .btn{flex:1 1 220px;justify-content:center;gap:8px}
+.btn.viber,.sticky .viber{background:#7360f2;color:#fff;border-color:#7360f2}
+.ok-badge{align-self:flex-start;background:#eaf6ec;color:#1f6b3a;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
+.when{border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.when summary{cursor:pointer;font-weight:700;padding:14px 0;list-style-position:inside}
+.when summary small{font-weight:400;color:var(--muted)}
+.when[open]{padding-bottom:6px}.when fieldset:last-child .chips,.when .range{margin-bottom:8px}
+.callback.done{display:flex;flex-direction:column;gap:10px}
+.callback label small{font-weight:400;color:var(--muted)}
+.sticky{display:none}
+@media(max-width:899px){
+  .sticky{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 -6px 20px rgba(0,0,0,.08);transition:transform .25s}
+  .sticky.off{transform:translateY(110%)}
+  .sticky .btn{flex:1;justify-content:center;min-height:48px}
+  .sticky .icon{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){.sticky{transition:none}}
 .map{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.map+.cta{margin-top:20px}
 .tile{border-radius:18px;padding:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:8px;transition:background .3s,border-color .3s}
 .tile p{color:var(--muted);font-size:15px}

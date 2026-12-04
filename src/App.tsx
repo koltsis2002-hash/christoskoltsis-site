@@ -142,6 +142,18 @@ const WAYS = ['Τηλεφωνικά', 'Βιντεοκλήση']
 const DAYS: [string, string][] = [['Δευτέρα', 'Δε'], ['Τρίτη', 'Τρ'], ['Τετάρτη', 'Τε'], ['Πέμπτη', 'Πε'], ['Παρασκευή', 'Πα'], ['Σάββατο', 'Σα']]
 const TIMES = Array.from({ length: 25 }, (_, i) => `${String(9 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
 
+const VIBER = 'viber://chat?number=%2B30' + PHONE + '&draft=' + encodeURIComponent('Γεια σου Χρήστο, θέλω να μιλήσουμε.')
+const Viber = () => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.4 3 10c0 2.6 1.2 4.8 3.2 6.2V21l3.7-2.2c.7.1 1.4.2 2.1.2 5.1 0 9-3.4 9-8s-3.9-9-9-9Zm4.4 11.6c-.3.7-1.4 1.3-2 1.3-.5 0-1.1.1-3.4-.9-2.9-1.2-4.6-4.2-4.8-4.4-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.4.2.5.3.1.2.1.7-.2 1.4Z"/></svg>
+
+// Same rules as firstName() in supabase/functions/site-lead/email.ts: Νίκος → Νίκο, Αθανάσιος → Αθανάσιε
+const vocative = (full: string) => {
+  const w = full.trim().split(/\s+/)[0] || ''
+  if (w.length < 3 || !/^[Ά-ώ]+$/.test(w)) return w
+  const t = w.charAt(0).toLocaleUpperCase('el') + w.slice(1).toLocaleLowerCase('el')
+  return /ιος$/.test(t) ? t.slice(0, -2) + 'ε' : /[αά]ος$/.test(t) ? t.slice(0, -2) : t.endsWith('ς') ? t.slice(0, -1) : t
+}
+
+// Name, phone and email are enough; how, which days and which hours sit in an optional fold. One send, one message.
 function Callback({ topic = '' }: { topic?: string }) {
   const [f, setF] = useState({ name: '', phone: '', email: '', meet: WAYS[0], consent: false, website: '' })
   const [days, setDays] = useState<string[]>([])
@@ -169,28 +181,50 @@ function Callback({ topic = '' }: { topic?: string }) {
       setState('err'); setMsg(r.status === 429 ? 'Έστειλες ήδη αίτημα. Θα σε καλέσω σύντομα!' : 'Κάτι δεν πήγε καλά. Δοκίμασε ξανά ή κάλεσέ με στο ' + PHONE + '.')
     } catch { setState('err'); setMsg('Δεν ήταν δυνατή η αποστολή από εδώ. Κάλεσέ με στο ' + PHONE + '.') }
   }
-  if (state === 'ok') return <section className="card callback done"><h2>Ευχαριστώ, {f.name.trim().split(' ')[0]}! 😊</h2><p>{f.meet === 'Βιντεοκλήση' ? 'Θα σε καλέσω σύντομα για να κανονίσουμε τη βιντεοκλήση.' : 'Θα σε καλέσω σύντομα.'}</p></section>
+  if (state === 'ok') return <section className="card callback done"><span className="ok-badge">✓ Το αίτημά σου έφτασε</span><h2>Ευχαριστώ, {vocative(f.name)}!</h2>
+    <p>{f.meet === 'Βιντεοκλήση' ? 'Θα σε καλέσω σύντομα για να κανονίσουμε τη βιντεοκλήση' : 'Θα σε καλέσω σύντομα'}{from ? `, ανάμεσα σε ${from} και ${to}` : ''}. Σου έστειλα και email επιβεβαίωσης.</p></section>
   return <section className="card callback">
     <div className="cbtext"><h2>Κλείσε ραντεβού, <em>σε καλώ εγώ</em></h2>
-      <p>Άφησε όνομα, τηλέφωνο και email, διάλεξε πώς και πότε σε βολεύει, και σε καλώ εγώ. Χωρίς καμία δέσμευση.</p>
-      <p className="direct"><a href={'tel:' + PHONE}>{PHONE}</a><span>·</span><a href={'mailto:' + MAIL}>{MAIL}</a></p></div>
+      <p>Άφησε όνομα, τηλέφωνο και email. Σε καλώ σύντομα, χωρίς καμία δέσμευση.</p>
+      <div className="quick"><a className="btn ghost" href={'tel:' + PHONE}>Πάρε με τώρα: {PHONE}</a><a className="btn viber" href={VIBER}><Viber />Στείλε μου στο Viber</a></div></div>
     <form onSubmit={send}>
       <label>Όνομα<input id={id + 'n'} autoComplete="name" required value={f.name} onChange={e => set('name', e.target.value)} /></label>
-      <label>Τηλέφωνο<input id={id + 'p'} type="tel" autoComplete="tel" required value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
+      <label>Τηλέφωνο<input id={id + 'p'} type="tel" autoComplete="tel" inputMode="tel" required value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
       <label>Email<input id={id + 'e'} type="email" autoComplete="email" inputMode="email" required value={f.email} onChange={e => set('email', e.target.value)} /></label>
       {f.email.trim().length > 3 && !emailOk && <p className="small" role="alert">Έλεγξε το email, π.χ. onoma@gmail.com</p>}
       <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => set('website', e.target.value)} /></label>
-      <fieldset><legend>Πώς να μιλήσουμε;</legend><div className="chips">{WAYS.map(t => <label className="pick" key={t}><input type="radio" name={id + 'way'} checked={f.meet === t} onChange={() => set('meet', t)} /><span>{t}</span></label>)}</div></fieldset>
-      <fieldset><legend>Ποιες μέρες σε βολεύουν;</legend><div className="chips">{DAYS.map(([d]) => <label className="pick" key={d}><input type="checkbox" checked={days.includes(d)} onChange={() => toggle(days, setDays, d)} /><span>{d}</span></label>)}</div></fieldset>
-      <fieldset><legend>Ποια ώρα να σε καλέσω;</legend><div className="range">
-        <label>Από<select id={id + 'f'} value={from} onChange={e => pickFrom(e.target.value)}><option value="">Οποιαδήποτε</option>{TIMES.slice(0, -1).map(t => <option key={t}>{t}</option>)}</select></label>
-        <label>Έως<select id={id + 't'} value={to} onChange={e => setTo(e.target.value)}><option value="">Οποιαδήποτε</option>{TIMES.slice(1).map(t => <option key={t} disabled={!!from && t <= from}>{t}</option>)}</select></label>
-      </div>{badRange && <p className="small" role="alert">Διάλεξε μια ώρα «έως» μετά την ώρα «από».</p>}</fieldset>
+      <details className="when"><summary>Θες να διαλέξεις μέρα και ώρα; <small>(προαιρετικό)</small></summary>
+        <fieldset><legend>Πώς να μιλήσουμε;</legend><div className="chips">{WAYS.map(t => <label className="pick" key={t}><input type="radio" name={id + 'way'} checked={f.meet === t} onChange={() => set('meet', t)} /><span>{t}</span></label>)}</div></fieldset>
+        <fieldset><legend>Ποιες μέρες σε βολεύουν;</legend><div className="chips">{DAYS.map(([d]) => <label className="pick" key={d}><input type="checkbox" checked={days.includes(d)} onChange={() => toggle(days, setDays, d)} /><span>{d}</span></label>)}</div></fieldset>
+        <fieldset><legend>Ποια ώρα να σε καλέσω;</legend><div className="range">
+          <label>Από<select id={id + 'f'} value={from} onChange={e => pickFrom(e.target.value)}><option value="">Οποιαδήποτε</option>{TIMES.slice(0, -1).map(t => <option key={t}>{t}</option>)}</select></label>
+          <label>Έως<select id={id + 't'} value={to} onChange={e => setTo(e.target.value)}><option value="">Οποιαδήποτε</option>{TIMES.slice(1).map(t => <option key={t} disabled={!!from && t <= from}>{t}</option>)}</select></label>
+        </div>{badRange && <p className="small" role="alert">Διάλεξε μια ώρα «έως» μετά την ώρα «από».</p>}</fieldset>
+      </details>
       <label className="check"><input type="checkbox" checked={f.consent} onChange={e => set('consent', e.target.checked)} /><span>Συμφωνώ να χρησιμοποιηθούν τα στοιχεία μου μόνο για να επικοινωνήσεις μαζί μου. <a href={href('aporrito')}>Απόρρητο</a></span></label>
-      <button className="btn" disabled={!valid || state === 'sending'}>{state === 'sending' ? 'Αποστολή…' : 'Θέλω να με καλέσεις'}</button>
+      <button className="btn" disabled={!valid || state === 'sending'}>{state === 'sending' ? 'Αποστολή…' : 'Πάρε με τηλέφωνο'}</button>
       {msg && <p className="small" role="alert">{msg}</p>}
     </form>
   </section>
+}
+
+// Always within reach on phones: book, call, Viber. Hidden while a booking form is on screen.
+function StickyBar({ route }: { route: string }) {
+  const [hide, setHide] = useState(false)
+  useEffect(() => {
+    // Looks up the forms on every check, since a form swaps its content between steps
+    const check = () => setHide([...document.querySelectorAll('.callback')].some(el => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 }))
+    check(); addEventListener('scroll', check, { passive: true }); addEventListener('resize', check)
+    const t = setInterval(check, 800)
+    return () => { removeEventListener('scroll', check); removeEventListener('resize', check); clearInterval(t) }
+  }, [route])
+  if (route === 'grafo') return null
+  const book = (e: { preventDefault(): void }) => { const el = document.querySelector('.callback'); if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }) } }
+  return <div className={'sticky' + (hide ? ' off' : '')}>
+    <a className="btn" href={href('epikoinonia')} onClick={book}>Κλείσε ραντεβού</a>
+    <a className="icon" href={'tel:' + PHONE} aria-label={'Κάλεσέ με στο ' + PHONE}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1z"/></svg></a>
+    <a className="icon viber" href={VIBER} aria-label="Στείλε μου στο Viber"><Viber /></a>
+  </div>
 }
 
 function Article({ id }: { id: string }) {
@@ -285,6 +319,7 @@ export default function App({ initial }: { initial?: string }) {
       <button className="burger" aria-expanded={menu} aria-controls="menu" aria-label={menu ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού'} onClick={() => setMenu(m => !m)}><i /><i /><i /></button>
     </div></header>
     <main className="wrap">{page}</main>
+    <StickyBar route={route} />
     <footer><div className="wrap"><img className="flogo" src={logo} alt="Χρήστος Κόλτσης · Insurance & Financial Advisor" width={200} height={145} loading="lazy" /><span>Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος · NN Hellas</span><span>{PHONE} · {MAIL}</span><span>Έδεσσα · Βόρεια Ελλάδα</span><nav className="flinks" aria-label="Περισσότερα">{[...NAV, ...MORE].map(([k, l]) => <a key={k} href={href(k)}>{l}</a>)}<a href={href('aporrito')}>Πολιτική απορρήτου</a></nav></div></footer>
   </>
 }
