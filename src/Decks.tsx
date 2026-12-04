@@ -1,3 +1,4 @@
+import { Share } from './Share'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { href } from './routes'
 import { SAVINGS } from './Savings'
@@ -213,6 +214,7 @@ export function DeckPage({ k }: { k: DeckKey }) {
     {k !== 'diaxeirisi' && <Banner k={k} />}
     <Deck k={k} />
     <Faq k={k} />
+    <Share text={`${d.label}, με απλά λόγια:`} />
     <div className="deck-more">{(Object.keys(DECKS) as DeckKey[]).filter(x => x !== k).map(x => <TopicCard key={x} k={x} />)}</div>
   </>
 }

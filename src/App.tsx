@@ -1,3 +1,5 @@
+import { Share } from './Share'
+import { countVisit } from './visits'
 import { type FormEvent, type ReactElement, useEffect, useRef, useState } from 'react'
 import { MOMENTS, POSTS } from './data'
 import cutout from './cutout.webp'
@@ -234,6 +236,7 @@ function Article({ id }: { id: string }) {
     {p.body.map(t => <p key={t}>{t}</p>)}
     <div className="note"><b>Μια συμβουλή:</b> {p.tip}</div>
     <p className="small">Γενική ενημέρωση. Ισχύουν πάντα οι όροι του κάθε συμβολαίου.</p>
+    <Share text={p.title} />
     <Callback topic={'Άρθρο: ' + p.title} /></article>
 }
 
@@ -248,6 +251,7 @@ function Privacy() {
       <li><b>Ερωτηματολόγιο αναγκών:</b> όνομα, email, τηλέφωνο (προαιρετικό) και τις απαντήσεις σου, π.χ. ηλικία, οικογενειακή κατάσταση, ηλικίες παιδιών, επάγγελμα, τι σε απασχολεί για υγεία, ζωή και αποταμίευση, και πόσα θα διέθετες τον μήνα.</li>
       <li><b>Εργαλείο «Σπουδές παιδιών»:</b> τα ποσά και οι ηλικίες που γράφεις υπολογίζονται στη συσκευή σου και δεν αποθηκεύονται πουθενά. Αν διαλέξεις «Στείλε μου το αποτέλεσμα», κρατάω το όνομα, το email, το τηλέφωνο (προαιρετικό) και τα στοιχεία του υπολογισμού, για να σου στείλω το αποτέλεσμα και να το δούμε μαζί.</li>
       <li><b>Email επιβεβαίωσης:</b> όταν στέλνεις φόρμα, ερωτηματολόγιο ή το αποτέλεσμα των σπουδών, σου στέλνω αυτόματα ένα email στη διεύθυνση που έδωσες, με τα στοιχεία που μου έδωσες και, στο ερωτηματολόγιο, τις ανάγκες σου. Κρατάω μόνο την ένδειξη ότι στάλθηκε.</li>
+      <li><b>Μέτρηση επισκέψεων:</b> ποια σελίδα άνοιξες, από πού ήρθες (π.χ. Google ή Instagram) και αν είναι κινητό ή υπολογιστής. Χωρίς cookies, χωρίς διεύθυνση IP και χωρίς τίποτα που να δείχνει ποιος είσαι. Τα βλέπω μόνο εγώ, συγκεντρωτικά, και διαγράφονται αυτόματα μετά από 13 μήνες.</li>
       <li><b>Για προστασία από spam:</b> ένα κρυπτογραφημένο «αποτύπωμα» της σύνδεσής σου, από το οποίο δεν φαίνεται ποιος είσαι. Χρησιμεύει μόνο για να μπλοκάρει μαζικές αποστολές.</li>
     </ul>
     <h2>Τι δεν κάνω</h2>
@@ -265,7 +269,7 @@ function Privacy() {
     <h2>Τα δικαιώματά σου</h2>
     <ul><li>Να δεις, να διορθώσεις ή να διαγράψεις τα στοιχεία σου.</li><li>Να ζητήσεις να σταματήσει η χρήση τους, ή να τα πάρεις σε αρχείο.</li><li>Να ανακαλέσεις τη συγκατάθεσή σου όποτε θέλεις.</li></ul>
     <p>Στείλε μου στο <a href={'mailto:' + MAIL}>{MAIL}</a> και θα σου απαντήσω μέσα σε έναν μήνα το αργότερο. Αν θεωρείς ότι κάτι δεν πάει καλά, μπορείς να απευθυνθείς στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (<a href="https://www.dpa.gr" target="_blank" rel="noopener">www.dpa.gr</a>).</p>
-    <p className="small">Τελευταία ενημέρωση: Νοέμβριος 2026</p></article>
+    <p className="small">Τελευταία ενημέρωση: Δεκέμβριος 2026</p></article>
 }
 
 export default function App({ initial }: { initial?: string }) {
@@ -302,6 +306,7 @@ export default function App({ initial }: { initial?: string }) {
     addEventListener('keydown', k); return () => removeEventListener('keydown', k)
   }, [menu])
   useFx(route)
+  useEffect(() => { if (route !== 'grafo') countVisit(location.pathname) }, [route, postId])
   const active = route.startsWith('arthro-') ? 'blog' : route.startsWith('stigmi-') ? 'stigmes' : ['xartis', 'syntaxi', 'spoudes'].includes(route) ? 'ergaleia' : route
   const page = route === 'stigmes' ? <Moments /> : route.startsWith('stigmi-') ? <MomentPage key={route} id={route.slice(7)} />
     : route === 'erotimatologio' ? <QuizPage /> : route === 'ergaleia' ? <ToolsPage /> : route === 'xartis' ? <CoverMap /> : route === 'syntaxi' ? <><Pension /><div id="rantevou"><Callback topic="Σύνταξη" /></div></> : route === 'spoudes' ? <><Spoudes /><div id="rantevou"><Callback topic="Σπουδές" /></div></> : DECK_KEYS.includes(route as DeckKey) ? <DeckPage k={route as DeckKey} />

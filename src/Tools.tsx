@@ -1,3 +1,4 @@
+import { Share } from './Share'
 import { useMemo, useState } from 'react'
 import { href } from './routes'
 import { TopicCard, type DeckKey } from './Decks'
@@ -54,6 +55,7 @@ export function Pension() {
           message={`Σύνταξη: ${age} ετών, θέλει ${eur(wa)}, από το κράτος ${eur(st)}, ${res.gap > 0 ? `λείπουν ${eur(res.gap)}/μήνα, βάλε στην άκρη ${eur(res.monthly)}/μήνα` : 'καλύπτεται'}`} />
         </div></div>
         <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
+        <Share text="Δες πόσα να βάζεις κάθε μήνα για τη σύνταξη που θέλεις, σε 3 ερωτήσεις:" />
       </>}
     </div>
     <p className="small disclaimer">Ενδεικτικός υπολογισμός με απλές παραδοχές: μεσαίο σενάριο απόδοσης μετά τις χρεώσεις, πληθωρισμός 2%, κεφάλαιο που φτάνει ως τα 85. Τα ποσά σύνταξης τα δίνεις εσύ. Ποσά σε σημερινά χρήματα. Δεν είναι επενδυτική συμβουλή και δεν εγγυάται αποδόσεις.</p>

@@ -1,3 +1,4 @@
+import { Share } from './Share'
 import { useEffect, useState, type ReactNode } from 'react'
 import { href } from './routes'
 import { fetchPosts, postDate, excerpt, postHref, bakedPosts, type Post } from './posts'
@@ -20,7 +21,7 @@ export function Articles({ postId, guides }: { postId: number | null; guides: Re
       <span className="tag">{postDate(one.created_at)}</span><h1>{one.title}</h1>
       {one.image_url && <img src={one.image_url} alt="" loading="eager" />}
       <div className="post-cols">
-        <div className="post-text"><Body text={one.body} /></div>
+        <div className="post-text"><Body text={one.body} /><Share text={one.title} /></div>
         <aside className="card post-side"><h3>Θες να το δούμε για σένα;</h3>
           <a className="btn" href={href('epikoinonia')}>Θέλω να μιλήσουμε</a><a className="btn ghost" href={href('blog')}>Περισσότερα άρθρα</a></aside>
       </div></article>
