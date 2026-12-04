@@ -11,7 +11,7 @@ import { Banner } from './Banner'
 import { Articles } from './Articles'
 import { Grafo } from './Grafo'
 import { GoogleReviews } from './Reviews'
-import { postParam } from './posts'
+import { postParam, bakedId } from './posts'
 import { DECKS, Deck, DeckPage, Topic, TopicCard, type DeckKey } from './Decks'
 import { href, keyFromPath, currentKey, meta, BASE, HASH, OLD, ROUTES } from './routes'
 
@@ -237,7 +237,7 @@ function Privacy() {
 export default function App({ initial }: { initial?: string }) {
   const [route, setRoute] = useState(() => initial ?? currentKey())
   const [menu, setMenu] = useState(false)
-  const [postId, setPostId] = useState<number | null>(null)
+  const [postId, setPostId] = useState<number | null>(bakedId)
   useEffect(() => {
     setPostId(postParam())
     const go = (key: string) => {

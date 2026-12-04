@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient, Session } from '@supabase/supabase-js'
 import { href } from './routes'
-import { SB_URL, SB_KEY, EDITOR, postDate, type Post } from './posts'
+import { SB_URL, SB_KEY, EDITOR, postDate, postHref, type Post } from './posts'
 
 const BUCKET = 'post-images'
 const EMPTY = { id: 0, title: '', body: '', image_url: '' as string | null, published: true }
@@ -152,7 +152,7 @@ export function Grafo() {
         {p.image_url && <img src={p.image_url} alt="" loading="lazy" />}
         <div><span className="tag">{postDate(p.created_at)}{p.published === false ? ' · πρόχειρο' : ''}</span><h3>{p.title}</h3>
           <div className="actions"><button className="btn ghost" onClick={() => edit(p)}>Διόρθωση</button><button className="btn ghost" onClick={() => remove(p)}>Σβήσιμο</button>
-            {p.published !== false && <a className="more" href={href('blog') + '?p=' + p.id}>Δες τη →</a>}</div></div></div>)}</div>}
+            {p.published !== false && <a className="more" href={postHref(p.id)}>Δες τη →</a>}</div></div></div>)}</div>}
     <p className="small" style={{ marginTop: 24 }}>Συνδεδεμένος ως {session.user.email} · <button className="linkbtn" onClick={() => sb.current!.auth.signOut()}>Αποσύνδεση</button></p>
   </>
 }

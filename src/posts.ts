@@ -1,4 +1,4 @@
-import { HASH } from './routes'
+import { HASH, href } from './routes'
 
 export const SB_URL = 'https://rcvdnisyznxhwdfakhfl.supabase.co'
 // Publishable key: safe in the browser, the table's RLS decides who may read or write
@@ -13,9 +13,12 @@ export async function fetchPosts(): Promise<Post[]> {
   return r.json()
 }
 
-// A single post lives at /blog/?p=<id> (or #blog?p=<id> in the preview), since posts are added after the site is built
+// A single post lives at /blog/<id>/ (#blog?p=<id> in the preview). Old /blog/?p=<id> links keep working.
+export const postHref = (id: number) => href('blog') + (HASH ? '?p=' + id : id + '/')
 export function postParam() {
   if (typeof location === 'undefined') return null
+  const m = !HASH && location.pathname.match(/\/blog\/(\d+)\/?$/)
+  if (m) return Number(m[1])
   const q = HASH ? location.hash.split('?')[1] ?? '' : location.search.slice(1)
   const id = Number(new URLSearchParams(q).get('p'))
   return id > 0 ? id : null
@@ -23,3 +26,12 @@ export function postParam() {
 
 export const postDate = (s: string) => new Date(s).toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' })
 export const excerpt = (s: string, n = 170) => { const t = s.replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t }
+
+// Posts baked into the page at build time, so search engines see them and the browser shows them at once
+let baked: { posts: Post[] | null; id: number | null } = { posts: null, id: null }
+export const bake = (posts: Post[] | null, id: number | null) => { baked = { posts, id } }
+export function bakedPosts(): Post[] | null {
+  if (typeof document === 'undefined') return baked.posts
+  try { const el = document.getElementById('posts-data'); return el ? JSON.parse(el.textContent || 'null') : null } catch { return null }
+}
+export const bakedId = () => (typeof document === 'undefined' ? baked.id : postParam())
