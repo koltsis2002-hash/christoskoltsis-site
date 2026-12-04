@@ -153,14 +153,13 @@ const vocative = (full: string) => {
   return /ιος$/.test(t) ? t.slice(0, -2) + 'ε' : /[αά]ος$/.test(t) ? t.slice(0, -2) : t.endsWith('ς') ? t.slice(0, -1) : t
 }
 
-// Step 1 asks only for name and phone and sends at once; step 2 (when, how, email for a confirmation) is optional
+// Name, phone and email are enough; how, which days and which hours sit in an optional fold. One send, one message.
 function Callback({ topic = '' }: { topic?: string }) {
   const [f, setF] = useState({ name: '', phone: '', email: '', meet: WAYS[0], consent: false, website: '' })
   const [days, setDays] = useState<string[]>([])
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'step2' | 'ok' | 'err'>('idle')
-  const [more, setMore] = useState(false)
+  const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
   const [msg, setMsg] = useState('')
   const [t0] = useState(() => Date.now())
   const id = 'cb' + topic.replace(/\W/g, '').slice(0, 12)
@@ -169,53 +168,39 @@ function Callback({ topic = '' }: { topic?: string }) {
   const badRange = !!from !== !!to || (!!from && to <= from)
   const pickFrom = (v: string) => { setFrom(v); if (v && (!to || to <= v)) setTo(TIMES[Math.min(TIMES.indexOf(v) + 4, TIMES.length - 1)]) }
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())
-  const valid = f.name.trim().length > 1 && f.phone.replace(/\D/g, '').length >= 10 && f.consent
-  const first = vocative(f.name)
-  const post = async (extra: Record<string, string>) => {
-    const r = await fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name, phone: f.phone, consent: f.consent, website: f.website, topic, elapsed_ms: Date.now() - t0, source: 'site', ...extra }) })
-    const j = await r.json().catch(() => ({}))
-    return r.ok && j.ok ? '' : r.status === 429 ? 'Έστειλες ήδη αίτημα. Θα σε καλέσω σύντομα!' : 'Κάτι δεν πήγε καλά. Δοκίμασε ξανά ή κάλεσέ με στο ' + PHONE + '.'
-  }
+  const valid = f.name.trim().length > 1 && f.phone.replace(/\D/g, '').length >= 10 && emailOk && f.consent && !badRange
   const send = async (e: FormEvent) => {
     e.preventDefault(); if (!valid || state === 'sending') return
     setState('sending'); setMsg('')
-    try { const m = await post({ meet: 'Τηλεφωνικά', pref_slot: 'Οποιαδήποτε ώρα' }); if (!m) { setState('step2'); return } setState('err'); setMsg(m) }
-    catch { setState('err'); setMsg('Δεν ήταν δυνατή η αποστολή από εδώ. Κάλεσέ με στο ' + PHONE + '.') }
-  }
-  const sendMore = async (e: FormEvent) => {
-    e.preventDefault(); if (badRange || (f.email.trim() && !emailOk) || more) return
-    setMore(true); setMsg('')
     const pref_day = DAYS.filter(([d]) => days.includes(d)).map(([, s]) => s).join(',')
-    try { const m = await post({ email: f.email.trim(), meet: f.meet, pref_day, pref_slot: from ? `${from}–${to}` : 'Οποιαδήποτε ώρα', message: 'Προτιμήσεις για το αίτημα που μόλις έστειλα.' }); if (!m) { setState('ok'); return } setMsg(m) }
-    catch { setMsg('Δεν ήταν δυνατή η αποστολή. Θα σε καλέσω έτσι κι αλλιώς.') }
-    setMore(false)
+    const pref_slot = from ? `${from}–${to}` : 'Οποιαδήποτε ώρα'
+    try {
+      const r = await fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, email: f.email.trim(), topic, pref_day, pref_slot, elapsed_ms: Date.now() - t0, source: 'site' }) })
+      const j = await r.json().catch(() => ({}))
+      if (r.ok && j.ok) { setState('ok'); return }
+      setState('err'); setMsg(r.status === 429 ? 'Έστειλες ήδη αίτημα. Θα σε καλέσω σύντομα!' : 'Κάτι δεν πήγε καλά. Δοκίμασε ξανά ή κάλεσέ με στο ' + PHONE + '.')
+    } catch { setState('err'); setMsg('Δεν ήταν δυνατή η αποστολή από εδώ. Κάλεσέ με στο ' + PHONE + '.') }
   }
-  if (state === 'ok') return <section className="card callback done"><h2>Ευχαριστώ, {first}!</h2><p>{f.meet === 'Βιντεοκλήση' ? 'Θα σε καλέσω για να κανονίσουμε τη βιντεοκλήση' : 'Θα σε καλέσω'}{from ? ` ανάμεσα σε ${from} και ${to}` : ''}.{emailOk ? ' Σου έστειλα και email επιβεβαίωσης.' : ''}</p></section>
-  if (state === 'step2') return <section className="card callback step2">
-    <div className="cbtext"><span className="ok-badge">✓ Το αίτημά σου έφτασε</span><h2>Ευχαριστώ, {first}! Σε καλώ εγώ.</h2>
-      <p>Αν θες, πες μου πότε σε βολεύει. Αλλιώς, απλώς περίμενε το τηλεφώνημά μου.</p></div>
-    <form onSubmit={sendMore}>
-      <fieldset><legend>Πώς να μιλήσουμε;</legend><div className="chips">{WAYS.map(t => <label className="pick" key={t}><input type="radio" name={id + 'way'} checked={f.meet === t} onChange={() => set('meet', t)} /><span>{t}</span></label>)}</div></fieldset>
-      <fieldset><legend>Ποιες μέρες σε βολεύουν;</legend><div className="chips">{DAYS.map(([d]) => <label className="pick" key={d}><input type="checkbox" checked={days.includes(d)} onChange={() => toggle(days, setDays, d)} /><span>{d}</span></label>)}</div></fieldset>
-      <fieldset><legend>Ποια ώρα να σε καλέσω;</legend><div className="range">
-        <label>Από<select id={id + 'f'} value={from} onChange={e => pickFrom(e.target.value)}><option value="">Οποιαδήποτε</option>{TIMES.slice(0, -1).map(t => <option key={t}>{t}</option>)}</select></label>
-        <label>Έως<select id={id + 't'} value={to} onChange={e => setTo(e.target.value)}><option value="">Οποιαδήποτε</option>{TIMES.slice(1).map(t => <option key={t} disabled={!!from && t <= from}>{t}</option>)}</select></label>
-      </div>{badRange && <p className="small" role="alert">Διάλεξε μια ώρα «έως» μετά την ώρα «από».</p>}</fieldset>
-      <label>Email <small>(προαιρετικό, για να σου έρθει επιβεβαίωση)</small><input id={id + 'e'} type="email" autoComplete="email" inputMode="email" value={f.email} onChange={e => set('email', e.target.value)} /></label>
-      {f.email.trim().length > 3 && !emailOk && <p className="small" role="alert">Έλεγξε το email, π.χ. onoma@gmail.com</p>}
-      <button className="btn" disabled={badRange || (!!f.email.trim() && !emailOk) || more}>{more ? 'Αποστολή…' : 'Κράτα αυτές τις ώρες'}</button>
-      <button type="button" className="linkish" onClick={() => setState('ok')}>Δεν χρειάζεται, απλώς πάρε με</button>
-      {msg && <p className="small" role="alert">{msg}</p>}
-    </form>
-  </section>
+  if (state === 'ok') return <section className="card callback done"><span className="ok-badge">✓ Το αίτημά σου έφτασε</span><h2>Ευχαριστώ, {vocative(f.name)}!</h2>
+    <p>{f.meet === 'Βιντεοκλήση' ? 'Θα σε καλέσω σύντομα για να κανονίσουμε τη βιντεοκλήση' : 'Θα σε καλέσω σύντομα'}{from ? `, ανάμεσα σε ${from} και ${to}` : ''}. Σου έστειλα και email επιβεβαίωσης.</p></section>
   return <section className="card callback">
     <div className="cbtext"><h2>Κλείσε ραντεβού, <em>σε καλώ εγώ</em></h2>
-      <p>Άφησε όνομα και τηλέφωνο. Σε καλώ μέσα σε μία εργάσιμη, χωρίς καμία δέσμευση.</p>
+      <p>Άφησε όνομα, τηλέφωνο και email. Σε καλώ σύντομα, χωρίς καμία δέσμευση.</p>
       <div className="quick"><a className="btn ghost" href={'tel:' + PHONE}>Πάρε με τώρα: {PHONE}</a><a className="btn viber" href={VIBER}><Viber />Στείλε μου στο Viber</a></div></div>
     <form onSubmit={send}>
       <label>Όνομα<input id={id + 'n'} autoComplete="name" required value={f.name} onChange={e => set('name', e.target.value)} /></label>
       <label>Τηλέφωνο<input id={id + 'p'} type="tel" autoComplete="tel" inputMode="tel" required value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
+      <label>Email<input id={id + 'e'} type="email" autoComplete="email" inputMode="email" required value={f.email} onChange={e => set('email', e.target.value)} /></label>
+      {f.email.trim().length > 3 && !emailOk && <p className="small" role="alert">Έλεγξε το email, π.χ. onoma@gmail.com</p>}
       <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => set('website', e.target.value)} /></label>
+      <details className="when"><summary>Θες να διαλέξεις μέρα και ώρα; <small>(προαιρετικό)</small></summary>
+        <fieldset><legend>Πώς να μιλήσουμε;</legend><div className="chips">{WAYS.map(t => <label className="pick" key={t}><input type="radio" name={id + 'way'} checked={f.meet === t} onChange={() => set('meet', t)} /><span>{t}</span></label>)}</div></fieldset>
+        <fieldset><legend>Ποιες μέρες σε βολεύουν;</legend><div className="chips">{DAYS.map(([d]) => <label className="pick" key={d}><input type="checkbox" checked={days.includes(d)} onChange={() => toggle(days, setDays, d)} /><span>{d}</span></label>)}</div></fieldset>
+        <fieldset><legend>Ποια ώρα να σε καλέσω;</legend><div className="range">
+          <label>Από<select id={id + 'f'} value={from} onChange={e => pickFrom(e.target.value)}><option value="">Οποιαδήποτε</option>{TIMES.slice(0, -1).map(t => <option key={t}>{t}</option>)}</select></label>
+          <label>Έως<select id={id + 't'} value={to} onChange={e => setTo(e.target.value)}><option value="">Οποιαδήποτε</option>{TIMES.slice(1).map(t => <option key={t} disabled={!!from && t <= from}>{t}</option>)}</select></label>
+        </div>{badRange && <p className="small" role="alert">Διάλεξε μια ώρα «έως» μετά την ώρα «από».</p>}</fieldset>
+      </details>
       <label className="check"><input type="checkbox" checked={f.consent} onChange={e => set('consent', e.target.checked)} /><span>Συμφωνώ να χρησιμοποιηθούν τα στοιχεία μου μόνο για να επικοινωνήσεις μαζί μου. <a href={href('aporrito')}>Απόρρητο</a></span></label>
       <button className="btn" disabled={!valid || state === 'sending'}>{state === 'sending' ? 'Αποστολή…' : 'Πάρε με τηλέφωνο'}</button>
       {msg && <p className="small" role="alert">{msg}</p>}
