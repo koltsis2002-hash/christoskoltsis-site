@@ -7,7 +7,7 @@ import cutout from './cutout.webp'
 import mark from './mark.webp'
 import logo from './logo.webp'
 import { useDepth, useFx } from './Fx'
-import { Pension, CoverMap, ToolsPage } from './Tools'
+import { Pension, CoverMap, ToolsPage, LifeCover } from './Tools'
 import { QuizPage } from './Quiz'
 import { Spoudes } from './Spoudes'
 import { Banner } from './Banner'
@@ -91,6 +91,7 @@ function Home() {
     <div className="grid">
       <a className="card" href={href('erotimatologio')}><span className="tag">5 λεπτά</span><h3>Τι χρειάζεσαι πραγματικά;</h3><p>Λίγες απλές ερωτήσεις, και βλέπεις ποια ανάγκη σου έρχεται πρώτη.</p><span className="more">Ξεκίνα →</span></a>
       <a className="card" href={href('xartis')}><span className="tag">1 λεπτό</span><h3>Ο χάρτης της προστασίας σου</h3><p>Έξι περιοχές, ένα πάτημα στην καθεμιά.</p><span className="more">Ξεκίνα →</span></a>
+      <a className="card" href={href('kalypsi')}><span className="tag">6 ερωτήσεις</span><h3>Πόση ασφάλεια ζωής χρειάζομαι;</h3><p>Πόσο κεφάλαιο θα χρειάζονταν οι δικοί σου, με τα δικά σου νούμερα.</p><span className="more">Υπολόγισε →</span></a>
       <a className="card" href={href('syntaxi')}><span className="tag">3 ερωτήσεις</span><h3>Πόσο να βάζω για τη σύνταξη;</h3><p>Ένα νούμερο για κάθε μήνα, από σήμερα.</p><span className="more">Υπολόγισε →</span></a>
       <a className="card" href={href('spoudes')}><span className="tag">Σπουδές</span><h3>Πόσο θα κοστίσουν οι σπουδές;</h3><p>Το κόστος, και πόσο βάζεις στην άκρη κάθε μήνα.</p><span className="more">Υπολόγισε →</span></a>
     </div>
@@ -321,9 +322,9 @@ export default function App({ initial }: { initial?: string }) {
   }, [menu])
   useFx(route)
   useEffect(() => { if (route !== 'grafo') countVisit(location.pathname) }, [route, postId])
-  const active = route.startsWith('arthro-') ? 'blog' : route.startsWith('stigmi-') ? 'stigmes' : ['xartis', 'syntaxi', 'spoudes'].includes(route) ? 'ergaleia' : route
+  const active = route.startsWith('arthro-') ? 'blog' : route.startsWith('stigmi-') ? 'stigmes' : ['xartis', 'syntaxi', 'spoudes', 'kalypsi'].includes(route) ? 'ergaleia' : route
   const page = route === 'stigmes' ? <Moments /> : route.startsWith('stigmi-') ? <MomentPage key={route} id={route.slice(7)} />
-    : route === 'erotimatologio' ? <QuizPage /> : route === 'ergaleia' ? <ToolsPage /> : route === 'xartis' ? <CoverMap /> : route === 'syntaxi' ? <><Pension /><div id="rantevou"><Callback topic="Σύνταξη" /></div></> : route === 'spoudes' ? <><Spoudes /><div id="rantevou"><Callback topic="Σπουδές" /></div></> : DECK_KEYS.includes(route as DeckKey) ? <DeckPage k={route as DeckKey} />
+    : route === 'erotimatologio' ? <QuizPage /> : route === 'ergaleia' ? <ToolsPage /> : route === 'xartis' ? <CoverMap /> : route === 'syntaxi' ? <><Pension /><div id="rantevou"><Callback topic="Σύνταξη" /></div></> : route === 'spoudes' ? <><Spoudes /><div id="rantevou"><Callback topic="Σπουδές" /></div></> : route === 'kalypsi' ? <><LifeCover /><div id="rantevou"><Callback topic="Ασφάλεια ζωής" /></div></> : DECK_KEYS.includes(route as DeckKey) ? <DeckPage k={route as DeckKey} />
     : route === 'blog' ? <Articles key={postId ?? 0} postId={postId} guides={<Posts />} />
     : route === 'grafo' ? <Grafo />
     : route.startsWith('arthro-') ? <Article id={route.slice(7)} />

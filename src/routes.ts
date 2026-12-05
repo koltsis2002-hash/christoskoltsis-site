@@ -4,7 +4,7 @@ export const BASE = import.meta.env.BASE_URL
 // Preview builds (claude.ai artifact) can't use real paths, so pages switch on #key there
 export const HASH = import.meta.env.VITE_HASH_ROUTES === 'true'
 
-export const PAGES = ['arxiki', 'stigmes', 'ygeia', 'zoi', 'apotamieusi', 'diaxeirisi', 'ergaleia', 'erotimatologio', 'xartis', 'syntaxi', 'spoudes', 'blog', 'epikoinonia', 'aporrito', 'grafo'] as const
+export const PAGES = ['arxiki', 'stigmes', 'ygeia', 'zoi', 'apotamieusi', 'diaxeirisi', 'ergaleia', 'erotimatologio', 'xartis', 'syntaxi', 'spoudes', 'kalypsi', 'blog', 'epikoinonia', 'aporrito', 'grafo'] as const
 // Christos's own posting page: no menu link, not in the sitemap, never indexed
 export const PRIVATE = ['grafo']
 export const ROUTES: string[] = [...PAGES, ...MOMENTS.map(m => 'stigmi-' + m.id), ...POSTS.map(p => 'arthro-' + p.id)]
@@ -46,6 +46,7 @@ const META: Record<string, Meta> = {
   ergaleia: { title: 'Δωρεάν εργαλεία', description: 'Ο χάρτης της προστασίας σου, πόσο να βάζεις για τη σύνταξη, το κόστος των σπουδών και πώς δουλεύει η αποταμίευση. Μικρά, δωρεάν εργαλεία, χωρίς εγγραφή.' },
   erotimatologio: { title: 'Τι χρειάζεσαι πραγματικά; Ερωτηματολόγιο αναγκών', description: 'Λίγες απλές ερωτήσεις, μία τη φορά: δες ποια ανάγκη σου έρχεται πρώτη, υγεία, ζωή ή αποταμίευση. Δωρεάν, χωρίς υποχρέωση.' },
   xartis: { title: 'Ο χάρτης της προστασίας σου', description: 'Έξι περιοχές, ένα πάτημα στην καθεμιά: δες αμέσως πού είσαι καλυμμένος και πού υπάρχουν κενά.' },
+  kalypsi: { title: 'Πόση ασφάλεια ζωής χρειάζομαι;', description: 'Έξι απλές ερωτήσεις και βλέπεις πόσο κεφάλαιο θα χρειάζονταν οι δικοί σου, αν λείψεις εσύ: εισόδημα, δάνεια και τα παιδιά. Με τα δικά σου νούμερα.' },
   syntaxi: { title: 'Πόσο να βάζω για τη σύνταξη;', description: 'Τρεις ερωτήσεις, μία τη φορά, και ένα νούμερο για κάθε μήνα από σήμερα, για να ζεις στη σύνταξη όπως θέλεις.' },
   spoudes: { title: 'Πόσο θα κοστίσουν οι σπουδές των παιδιών;', description: 'Γράψε τα έξοδα που υπολογίζεις και δες το κόστος των σπουδών σε σημερινά χρήματα και με πληθωρισμό, και πόσο να βάζεις στην άκρη κάθε μήνα.' },
   blog: { title: 'Άρθρα', description: 'Σκέψεις, νέα και μικρές, απλές εξηγήσεις από τον Χρήστο Κόλτση για όσα αξίζει να ξέρεις πριν διαλέξεις ασφάλιση υγείας, ζωής ή σύνταξης.' },
@@ -64,7 +65,7 @@ export function meta(key: string): Meta {
 }
 
 // Breadcrumbs above the title: the parent pages, from the home page down (the current page itself is not repeated)
-const PARENT: Record<string, string> = { spoudes: 'ergaleia', syntaxi: 'ergaleia', xartis: 'ergaleia' }
+const PARENT: Record<string, string> = { spoudes: 'ergaleia', syntaxi: 'ergaleia', xartis: 'ergaleia', kalypsi: 'ergaleia' }
 const LABEL: Record<string, string> = { arxiki: 'Αρχική', blog: 'Άρθρα', stigmes: 'Στιγμές ζωής', ergaleia: 'Εργαλεία' }
 export function crumbs(key: string, post = false): [string, string][] {
   if (key === 'arxiki' || PRIVATE.includes(key)) return []
@@ -78,10 +79,12 @@ const GUIDES = ['arthro-symvevlimeno', 'arthro-anamoni', 'arthro-epidoma', 'arth
 export function related(key: string, post = false): string[] {
   if (post) return ['erotimatologio', 'ygeia', 'zoi']
   if (key.startsWith('arthro-')) return [...GUIDES.filter(g => g !== key).slice(0, 2), 'erotimatologio']
+  if (key === 'stigmi-oikogeneia' || key === 'stigmi-spiti') return ['kalypsi', 'erotimatologio', 'xartis']
   if (key.startsWith('stigmi-')) return ['erotimatologio', 'xartis', 'ergaleia']
   const R: Record<string, string[]> = {
     ygeia: ['arthro-symvevlimeno', 'arthro-apallagi', 'erotimatologio'],
-    zoi: ['stigmi-oikogeneia', 'stigmi-spiti', 'xartis'],
+    zoi: ['kalypsi', 'stigmi-oikogeneia', 'stigmi-spiti'],
+    kalypsi: ['zoi', 'stigmi-oikogeneia', 'spoudes'],
     apotamieusi: ['spoudes', 'syntaxi', 'diaxeirisi'],
     diaxeirisi: ['apotamieusi', 'syntaxi', 'erotimatologio'],
     spoudes: ['apotamieusi', 'stigmi-oikogeneia', 'syntaxi'],
