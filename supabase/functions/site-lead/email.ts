@@ -1,6 +1,7 @@
 import { type A, WORD, letter, rank, reasons } from "./needs.ts";
 import { type Kid, MODEL_LABEL, calc } from "./spoudes.ts";
 import { calc as calcPension, sanitize as sanitizePension } from "./syntaxi.ts";
+import type { Cost } from "./cost.ts";
 
 // The confirmation email the visitor receives after any form on the site.
 // Built only from fields the function has already validated, never from free HTML sent by the browser.
@@ -39,16 +40,18 @@ export function prettyPhone(p: string) {
 }
 
 // One photo under the orange header, matched to the topic. The files live in public/img/email and must be online before this runs.
+// The questionnaire shows the photo of the visitor's first need (ΥΓΕΙΑ, ΖΩΗ or ΑΠΟΤΑΜΙΕΥΣΗ).
 const PHOTO: Record<string, string> = { spoudes: "spoudes", syntaxi: "syntaxi" };
-const photoRow = (source: string) =>
-  `<tr><td style="padding:0"><img src="${SITE}/img/email/${PHOTO[source] ?? "thema"}.jpg" width="600" height="240" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>`;
+const photoRow = (img: string) =>
+  `<tr><td style="padding:0"><img src="${SITE}/img/email/${img}.jpg" width="600" height="240" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>`;
 
 // Christos's profiles, the same as CHANNELS in src/social.tsx
 const SOCIAL: [string, string][] = [["Facebook", "https://www.facebook.com/share/1dAr6VsC8o/"], ["Instagram", "https://www.instagram.com/koltsis_advisor/"], ["LinkedIn", "https://www.linkedin.com/in/christos-koltsis"], ["WhatsApp", `https://wa.me/30${PHONE}`]];
 
 const eur = (n: number) => Math.round(n).toLocaleString("el-GR") + " €";
 
-export function buildEmail(lead: Lead, input: unknown) {
+// `cost` is passed only when Christos has switched on indicative prices for visitors (secret COST_TO_CLIENT=on)
+export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null) {
   const kids = lead.source === "spoudes" ? (input as { kids?: Kid[] } | null)?.kids ?? null : null;
   const studies = kids !== null;
   const answers = input as A | null;
@@ -88,6 +91,27 @@ export function buildEmail(lead: Lead, input: unknown) {
     letterHtml = `<tr><td style="padding:14px 32px 4px">${label("ΓΙΑ ΣΕΝΑ")}${L.map((t) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6">${esc(t)}</p>`).join("")}</td></tr>`;
     needsText = rank(answers).map((x, i) => `${i + 1}η ανάγκη: ${WORD[x.d]}`).join("\n");
     letterText = L.join("\n\n");
+  }
+
+  let costHtml = "", costText = "";
+  if (quiz && cost) {
+    const eur2 = (n: number) => n.toLocaleString("el-GR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    const ORDER = (["ygeia", "zoi", "apotamieusi"] as const).filter((d) => cost.byNeed[d]);
+    const who = (d: string) => {
+      const ls = cost.lines.filter((l) => l.need === d);
+      if (d === "apotamieusi") return `Ό,τι περισσεύει από τα ${cost.budget} € που μου είπες, για το αύριο`;
+      if (d === "zoi") return "Για σένα · ζωή και ανικανότητα";
+      const people = new Set(ls.map((l) => l.who)).size;
+      return people > 1 ? `Για ${people} άτομα, με την έκπτωση οικογένειας` : "Για σένα";
+    };
+    const line = (d: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #eee;width:56px;vertical-align:middle"><img src="${SITE}/img/email/${d}-mikri.jpg" width="44" height="44" alt="" style="display:block;border-radius:10px;border:0"></td><td style="padding:10px 8px;border-bottom:1px solid #eee"><span style="font-size:20px;font-weight:bold;color:#e56410">${WORD[d as keyof typeof WORD]}</span><br><span style="font-size:13px;color:#5c5c5c">${esc(who(d))}</span></td><td style="padding:10px 0;border-bottom:1px solid #eee;text-align:right;font-size:17px;font-weight:bold;white-space:nowrap">${eur2(cost.byNeed[d as keyof typeof cost.byNeed] ?? 0)}<br><span style="font-size:12px;font-weight:normal;color:#5c5c5c">/μήνα</span></td></tr>`;
+    const fits = cost.total <= cost.budget;
+    const note = fits ? `Είναι μέσα στα ${cost.budget} € που μου είπες ότι θα διέθετες τον μήνα. Στο τηλέφωνο το προσαρμόζουμε σε ό,τι σου ταιριάζει.` : `Είναι πάνω από τα ${cost.budget} € που μου είπες ότι θα διέθετες τον μήνα. Στο τηλέφωνο βλέπουμε μαζί πώς το προσαρμόζουμε, για παράδειγμα ξεκινώντας από την πρώτη σου ανάγκη.`;
+    const fine = "Το κόστος είναι ενδεικτικό και μπορεί να διαφέρει στο τελικό πρόγραμμα, ανάλογα με τα στοιχεία υγείας, την ηλικία κατά την έναρξη και τους όρους του συμβολαίου. Το ποσό της αποταμίευσης το αποφασίζεις εσύ. Δεν είναι προσφορά.";
+    costHtml = `<tr><td style="padding:14px 32px 4px">${label("ΕΝΔΕΙΚΤΙΚΟ ΚΟΣΤΟΣ · ΜΠΟΡΕΙ ΝΑ ΔΙΑΦΕΡΕΙ ΣΤΟ ΤΕΛΙΚΟ ΠΡΟΓΡΑΜΜΑ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${ORDER.map(line).join("")}</table>` +
+      `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:10px"><tr><td style="background:#e56410;border-radius:12px;padding:14px 16px;color:#111"><span style="font-size:13px">Σύνολο, ενδεικτικά</span><br><b style="font-size:24px;white-space:nowrap">${eur2(cost.total)}</b> <span style="font-size:13px">/μήνα · περίπου ${cost.annual.toLocaleString("el-GR")} € τον χρόνο</span></td></tr></table>` +
+      `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px">${esc(note)}</div><div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">${esc(fine)}</div></td></tr>`;
+    costText = ["Ενδεικτικό κόστος (μπορεί να διαφέρει στο τελικό πρόγραμμα):", ...ORDER.map((d) => `${WORD[d as keyof typeof WORD]}: ${eur2(cost.byNeed[d as keyof typeof cost.byNeed] ?? 0)} τον μήνα (${who(d)})`), `Σύνολο: ${eur2(cost.total)} τον μήνα`, note, fine].join("\n");
   }
 
   let studiesHtml = "", studiesText = "", pensionHtml = "", pensionText = "";
@@ -141,10 +165,10 @@ export function buildEmail(lead: Lead, input: unknown) {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f0f0f0;padding:24px 0"><tr><td align="center">
 <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background:#fff;border-radius:16px;border:1px solid #e3e3e3">
 <tr><td style="background:#e56410;border-radius:16px 16px 0 0;padding:18px 32px"><table role="presentation" width="100%"><tr><td style="width:44px"><img src="${SITE}/icon-192.png" width="40" height="40" alt="" style="display:block;border-radius:9px"></td><td style="font-size:18px;font-weight:bold;color:#111;padding-left:10px">Χρήστος Κόλτσης</td></tr></table></td></tr>
-${photoRow(lead.source)}
+${photoRow(quiz && answers ? rank(answers)[0].d : PHOTO[lead.source] ?? "thema")}
 <tr><td style="padding:28px 32px 6px"><div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410">${calcDone ? "ΤΟ ΑΠΟΤΕΛΕΣΜΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : quiz ? "ΤΑ ΑΠΟΤΕΛΕΣΜΑΤΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : "ΤΟ ΑΙΤΗΜΑ ΣΟΥ ΕΦΤΑΣΕ"}</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;color:#111">Σε ευχαριστώ${first ? ", " + esc(first) : ""}!</h1></td></tr>
 <tr><td style="padding:10px 32px 14px;font-size:16px;line-height:1.6">${intro}</td></tr>
-${needs}${letterHtml}${studiesHtml}${pensionHtml}
+${needs}${costHtml}${letterHtml}${studiesHtml}${pensionHtml}
 <tr><td style="padding:10px 32px 4px">${label("ΤΑ ΣΤΟΙΧΕΙΑ ΠΟΥ ΜΟΥ ΕΔΩΣΕΣ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #eee">${rows}</table></td></tr>
 <tr><td style="padding:18px 32px 4px">${label("ΤΙ ΑΚΟΛΟΥΘΕΙ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${steps}</table></td></tr>
 <tr><td style="padding:10px 32px 0;font-size:14px;line-height:1.6;color:#4a4a4a">Αν κάτι από τα παραπάνω δεν σου κάνει, απάντησε σε αυτό το email ή πάρε με κατευθείαν.</td></tr>
@@ -155,7 +179,7 @@ ${needs}${letterHtml}${studiesHtml}${pensionHtml}
 </table></td></tr></table></body></html>`;
 
   const text = [
-    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, letterText, studiesText, pensionText,
+    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, costText, letterText, studiesText, pensionText,
     `Τα στοιχεία που μου έδωσες:\n${[!quiz && !calcDone && lead.meet && `Τρόπος: ${lead.meet}`, !quiz && !calcDone && days && `Μέρες: ${days}`, !quiz && !calcDone && lead.pref_slot && `Ώρες: ${lead.pref_slot}`, hasPhone && `Τηλέφωνο: ${phone}`, `Email: ${lead.email}`, lead.topic && `Θέμα: ${lead.topic}`].filter(Boolean).join("\n")}`,
     calcDone ? "Τι ακολουθεί:\n1. Σου έστειλα το αποτέλεσμα.\n2. Αν θες, το βλέπουμε μαζί σε ραντεβού.\n3. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Μιλάμε όποτε θέλεις.")
       : quiz ? "Τι ακολουθεί:\n1. Σου έστειλα τα αποτελέσματα.\n2. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Θα σου γράψω εγώ, ή πάρε με όποτε θέλεις.") + "\n3. Βλέπουμε μαζί τι σου ταιριάζει, ξεκινώντας από την πρώτη σου ανάγκη."

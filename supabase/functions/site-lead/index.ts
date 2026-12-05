@@ -4,6 +4,7 @@ import { buildEmail } from "./email.ts";
 import type { A } from "./needs.ts";
 import { sanitize } from "./spoudes.ts";
 import { sanitize as sanitizePension } from "./syntaxi.ts";
+import { type Cost, quizCost } from "./cost.ts";
 
 // Επιτρεπόμενες διευθύνσεις του σάιτ
 const ALLOWED = [
@@ -21,6 +22,7 @@ const json = (o: unknown, status: number, origin: string | null) =>
   new Response(JSON.stringify(o), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
 const clip = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const eurTg = (n: number) => n.toLocaleString("el-GR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 
 async function sha(s: string) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -69,6 +71,15 @@ Deno.serve(async (req) => {
   if ((studies || pension) && !answers) return json({ ok: false, error: "invalid" }, 422, origin);
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+  // Indicative cost for the questionnaire, from the private price list. Always shown to Christos (Telegram / JARVIS);
+  // in the visitor's email only when the secret COST_TO_CLIENT is "on" (after NN Hellas approves).
+  let cost: Cost | null = null;
+  if (lead.source === "erotimatologio" && answers && typeof answers === "object") {
+    try { cost = await quizCost(sb as never, answers as Record<string, unknown>); } catch { cost = null; }
+    if (cost) (answers as Record<string, unknown>).cost = { byNeed: cost.byNeed, total: cost.total, budget: cost.budget, version: cost.version, lines: cost.lines };
+  }
+  const costToClient = Deno.env.get("COST_TO_CLIENT") === "on";
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   const ip_hash = ip ? await sha(ip + "|koltsis") : null;
 
@@ -94,6 +105,9 @@ Deno.serve(async (req) => {
       lead.topic && `📌 ${esc(lead.topic)}`,
       (lead.meet || lead.pref_day || lead.pref_slot) && `🗓 ${esc([lead.meet, lead.pref_day, lead.pref_slot].filter(Boolean).join(" · "))}`,
       lead.message && `💬 ${esc(lead.message)}`,
+      cost && `💶 <b>Ενδεικτικό κόστος: ${eurTg(cost.total)}/μήνα</b> (προϋπ. ${cost.budget} €)${costToClient ? " · στάλθηκε και στον πελάτη" : ""}\n` +
+        [["ygeia", "ΥΓΕΙΑ"], ["zoi", "ΖΩΗ"], ["apotamieusi", "ΑΠΟΤΑΜΙΕΥΣΗ"]].filter(([d]) => cost!.byNeed[d as keyof Cost["byNeed"]]).map(([d, w]) => `${w} ${eurTg(cost!.byNeed[d as keyof Cost["byNeed"]]!)}: ` +
+          cost!.lines.filter((l) => l.need === d).map((l) => esc(`${l.who ? l.who + " " : ""}${l.program} ${eurTg(l.monthly)}`)).join(" · ")).join("\n"),
     ].filter(Boolean).join("\n");
     try {
       const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -112,7 +126,7 @@ Deno.serve(async (req) => {
       const since = new Date(Date.now() - 24 * 3600e3).toISOString();
       const { count } = await sb.from("site_leads").select("id", { count: "exact", head: true }).eq("email", lead.email).gte("emailed_at", since);
       if ((count ?? 0) < 10) {
-        const m = buildEmail(lead, answers as A | null);
+        const m = buildEmail(lead, answers as A | null, costToClient ? cost : null);
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
         const r = await fetch("https://api.resend.com/emails", {
           method: "POST", signal: ctl.signal, headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" },

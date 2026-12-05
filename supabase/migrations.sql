@@ -31,3 +31,14 @@ grant select on public.site_visits to authenticated;
 create policy "anyone can count a visit" on public.site_visits for insert to anon, authenticated with check (true);
 create policy "only Christos reads visits" on public.site_visits for select to authenticated using ((select private.is_site_editor()));
 select cron.schedule('site-visits-retention-13-months', '29 3 * * *', $$delete from public.site_visits where at < now() - interval '13 months'$$);
+
+-- Ενδεικτικό κόστος (Δεκέμβριος 2026): ο τιμοκατάλογος και ο υπολογισμός της NN ζουν εδώ, μόνο για τον server.
+-- Το περιεχόμενο (data.js, engine.js) ανεβαίνει από το ιδιωτικό repo koltsis2002-hash/--questionnaire, ποτέ από εδώ.
+create table public.nn_pricing (
+  key text primary key check (key in ('data', 'engine')),
+  src text not null,
+  version text,
+  updated_at timestamptz not null default now()
+);
+alter table public.nn_pricing enable row level security;
+revoke all on public.nn_pricing from anon, authenticated;
