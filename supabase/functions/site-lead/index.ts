@@ -1,7 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildEmail } from "./email.ts";
-import type { A } from "./needs.ts";
+import { type A, WORD, thema } from "./needs.ts";
+import { calc as calcSavings, sanitize as sanitizeSavings } from "./apotamieusi.ts";
 import { sanitize } from "./spoudes.ts";
 import { sanitize as sanitizePension } from "./syntaxi.ts";
 import { type Cost, quizCost } from "./cost.ts";
@@ -69,14 +70,18 @@ Deno.serve(async (req) => {
   // The studies figures are recomputed from sanitized inputs, never taken from the browser
   const answers = studies ? (sanitize(parsed) ? { kids: sanitize(parsed) } : null) : pension ? sanitizePension(parsed) : parsed;
   if ((studies || pension) && !answers) return json({ ok: false, error: "invalid" }, 422, origin);
+  // A questionnaire from one topic page carries thema = ygeia | zoi | apotamieusi; anything else means the full one
+  const only = lead.source === "erotimatologio" && answers && typeof answers === "object" ? thema(answers as A) : null;
+  if (lead.source === "erotimatologio" && answers && typeof answers === "object" && !only) delete (answers as Record<string, unknown>).thema;
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
   // Indicative cost for the questionnaire, from the private price list. Always shown to Christos (Telegram / JARVIS);
   // in the visitor's email only when the secret COST_TO_CLIENT is "on" (after NN Hellas approves).
   let cost: Cost | null = null;
-  if (lead.source === "erotimatologio" && answers && typeof answers === "object") {
-    try { cost = await quizCost(sb as never, answers as Record<string, unknown>); } catch { cost = null; }
+  // The ΑΠΟΤΑΜΙΕΥΣΗ questionnaire has no price: it works like the pension and studies calculators (savings block below)
+  if (lead.source === "erotimatologio" && answers && typeof answers === "object" && only !== "apotamieusi") {
+    try { cost = await quizCost(sb as never, answers as Record<string, unknown>, only); } catch { cost = null; }
     if (cost) (answers as Record<string, unknown>).cost = { byNeed: cost.byNeed, total: cost.total, budget: cost.budget, version: cost.version, lines: cost.lines };
   }
   const costToClient = Deno.env.get("COST_TO_CLIENT") === "on";
@@ -98,7 +103,7 @@ Deno.serve(async (req) => {
   let tg = false;
   if (token && chat) {
     const lines = [
-      studies ? "🟠 <b>Νέος υπολογισμός σπουδών από το σάιτ</b>" : pension ? "🟠 <b>Νέος υπολογισμός σύνταξης από το σάιτ</b>" : quiz ? "🟠 <b>Νέο ερωτηματολόγιο από το σάιτ</b>" : "🟠 <b>Νέο αίτημα από το σάιτ</b>",
+      studies ? "🟠 <b>Νέος υπολογισμός σπουδών από το σάιτ</b>" : pension ? "🟠 <b>Νέος υπολογισμός σύνταξης από το σάιτ</b>" : quiz ? `🟠 <b>Νέο ερωτηματολόγιο${only ? " " + WORD[only] : ""} από το σάιτ</b>` : "🟠 <b>Νέο αίτημα από το σάιτ</b>",
       `👤 ${esc(lead.name)}`,
       lead.phone && `📞 ${esc(lead.phone)}`,
       lead.email && `✉️ ${esc(lead.email)}`,
@@ -108,6 +113,10 @@ Deno.serve(async (req) => {
       cost && `💶 <b>Ενδεικτικό κόστος: ${eurTg(cost.total)}/μήνα</b> (προϋπ. ${cost.budget} €)${costToClient ? " · στάλθηκε και στον πελάτη" : ""}\n` +
         [["ygeia", "ΥΓΕΙΑ"], ["zoi", "ΖΩΗ"], ["apotamieusi", "ΑΠΟΤΑΜΙΕΥΣΗ"]].filter(([d]) => cost!.byNeed[d as keyof Cost["byNeed"]]).map(([d, w]) => `${w} ${eurTg(cost!.byNeed[d as keyof Cost["byNeed"]]!)}: ` +
           cost!.lines.filter((l) => l.need === d).map((l) => esc(`${l.who ? l.who + " " : ""}${l.program} ${eurTg(l.monthly)}`)).join(" · ")).join("\n"),
+      only === "apotamieusi" && (() => {
+        const sv = sanitizeSavings(answers as Record<string, unknown>)!, r = calcSavings(sv);
+        return `💰 ${sv.budget} €/μήνα × ${sv.years} χρόνια → ~${Math.round(r.fromBudget).toLocaleString("el-GR")} €` + (r.monthly !== null ? ` · στόχος ${sv.target!.toLocaleString("el-GR")} € → ${Math.round(r.monthly)} €/μήνα` : "");
+      })(),
     ].filter(Boolean).join("\n");
     try {
       const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
