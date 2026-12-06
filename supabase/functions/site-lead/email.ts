@@ -121,7 +121,8 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
     const who = (d: string) => {
       const ls = cost.lines.filter((l) => l.need === d);
       if (d === "apotamieusi") return `Ό,τι περισσεύει από τα ${cost.budget} € που μου είπες, για το αύριο`;
-      if (d === "zoi") return "Για σένα · ζωή και ανικανότητα";
+      // The life price only makes sense next to the capital it buys
+      if (d === "zoi") { const cap = ls.find((l) => l.capital)?.capital; return cap ? `Κεφάλαιο ${eur(cap)} · ζωή και ανικανότητα` : "Για σένα · ζωή και ανικανότητα"; }
       const people = new Set(ls.map((l) => l.who)).size;
       return people > 1 ? `Για ${people} άτομα, με την έκπτωση οικογένειας` : "Για σένα";
     };
