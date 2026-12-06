@@ -61,11 +61,12 @@ export function toEngine(a: A): A {
 const NEED_OF: Record<string, Need> = { health: 'ygeia', criticalIllness: 'ygeia', hospitalAllowance: 'ygeia', life: 'zoi', savings: 'apotamieusi' }
 const r2 = (n: number) => Math.round(n * 100) / 100
 
-export async function quizCost(sb: Sb, answers: A): Promise<Cost | null> {
+// `only` limits the cost to one need, for a questionnaire started from that topic's page
+export async function quizCost(sb: Sb, answers: A, only: Need | null = null): Promise<Cost | null> {
   const { engine, version } = await load(sb)
   const input = toEngine(answers)
   const p = engine.buildProposal(input)
-  const lines: CostLine[] = (p.lines ?? []).filter((l: any) => NEED_OF[l.category] && Number(l.price?.monthly) > 0).map((l: any) => ({
+  const lines: CostLine[] = (p.lines ?? []).filter((l: any) => NEED_OF[l.category] && (!only || NEED_OF[l.category] === only) && Number(l.price?.monthly) > 0).map((l: any) => ({
     need: NEED_OF[l.category], who: String(l.memberLabel ?? ''), program: String(l.label ?? l.id), label: String(l.id), monthly: r2(Number(l.price.monthly)),
   }))
   if (!lines.length) return null

@@ -30,7 +30,10 @@ export function scores(a: A) {
 }
 
 const KEYS: [keyof ReturnType<typeof scores>, Deck][] = [['health', 'ygeia'], ['life', 'zoi'], ['retirement', 'apotamieusi']]
-export const rank = (a: A) => { const s = scores(a); return KEYS.map(([k, d]) => ({ k, d, score: s[k] })).sort((x, y) => y.score - x.score) }
+export const THEMES: Deck[] = ['ygeia', 'zoi', 'apotamieusi']
+// A questionnaire started from one topic page (?thema=zoi) is about that need only
+export const thema = (a: A): Deck | null => (THEMES.includes(a.thema as Deck) ? (a.thema as Deck) : null)
+export const rank = (a: A) => { const s = scores(a), t = thema(a); return KEYS.filter(([, d]) => !t || d === t).map(([k, d]) => ({ k, d, score: s[k] })).sort((x, y) => y.score - x.score) }
 
 export function reasons(d: Deck, a: A) {
   const out: string[] = [], needs = list(a.uncovered_needs)
@@ -118,6 +121,6 @@ export function letter(a: A): string[] {
   const p = profile(a)
   if (p) parts.push(p)
   parts.push(...need(top.d, a))
-  if (second.score >= 45) parts.push(need(second.d, a)[0])
+  if (second && second.score >= 45) parts.push(need(second.d, a)[0])
   return [join(parts), 'Και πέρα από τη λογική, ' + lower(HEART[top.d]), CLOSING]
 }

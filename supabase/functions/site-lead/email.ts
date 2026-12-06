@@ -1,4 +1,5 @@
-import { type A, WORD, letter, rank, reasons } from "./needs.ts";
+import { type A, WORD, letter, rank, reasons, thema } from "./needs.ts";
+import { calc as calcSavings, sanitize as sanitizeSavings } from "./apotamieusi.ts";
 import { type Kid, MODEL_LABEL, calc } from "./spoudes.ts";
 import { calc as calcPension, sanitize as sanitizePension } from "./syntaxi.ts";
 import type { Cost } from "./cost.ts";
@@ -59,12 +60,13 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
   const pen = lead.source === "syntaxi" ? sanitizePension(input) : null;
   const pension = pen !== null;
   const calcDone = studies || pension;
+  const only = quiz && answers ? thema(answers) : null;
   const first = firstName(lead.name);
   const phone = prettyPhone(lead.phone);
   const hasPhone = lead.phone.replace(/\D/g, "").length >= 10;
   const days = lead.pref_day.split(",").map((d) => DAYS[d.trim()]).filter(Boolean).join(", ");
   const withName = (t: string) => (first ? `${t}, ${first}` : t);
-  const subject = studies ? withName("Το κόστος των σπουδών") : pension ? withName("Η σύνταξή σου") : quiz ? withName("Τα αποτελέσματά σου") : withName("Έλαβα το αίτημά σου");
+  const subject = studies ? withName("Το κόστος των σπουδών") : pension ? withName("Η σύνταξή σου") : quiz ? withName(only ? `${WORD[only]}: τα αποτελέσματά σου` : "Τα αποτελέσματά σου") : withName("Έλαβα το αίτημά σου");
 
   const intro = calcDone
     ? hasPhone ? "Σε ευχαριστώ που έκανες τον υπολογισμό. Εδώ είναι το αποτέλεσμά σου και θα σε καλέσω σύντομα για να το δούμε μαζί." : "Σε ευχαριστώ που έκανες τον υπολογισμό. Εδώ είναι το αποτέλεσμά σου και θα σου γράψω εγώ για να το δούμε μαζί."
@@ -84,13 +86,32 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
   let needs = "", letterHtml = "", needsText = "", letterText = "";
   if (quiz && answers) {
     const r = rank(answers);
-    needs = `<tr><td style="padding:6px 32px 4px">${label("ΟΙ ΑΝΑΓΚΕΣ ΣΟΥ, ΜΕ ΤΗ ΣΕΙΡΑ ΠΟΥ ΒΓΗΚΑΝ")}` +
-      r.map((x, i) => `<div style="background:#f6f6f6;border-radius:12px;padding:12px 16px;margin-bottom:8px"><span style="font-size:12px;color:#5c5c5c">${i + 1}η ανάγκη</span><br><span style="font-size:24px;font-weight:bold;color:#e56410">${WORD[x.d]}</span><br><span style="font-size:14px;color:#4a4a4a">${reasons(x.d, answers).slice(0, 2).map(esc).join(" ")}</span></div>`).join("") +
+    needs = `<tr><td style="padding:6px 32px 4px">${label(only ? "Η ΑΝΑΓΚΗ ΣΟΥ" : "ΟΙ ΑΝΑΓΚΕΣ ΣΟΥ, ΜΕ ΤΗ ΣΕΙΡΑ ΠΟΥ ΒΓΗΚΑΝ")}` +
+      r.map((x, i) => `<div style="background:#f6f6f6;border-radius:12px;padding:12px 16px;margin-bottom:8px">${only ? "" : `<span style="font-size:12px;color:#5c5c5c">${i + 1}η ανάγκη</span><br>`}<span style="font-size:24px;font-weight:bold;color:#e56410">${WORD[x.d]}</span><br><span style="font-size:14px;color:#4a4a4a">${reasons(x.d, answers).slice(0, 2).map(esc).join(" ")}</span></div>`).join("") +
       `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:4px">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.</div></td></tr>`;
     const L = letter(answers);
     letterHtml = `<tr><td style="padding:14px 32px 4px">${label("ΓΙΑ ΣΕΝΑ")}${L.map((t) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6">${esc(t)}</p>`).join("")}</td></tr>`;
-    needsText = rank(answers).map((x, i) => `${i + 1}η ανάγκη: ${WORD[x.d]}`).join("\n");
+    needsText = rank(answers).map((x, i) => only ? `Η ανάγκη σου: ${WORD[x.d]}` : `${i + 1}η ανάγκη: ${WORD[x.d]}`).join("\n");
     letterText = L.join("\n\n");
+  }
+
+  // Savings work like the studies and pension calculators: the visitor's own goal and amount, middle scenario.
+  // On the ΑΠΟΤΑΜΙΕΥΣΗ questionnaire always; on the full one only when there is a goal (the budget there covers every need).
+  let savingsHtml = "", savingsText = "";
+  const sav = quiz && answers && (only === "apotamieusi" || (!only && rank(answers).some((x) => x.d === "apotamieusi"))) ? sanitizeSavings(answers as Record<string, unknown>) : null;
+  if (sav && (only === "apotamieusi" || sav.target)) {
+    const r = calcSavings(sav), yrs = `${sav.years} ${sav.years === 1 ? "χρόνο" : "χρόνια"}`;
+    const box = (t: string) => `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px">${t}</div>`;
+    const cell = (k: string, v: string, on = false) => `<td style="background:${on ? "#e56410" : "#f6f6f6"};border-radius:12px;padding:12px;font-size:12px;color:${on ? "#111" : "#5c5c5c"}">${k}<br><b style="font-size:18px;color:#111;white-space:nowrap">${v}</b></td>`;
+    const goal = sav.target && r.monthly !== null ? `Για να μαζέψεις ${eur(sav.target)} σε ${yrs}, χρειάζεται να βάζεις περίπου ${eur(r.monthly)} τον μήνα. Σε σημερινά χρήματα, τα ${eur(sav.target)} τότε αξίζουν περίπου ${eur(r.targetToday!)}.` : "";
+    const own = only === "apotamieusi" ? `Με τα ${eur(sav.budget)} τον μήνα που μου είπες, σε ${yrs} βάζεις ${eur(r.paidIn)} και μαζεύεις περίπου ${eur(r.fromBudget)}.` : "";
+    const wait = r.delayMonthly !== null ? `Αν ξεκινήσεις ${r.delayYears} ${r.delayYears === 1 ? "χρόνο" : "χρόνια"} αργότερα, για τον ίδιο στόχο χρειάζεσαι ${eur(r.delayMonthly)} τον μήνα αντί για ${eur(r.monthly!)}.` : "";
+    const fine = "Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ και το μεσαίο σενάριο απόδοσης, μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.";
+    const cells = [sav.target && r.monthly !== null ? cell("Ο στόχος σου", eur(sav.target)) + cell("Βάλε στην άκρη", eur(r.monthly) + " /μήνα", true) : "", only === "apotamieusi" ? cell(`Με ${eur(sav.budget)} /μήνα`, eur(r.fromBudget), !sav.target) : ""].join("");
+    savingsHtml = `<tr><td style="padding:14px 32px 4px">${label("Η ΑΠΟΤΑΜΙΕΥΣΗ ΣΟΥ")}<div style="font-size:13px;color:#5c5c5c;padding-bottom:8px">Σε ${esc(yrs)}</div><table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${cells}</tr></table>` +
+      [goal, own].filter(Boolean).map((t) => `<p style="margin:10px 0 0;font-size:15px;line-height:1.6">${esc(t)}</p>`).join("") + (wait ? box(esc(wait)) : "") +
+      `<div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">${fine}</div></td></tr>`;
+    savingsText = ["Η αποταμίευσή σου", goal, own, wait, fine].filter(Boolean).join("\n\n");
   }
 
   let costHtml = "", costText = "";
@@ -107,7 +128,7 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
     const line = (d: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #eee;width:56px;vertical-align:middle"><img src="${SITE}/img/email/${d}-mikri.jpg" width="44" height="44" alt="" style="display:block;border-radius:10px;border:0"></td><td style="padding:10px 8px;border-bottom:1px solid #eee"><span style="font-size:20px;font-weight:bold;color:#e56410">${WORD[d as keyof typeof WORD]}</span><br><span style="font-size:13px;color:#5c5c5c">${esc(who(d))}</span></td><td style="padding:10px 0;border-bottom:1px solid #eee;text-align:right;font-size:17px;font-weight:bold;white-space:nowrap">${eur2(cost.byNeed[d as keyof typeof cost.byNeed] ?? 0)}<br><span style="font-size:12px;font-weight:normal;color:#5c5c5c">/μήνα</span></td></tr>`;
     const fits = cost.total <= cost.budget;
     const note = fits ? `Είναι μέσα στα ${cost.budget} € που μου είπες ότι θα διέθετες τον μήνα. Στο τηλέφωνο το προσαρμόζουμε σε ό,τι σου ταιριάζει.` : `Είναι πάνω από τα ${cost.budget} € που μου είπες ότι θα διέθετες τον μήνα. Στο τηλέφωνο βλέπουμε μαζί πώς το προσαρμόζουμε, για παράδειγμα ξεκινώντας από την πρώτη σου ανάγκη.`;
-    const fine = "Το κόστος είναι ενδεικτικό και μπορεί να διαφέρει στο τελικό πρόγραμμα, ανάλογα με τα στοιχεία υγείας, την ηλικία κατά την έναρξη και τους όρους του συμβολαίου. Το ποσό της αποταμίευσης το αποφασίζεις εσύ. Δεν είναι προσφορά.";
+    const fine = `Το κόστος είναι ενδεικτικό και μπορεί να διαφέρει στο τελικό πρόγραμμα, ανάλογα με τα στοιχεία υγείας, την ηλικία κατά την έναρξη και τους όρους του συμβολαίου.${cost.byNeed.apotamieusi ? " Το ποσό της αποταμίευσης το αποφασίζεις εσύ." : ""} Δεν είναι προσφορά.`;
     costHtml = `<tr><td style="padding:14px 32px 4px">${label("ΕΝΔΕΙΚΤΙΚΟ ΚΟΣΤΟΣ · ΜΠΟΡΕΙ ΝΑ ΔΙΑΦΕΡΕΙ ΣΤΟ ΤΕΛΙΚΟ ΠΡΟΓΡΑΜΜΑ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${ORDER.map(line).join("")}</table>` +
       `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:10px"><tr><td style="background:#e56410;border-radius:12px;padding:14px 16px;color:#111"><span style="font-size:13px">Σύνολο, ενδεικτικά</span><br><b style="font-size:24px;white-space:nowrap">${eur2(cost.total)}</b> <span style="font-size:13px">/μήνα · περίπου ${cost.annual.toLocaleString("el-GR")} € τον χρόνο</span></td></tr></table>` +
       `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px">${esc(note)}</div><div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">${esc(fine)}</div></td></tr>`;
@@ -168,7 +189,7 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
 ${photoRow(quiz && answers ? rank(answers)[0].d : PHOTO[lead.source] ?? "thema")}
 <tr><td style="padding:28px 32px 6px"><div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410">${calcDone ? "ΤΟ ΑΠΟΤΕΛΕΣΜΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : quiz ? "ΤΑ ΑΠΟΤΕΛΕΣΜΑΤΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : "ΤΟ ΑΙΤΗΜΑ ΣΟΥ ΕΦΤΑΣΕ"}</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;color:#111">Σε ευχαριστώ${first ? ", " + esc(first) : ""}!</h1></td></tr>
 <tr><td style="padding:10px 32px 14px;font-size:16px;line-height:1.6">${intro}</td></tr>
-${needs}${costHtml}${letterHtml}${studiesHtml}${pensionHtml}
+${needs}${costHtml}${savingsHtml}${letterHtml}${studiesHtml}${pensionHtml}
 <tr><td style="padding:10px 32px 4px">${label("ΤΑ ΣΤΟΙΧΕΙΑ ΠΟΥ ΜΟΥ ΕΔΩΣΕΣ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #eee">${rows}</table></td></tr>
 <tr><td style="padding:18px 32px 4px">${label("ΤΙ ΑΚΟΛΟΥΘΕΙ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${steps}</table></td></tr>
 <tr><td style="padding:10px 32px 0;font-size:14px;line-height:1.6;color:#4a4a4a">Αν κάτι από τα παραπάνω δεν σου κάνει, απάντησε σε αυτό το email ή πάρε με κατευθείαν.</td></tr>
@@ -179,7 +200,7 @@ ${needs}${costHtml}${letterHtml}${studiesHtml}${pensionHtml}
 </table></td></tr></table></body></html>`;
 
   const text = [
-    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, costText, letterText, studiesText, pensionText,
+    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, costText, savingsText, letterText, studiesText, pensionText,
     `Τα στοιχεία που μου έδωσες:\n${[!quiz && !calcDone && lead.meet && `Τρόπος: ${lead.meet}`, !quiz && !calcDone && days && `Μέρες: ${days}`, !quiz && !calcDone && lead.pref_slot && `Ώρες: ${lead.pref_slot}`, hasPhone && `Τηλέφωνο: ${phone}`, `Email: ${lead.email}`, lead.topic && `Θέμα: ${lead.topic}`].filter(Boolean).join("\n")}`,
     calcDone ? "Τι ακολουθεί:\n1. Σου έστειλα το αποτέλεσμα.\n2. Αν θες, το βλέπουμε μαζί σε ραντεβού.\n3. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Μιλάμε όποτε θέλεις.")
       : quiz ? "Τι ακολουθεί:\n1. Σου έστειλα τα αποτελέσματα.\n2. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Θα σου γράψω εγώ, ή πάρε με όποτε θέλεις.") + "\n3. Βλέπουμε μαζί τι σου ταιριάζει, ξεκινώντας από την πρώτη σου ανάγκη."

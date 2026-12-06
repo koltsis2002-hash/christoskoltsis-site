@@ -2,7 +2,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { href } from './routes'
 import { Topic } from './Decks'
 import { ReviewLink } from './Reviews'
-import { type A, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
+import { type A, type Deck, THEMES, WORD, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
 
 const LEAD_URL = 'https://rcvdnisyznxhwdfakhfl.supabase.co/functions/v1/site-lead'
 const PHONE = '6989118348'
@@ -52,19 +52,29 @@ const label = (id: string, v: A[string] | undefined) => {
   const q = QS.find(x => x.id === id && x.opts?.some(([k]) => k === v))
   return q?.opts?.find(([k]) => k === v)?.[1] ?? str(v)
 }
+// The questions for one topic: the profile questions that set the price, that topic's questions and the monthly amount.
+// Savings only need the age from the profile.
+const forTopic = (q: Q, t: Deck | null) => !t || q.part === t || q.part === 'Τέλος' || (q.part === 'Εσύ' && (t !== 'apotamieusi' || q.id === 'age'))
+const INTRO: Record<Deck, string> = {
+  ygeia: 'Λίγες ερωτήσεις μόνο για την υγεία, μία τη φορά. Στο τέλος σου στέλνω τα αποτελέσματα στο email. Χωρίς υποχρέωση.',
+  zoi: 'Λίγες ερωτήσεις μόνο για την ασφάλεια ζωής, μία τη φορά. Στο τέλος σου στέλνω τα αποτελέσματα στο email. Χωρίς υποχρέωση.',
+  apotamieusi: 'Λίγες ερωτήσεις μόνο για την αποταμίευση, μία τη φορά. Στο τέλος σου στέλνω στο email πόσα μαζεύεις και πόσα χρειάζεσαι τον μήνα για τον στόχο σου. Χωρίς υποχρέωση.',
+}
+
 // Plain-text summary for Christos (Telegram / JARVIS); the visitor never sees it
-function summary(a: A) {
+function summary(a: A, t: Deck | null) {
   const s = scores(a), r = rank(a)
   const kids = Array.isArray(a.kids_ages) && a.kids_ages.length ? ` (${a.kids_ages.join(', ')})` : ''
   const ded = a.deductible_type === 'none' ? 'χωρίς απαλλαγή' : `${label('deductible_type', a.deductible_type)} · ${str(a.deductible_amount)}€`
-  return [
+  const lines = [
     `Ανάγκες: ${r.map((x, i) => `${i + 1}) ${x.d === 'ygeia' ? 'ΥΓΕΙΑ' : x.d === 'zoi' ? 'ΖΩΗ' : 'ΑΠΟΤΑΜΙΕΥΣΗ'}`).join(' ')} · scores Υ${s.health}/Ζ${s.life}/Σ${s.retirement}`,
     `Προφίλ: ${a.age} χρονών · ${label('marital_status', a.marital_status)}${a.spouse_age ? ` (σύντροφος ${a.spouse_age})` : ''} · παιδιά ${a.children ?? 0}${kids} · ${label('occupation', a.occupation)}`,
     `Υγεία: ${label('fund_satisfaction', a.fund_satisfaction)} · απλό: ${label('hospital_mild', a.hospital_mild)} · σοβαρό: ${label('hospital_severe', a.hospital_severe)} · ${ded}${a.coverage_scope ? ' · ' + label('coverage_scope', a.coverage_scope) : ''} · σοβαρή ασθένεια: ${label('ci_pref', a.ci_pref)} · ημερήσιο: ${label('hospital_allowance', a.hospital_allowance)}`,
     `Ζωή: ${label('income_concern', a.income_concern)} · ${(Array.isArray(a.uncovered_needs) ? a.uncovered_needs : []).map(v => label('uncovered_needs', v)).join(', ') || '—'} · κεφάλαιο ${str(a.life_capital)}`,
     `Αποταμίευση: ${label('pension_estimate', a.pension_estimate)} · ${label('savings_plan', a.savings_plan)} · στόχος ${a.target_amount === 'none' ? '—' : `${str(a.target_amount)}€ σε ${a.target_years ?? 15} χρόνια`}`,
     `Μηνιαίο ποσό: ${a.monthly_budget}€`,
-  ].join('\n')
+  ]
+  return (t ? [`Μόνο ${WORD[t]}`, lines[1], lines[{ ygeia: 2, zoi: 3, apotamieusi: 4 }[t]], lines[5]] : lines).join('\n')
 }
 
 export function QuizPage() {
@@ -77,8 +87,16 @@ export function QuizPage() {
   const timer = useRef<number>(undefined)
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => () => clearTimeout(timer.current), [])
+  // ?thema=zoi (also after the # in the single-file preview) keeps only that topic's questions
+  const [t, setT] = useState<Deck | null>(null)
+  // No dependency list: a link from one topic to the full questionnaire keeps this page mounted, so it re-checks after every render
+  useEffect(() => {
+    const v = new URLSearchParams(location.search || location.hash.split('?')[1] || '').get('thema') as Deck
+    const nt = THEMES.includes(v) ? v : null
+    if (nt !== t) { setT(nt); setA({}); setI(0); setPhase('q'); setSent('idle') }
+  })
 
-  const list = QS.filter(q => !q.show || q.show(a))
+  const list = QS.filter(q => forTopic(q, t) && (!q.show || q.show(a)))
   const q = list[Math.min(i, list.length - 1)]
   const val = a[q.id] ?? q.def
   const kidsN = Math.min(Number(a.children || 0), 3)
@@ -103,7 +121,7 @@ export function QuizPage() {
     setA(na)
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
-      if (i + 1 < QS.filter(x => !x.show || x.show(na)).length) setI(i + 1); else setPhase('contact')
+      if (i + 1 < QS.filter(x => forTopic(x, t) && (!x.show || x.show(na))).length) setI(i + 1); else setPhase('contact')
       scroll()
     }, 320)
   }
@@ -115,12 +133,12 @@ export function QuizPage() {
   const contactOk = f.name.trim().length > 1 && emailOk && (digits.length === 0 || digits.length >= 10) && f.consent
   const submit = async (e: FormEvent) => {
     e.preventDefault(); if (!contactOk || sent === 'sending') return
-    const full: A = Object.fromEntries(Object.entries({ ...Object.fromEntries(list.filter(x => x.kind === 'range').map(x => [x.id, x.def!])), ...a }).filter(([k]) => list.some(x => x.id === k)))
+    const full: A = { ...Object.fromEntries(Object.entries({ ...Object.fromEntries(list.filter(x => x.kind === 'range').map(x => [x.id, x.def!])), ...a }).filter(([k]) => list.some(x => x.id === k))), ...(t ? { thema: t } : {}) }
     setA(full); setSent('sending')
     try {
       const r = await fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), consent: f.consent, website: f.website,
-        topic: 'Ερωτηματολόγιο αναγκών', source: 'erotimatologio', message: summary(full), answers: { ...full, scores: scores(full) }, elapsed_ms: Date.now() - t0 }) })
+        topic: t ? `Ερωτηματολόγιο ${WORD[t]}` : 'Ερωτηματολόγιο αναγκών', source: 'erotimatologio', message: summary(full, t), answers: { ...full, scores: scores(full) }, elapsed_ms: Date.now() - t0 }) })
       const j = await r.json().catch(() => ({}))
       setSent(r.ok && j.ok ? 'ok' : 'err')
     } catch { setSent('err') }
@@ -133,12 +151,12 @@ export function QuizPage() {
     return <div ref={top} className="quiz">
       <span className="tag">Τα αποτελέσματά σου</span>
       <h1>{first}, {calm ? <em>είσαι σε καλό δρόμο</em> : <em>από εδώ ξεκινάμε</em>}</h1>
-      <p className="lead">{calm ? 'Δεν βλέπω κάτι επείγον σήμερα. Οι ανάγκες σου, με τη σειρά που βγήκαν:' : 'Με βάση τις απαντήσεις σου, οι ανάγκες σου μπαίνουν με αυτή τη σειρά:'}</p>
+      <p className="lead">{t ? 'Αυτό βγαίνει από τις απαντήσεις σου:' : calm ? 'Δεν βλέπω κάτι επείγον σήμερα. Οι ανάγκες σου, με τη σειρά που βγήκαν:' : 'Με βάση τις απαντήσεις σου, οι ανάγκες σου μπαίνουν με αυτή τη σειρά:'}</p>
       <div className="need-res">{r.map((x, j) => <div key={x.k} className={'card' + (j === 0 && !calm ? ' first' : '')}>
-        <span className="rank">{j + 1}η ανάγκη</span><Topic k={x.d} />
+        {!t && <span className="rank">{j + 1}η ανάγκη</span>}<Topic k={x.d} />
         <ul>{reasons(x.d, a).map(t => <li key={t}>{t}</li>)}</ul>
         <a className="learn" href={href(x.d)}>Μάθε για αυτήν →</a></div>)}</div>
-      <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.</div>
+      <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.{t && <> Θες να δεις και τις άλλες ανάγκες σου; <a href={href('erotimatologio')}>Κάνε όλο το ερωτηματολόγιο</a>.</>}</div>
       <section className="card letter">
         <span className="tag">Για σένα, {first}</span>
         {L.map(par => <p key={par}>{par}</p>)}
@@ -153,9 +171,9 @@ export function QuizPage() {
 
   const part = phase === 'contact' ? 'Τέλος' : q.part
   return <div ref={top} className="quiz">
-    <span className="tag">Ερωτηματολόγιο · 5 λεπτά</span>
-    <h1>Τι χρειάζεσαι <em>πραγματικά;</em></h1>
-    <p className="lead">Λίγες απλές ερωτήσεις, μία τη φορά. Στο τέλος βλέπεις ποια ανάγκη σου έρχεται πρώτη. Χωρίς υποχρέωση.</p>
+    <span className="tag">{t ? 'Ερωτηματολόγιο · 2 λεπτά' : 'Ερωτηματολόγιο · 5 λεπτά'}</span>
+    {t ? <h1><Topic k={t} /><span className="h1-sub">για σένα</span></h1> : <h1>Τι χρειάζεσαι <em>πραγματικά;</em></h1>}
+    <p className="lead">{t ? INTRO[t] : 'Λίγες απλές ερωτήσεις, μία τη φορά. Στο τέλος βλέπεις ποια ανάγκη σου έρχεται πρώτη. Χωρίς υποχρέωση.'}</p>
     <div className="card stepper qz">
       <div className="qz-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at + 1} aria-label="Πρόοδος"><span style={{ width: `${((at + 1) / total) * 100}%` }} /></div>
       <div className="qz-part">{part === 'ygeia' || part === 'zoi' || part === 'apotamieusi' ? <Topic k={part} sm /> : <b>{part}</b>}<small>{at + 1} από {total}</small></div>
