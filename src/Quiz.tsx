@@ -130,7 +130,9 @@ export function QuizPage() {
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())
   const digits = f.phone.replace(/\D/g, '')
-  const contactOk = f.name.trim().length > 1 && emailOk && (digits.length === 0 || digits.length >= 10) && f.consent
+  // ΥΓΕΙΑ and ΖΩΗ (and the full questionnaire) send an indicative price by email, so the phone is required there
+  const priced = t !== 'apotamieusi'
+  const contactOk = f.name.trim().length > 1 && emailOk && (priced ? digits.length >= 10 : digits.length === 0 || digits.length >= 10) && f.consent
   const submit = async (e: FormEvent) => {
     e.preventDefault(); if (!contactOk || sent === 'sending') return
     const full: A = { ...Object.fromEntries(Object.entries({ ...Object.fromEntries(list.filter(x => x.kind === 'range').map(x => [x.id, x.def!])), ...a }).filter(([k]) => list.some(x => x.id === k))), ...(t ? { thema: t } : {}) }
@@ -162,7 +164,7 @@ export function QuizPage() {
         {L.map(par => <p key={par}>{par}</p>)}
       </section>
       <div className="card cta"><h2>Ας τα πούμε από κοντά</h2>
-        <p>{sent === 'ok' ? (digits ? 'Έλαβα τις απαντήσεις σου και θα σε καλέσω σύντομα. Θα σου έρθει και email με τα αποτελέσματα. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.' : 'Έλαβα τις απαντήσεις σου. Θα σου έρθει και email με τα αποτελέσματα, και θα σου γράψω εγώ. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.')
+        <p>{sent === 'ok' ? (digits ? `Έλαβα τις απαντήσεις σου και θα σε καλέσω σύντομα. Θα σου έρθει και email με τα αποτελέσματα${priced ? ' και το ενδεικτικό κόστος' : ''}. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.` : 'Έλαβα τις απαντήσεις σου. Θα σου έρθει και email με τα αποτελέσματα, και θα σου γράψω εγώ. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.')
           : `Οι απαντήσεις δεν έφτασαν σε μένα από εδώ. Πάρε με στο ${PHONE} και τα λέμε.`}</p>
         <div className="actions"><a className="btn" href={'tel:' + PHONE}>Πάρε με τηλέφωνο</a><a className="btn ghost" href={href('epikoinonia')}>Κλείσε ραντεβού</a><button className="btn ghost" onClick={restart}>Από την αρχή</button></div></div>
       <ReviewLink />
@@ -190,11 +192,12 @@ export function QuizPage() {
         <div className="actions">{i > 0 && <button className="btn ghost" onClick={back}>← Πίσω</button>}<button className="btn" disabled={!ok} onClick={next}>Επόμενο →</button></div>
       </> : <form onSubmit={submit} className="qz-form">
         <h2>Πού να σου στείλω τα αποτελέσματα;</h2>
+        {priced && <p className="note">🔒 Το ενδεικτικό κόστος για {t ? <Topic k={t} sm /> : 'τις ανάγκες σου'} σου έρχεται στο email, μαζί με τα αποτελέσματα.</p>}
         <label>Όνομα<input autoComplete="name" required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>
         <label>Email<input type="email" inputMode="email" autoComplete="email" required value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
         {f.email.trim().length > 3 && !emailOk && <p className="small" role="alert">Έλεγξε το email, π.χ. onoma@gmail.com</p>}
-        <label>Τηλέφωνο <small>(προαιρετικό: αν το αφήσεις, σε καλώ εγώ)</small><input type="tel" autoComplete="tel" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label>
-        {digits.length > 0 && digits.length < 10 && <p className="small" role="alert">Το τηλέφωνο θέλει 10 ψηφία, ή άφησέ το κενό.</p>}
+        <label>Τηλέφωνο {priced ? <small>(για να σε καλέσω και να το δούμε μαζί)</small> : <small>(προαιρετικό: αν το αφήσεις, σε καλώ εγώ)</small>}<input type="tel" autoComplete="tel" required={priced} value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label>
+        {digits.length > 0 && digits.length < 10 && <p className="small" role="alert">{priced ? 'Το τηλέφωνο θέλει 10 ψηφία.' : 'Το τηλέφωνο θέλει 10 ψηφία, ή άφησέ το κενό.'}</p>}
         <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => setF({ ...f, website: e.target.value })} /></label>
         <label className="check"><input type="checkbox" checked={f.consent} onChange={e => setF({ ...f, consent: e.target.checked })} /><span>Συμφωνώ να χρησιμοποιηθούν οι απαντήσεις και τα στοιχεία μου μόνο για να επικοινωνήσεις μαζί μου. <a href={href('aporrito')}>Απόρρητο</a></span></label>
         <div className="actions"><button type="button" className="btn ghost" onClick={back}>← Πίσω</button><button className="btn" disabled={!contactOk || sent === 'sending'}>{sent === 'sending' ? 'Αποστολή…' : 'Δες τα αποτελέσματα →'}</button></div>
