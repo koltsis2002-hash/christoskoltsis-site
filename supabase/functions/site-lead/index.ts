@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
       lead.message && `💬 ${esc(lead.message)}`,
       cost && `💶 <b>Ενδεικτικό κόστος: ${eurTg(cost.total)}/μήνα</b> (προϋπ. ${cost.budget} €)${costToClient ? " · στάλθηκε και στον πελάτη" : ""}\n` +
         [["ygeia", "ΥΓΕΙΑ"], ["zoi", "ΖΩΗ"], ["apotamieusi", "ΑΠΟΤΑΜΙΕΥΣΗ"]].filter(([d]) => cost!.byNeed[d as keyof Cost["byNeed"]]).map(([d, w]) => `${w} ${eurTg(cost!.byNeed[d as keyof Cost["byNeed"]]!)}: ` +
-          cost!.lines.filter((l) => l.need === d).map((l) => esc(`${l.who ? l.who + " " : ""}${l.program} ${eurTg(l.monthly)}`)).join(" · ")).join("\n"),
+          cost!.lines.filter((l) => l.need === d).map((l) => esc(`${l.who ? l.who + " " : ""}${l.program}${l.capital ? ` (κεφάλαιο ${l.capital.toLocaleString("el-GR")} €)` : ""} ${eurTg(l.monthly)}`)).join(" · ")).join("\n"),
       only === "apotamieusi" && (() => {
         const sv = sanitizeSavings(answers as Record<string, unknown>)!, r = calcSavings(sv);
         return `💰 ${sv.budget} €/μήνα × ${sv.years} χρόνια → ~${Math.round(r.fromBudget).toLocaleString("el-GR")} €` + (r.monthly !== null ? ` · στόχος ${sv.target!.toLocaleString("el-GR")} € → ${Math.round(r.monthly)} €/μήνα` : "");

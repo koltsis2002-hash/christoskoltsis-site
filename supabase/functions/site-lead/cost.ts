@@ -5,7 +5,7 @@
 type Sb = { from: (t: string) => { select: (c: string) => PromiseLike<{ data: { key: string; src: string; version: string | null }[] | null }> } }
 type A = Record<string, unknown>
 export type Need = 'ygeia' | 'zoi' | 'apotamieusi'
-export type CostLine = { need: Need; who: string; program: string; label: string; monthly: number }
+export type CostLine = { need: Need; who: string; program: string; label: string; monthly: number; capital: number | null }
 export type Cost = { lines: CostLine[]; byNeed: Partial<Record<Need, number>>; total: number; annual: number; budget: number; version: string; family: number }
 
 let cached: { engine: { buildProposal: (a: A) => any }; version: string } | null = null
@@ -67,7 +67,7 @@ export async function quizCost(sb: Sb, answers: A, only: Need | null = null): Pr
   const input = toEngine(answers)
   const p = engine.buildProposal(input)
   const lines: CostLine[] = (p.lines ?? []).filter((l: any) => NEED_OF[l.category] && (!only || NEED_OF[l.category] === only) && Number(l.price?.monthly) > 0).map((l: any) => ({
-    need: NEED_OF[l.category], who: String(l.memberLabel ?? ''), program: String(l.label ?? l.id), label: String(l.id), monthly: r2(Number(l.price.monthly)),
+    need: NEED_OF[l.category], who: String(l.memberLabel ?? ''), program: String(l.label ?? l.id), label: String(l.id), monthly: r2(Number(l.price.monthly)), capital: Number(l.capital) > 0 ? Number(l.capital) : null,
   }))
   if (!lines.length) return null
   const byNeed: Partial<Record<Need, number>> = {}
