@@ -287,7 +287,7 @@ export function DeckPage({ k }: { k: DeckKey }) {
   return <>
     <h1><Topic k={k} /><span className="h1-sub">{d.label}</span></h1>
     <p className="lead">{d.lead} Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.</p>
-    {k !== 'diaxeirisi' && <Banner k={k === 'epixeiriseis' ? 'thema' : k} />}
+    {k !== 'diaxeirisi' && <Banner k={k} />}
     {k === 'epixeiriseis' && <BusinessIntro />}
     {quiz && <div className="actions"><a className="btn" href={quiz}>Κάνε τις ερωτήσεις για εσένα →</a></div>}
     <Deck k={k} />
