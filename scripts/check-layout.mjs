@@ -10,12 +10,13 @@ const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
 const DIST = new URL('../dist/', import.meta.url).pathname
 const WIDTHS = [360, 390, 600, 768, 1024, 1239, 1240, 1300, 1366, 1440, 1536, 1680, 1800, 1920, 2200, 2560, 3000]
-const PAGES = ['/', '/stigmes/', '/ygeia/', '/zoi/', '/apotamieusi/', '/diaxeirisi/', '/epixeiriseis/', '/careapp/', '/ergaleia/', '/erotimatologio/', '/xartis/', '/syntaxi/', '/spoudes/', '/blog/', '/epikoinonia/', '/aporrito/']
+const PAGES = ['/', '/stigmes/', '/ygeia/', '/zoi/', '/apotamieusi/', '/diaxeirisi/', '/epixeiriseis/', '/careapp/', '/ergaleia/', '/erotimatologio/', '/xartis/', '/syntaxi/', '/spoudes/', '/blog/', '/epikoinonia/', '/aporrito/', '/r/abc123def456', '/r/abc123def456?stop=1']
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' }
 
 const server = createServer(async (req, res) => {
   let p = join(DIST, decodeURIComponent(req.url.split('?')[0]))
   try { if ((await stat(p)).isDirectory()) p = join(p, 'index.html') } catch { /* falls through to 404 */ }
+  if (req.url.startsWith('/r/')) p = join(DIST, '404.html')
   try { res.writeHead(200, { 'Content-Type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(await readFile(p)) } catch { res.writeHead(404); res.end() }
 }).listen(0)
 const base = `http://localhost:${server.address().port}`
@@ -46,6 +47,7 @@ let bad = 0
 for (const w of WIDTHS) {
   const page = await browser.newPage({ viewport: { width: w, height: 900 } })
   await page.route(/supabase\.co/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }))
+  await page.route(/functions\/v1\/link-page/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, greeting: 'Αγαπητή κυρία Παπαδοπούλου', program: 'hofa', occasion: 'A', phone: '6912 ••• 678', hasPhone: true, response: null, days: ['Τρίτη 8/12', 'Τετάρτη 9/12', 'Πέμπτη 10/12', 'Παρασκευή 11/12', 'Δευτέρα 14/12'].map((label, i) => ({ key: '2026-12-0' + i, label })), slots: ['10:00–12:00', '12:00–14:00', '17:00–19:00', '19:00–21:00'] }) }))
   for (const path of PAGES) {
     await page.goto(base + path); await page.waitForTimeout(250)
     const issues = await page.evaluate(inPage)

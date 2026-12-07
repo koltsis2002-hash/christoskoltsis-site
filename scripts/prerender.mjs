@@ -134,7 +134,10 @@ for (const p of posts) {
   const article = ld({ '@type': 'BlogPosting', headline: p.title, description, datePublished: p.created_at, dateModified: p.updated_at || p.created_at, author, publisher: author, inLanguage: 'el', mainEntityOfPage: url, ...(p.image_url ? { image: p.image_url } : {}) })
   write(postHref(p.id), page('blog', article + trail('blog', [p.title, url]) + baked(list), { title: `${p.title} · Χρήστος Κόλτσης`, description, url, ...(p.image_url ? { image: p.image_url } : {}) }, list, p.id))
 }
-writeFileSync('dist/404.html', page('arxiki').replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />'))
+// GitHub Pages serves this for every unknown address. The /r/<code> personal pages arrive here: the small script
+// hides the home page text at once and sets the privacy tags before the page loads (src/Referral.tsx takes over).
+const hideHome = `<script>if(/^\\/r\\//.test(location.pathname)){var d=document,m=d.createElement('meta'),s=d.createElement('style');m.name='referrer';m.content='no-referrer';d.head.appendChild(m);s.id='rf-hide';s.textContent='#root{visibility:hidden}';d.head.appendChild(s);d.title='Χρήστος Κόλτσης'}</script>`
+writeFileSync('dist/404.html', page('arxiki', hideHome).replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, nofollow" />'))
 
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
