@@ -4,9 +4,10 @@ import { href } from './routes'
 import { SAVINGS } from './Savings'
 import { CAPITAL_EXAMPLE } from './Capital'
 import { Banner } from './Banner'
+import { BizQuiz } from './BizQuiz'
 
 export type Slide = { tag: string; title: string; body: ReactNode }
-export type DeckKey = 'ygeia' | 'zoi' | 'apotamieusi' | 'diaxeirisi'
+export type DeckKey = 'ygeia' | 'zoi' | 'apotamieusi' | 'diaxeirisi' | 'epixeiriseis'
 
 const Next = ({ text }: { text: string }) => <><p className="sav-lead">{text}</p>
   <div className="actions"><a className="btn" href={href('epikoinonia')}>Θέλω να με καλέσεις</a><a className="btn ghost" href={href('xartis')}>Ο χάρτης της προστασίας σου</a></div></>
@@ -116,18 +117,50 @@ const MANAGE: Slide[] = [
   { tag: 'Επόμενο βήμα', title: 'Ας δούμε τι ταιριάζει στα δικά σου κεφάλαια', body: <Next text="Πόσα έχεις, για πόσο καιρό και τι στόχο έχεις. Από εκεί ξεκινάμε, χωρίς καμία δέσμευση." /> },
 ]
 
+
+// Business protection: generic, no NN product names or amounts. Tax treatment is always "with your accountant".
+const BUSINESS: Slide[] = [
+  { tag: 'Επιχειρήσεις', title: 'Αν λείψεις αύριο, η επιχείρηση συνεχίζει;',
+    body: <><p className="sav-lead">Μια επιχείρηση στηρίζεται σε ανθρώπους: σε σένα, στους συνεταίρους σου, στους καλούς συνεργάτες.</p>
+      <p>Σε λίγες σύντομες διαφάνειες βλέπεις πώς προστατεύεις την επιχείρηση από ένα απρόοπτο και τι παροχές μπορείς να δώσεις σε σένα και στους ανθρώπους σου.</p></> },
+  { tag: 'Άνθρωπος-κλειδί', title: 'Αν λείψει αυτός που κρατά τη δουλειά',
+    body: <><p className="sav-lead">Υπάρχει ένας άνθρωπος χωρίς τον οποίο η δουλειά σταματά; Συχνά είσαι εσύ.</p>
+      <ul className="sav-know">
+        <li><b>Ένα κεφάλαιο για την επιχείρηση,</b> αν αυτός ο άνθρωπος λείψει ή δεν μπορεί πια να εργαστεί.</li>
+        <li><b>Για να καλυφθούν τα έσοδα που χάνονται</b> και να βρεθεί χρόνος για αντικαταστάτη.</li>
+        <li><b>Για να συνεχίσουν να πληρώνονται</b> μισθοί, ενοίκιο και προμηθευτές.</li></ul></> },
+  { tag: 'Συνεταίροι', title: 'Αν λείψει ένας συνεταίρος',
+    body: <><div className="sav-cards">
+      <div className="card"><span className="tag">Χωρίς σχέδιο</span><h3>Το μερίδιο μένει «στον αέρα»</h3><p>Η οικογένειά του κληρονομεί το μερίδιο, χωρίς να ξέρει τη δουλειά, και οι υπόλοιποι ψάχνουν χρήματα για να το αγοράσουν.</p></div>
+      <div className="card"><span className="tag">Με σχέδιο</span><h3>Όλοι ξέρουν τι γίνεται</h3><p>Ένα κεφάλαιο βοηθά τους συνεταίρους να αγοράσουν το μερίδιο, και η οικογένεια παίρνει την αξία του.</p></div>
+    </div><div className="note"><b>Η επιχείρηση μένει σε όσους τη δουλεύουν,</b> και η οικογένεια του συνεταίρου δεν μένει χωρίς στήριξη. Το στήνουμε μαζί με τον λογιστή ή τον δικηγόρο σας.</div></> },
+  { tag: 'Δάνεια', title: 'Τα επιχειρηματικά δάνεια να μη βαρύνουν το σπίτι',
+    body: <ul className="sav-know">
+      <li><b>Πολλά επιχειρηματικά δάνεια έχουν εγγυητή</b> εσένα ή την οικογένειά σου.</li>
+      <li><b>Μια κάλυψη ζωής και ανικανότητας</b> ίση με το υπόλοιπο του δανείου βοηθά να κλείσει, αν συμβεί κάτι.</li>
+      <li><b>Έτσι το απρόοπτο της επιχείρησης</b> δεν γίνεται βάρος για το σπίτι.</li></ul> },
+  { tag: 'Για τους ανθρώπους σου', title: 'Παροχές που κρατούν τους καλούς συνεργάτες',
+    body: <><div className="sav-cards">
+      <div className="card"><span className="tag">Ομαδική υγεία</span><h3>Υγεία για την ομάδα</h3><p>Νοσηλεία, γιατροί και εξετάσεις για τους εργαζόμενους, και αν θέλεις για τις οικογένειές τους.</p></div>
+      <div className="card"><span className="tag">Ομαδική σύνταξη</span><h3>Ένα κεφάλαιο για το αύριο</h3><p>Η επιχείρηση βάζει κάθε μήνα ένα ποσό για κάθε εργαζόμενο, για τη σύνταξή του.</p></div>
+      <div className="card"><span className="tag">Ζωή</span><h3>Στήριξη για τις οικογένειές τους</h3><p>Ένα κεφάλαιο για την οικογένεια του εργαζόμενου, αν συμβεί το χειρότερο.</p></div>
+    </div><div className="note"><b>Γιατί μετράει;</b> Ένας καλός άνθρωπος μένει εκεί που νιώθει ότι τον φροντίζουν. Πώς αντιμετωπίζονται φορολογικά οι παροχές εξαρτάται από τη μορφή της επιχείρησης· το βλέπουμε μαζί με τον λογιστή σου.</div></> },
+  { tag: 'Επόμενο βήμα', title: 'Ας δούμε τη δική σου επιχείρηση', body: <Next text="Πόσοι είστε, τι έχετε ήδη και τι σας απασχολεί. Ξεκινάμε με έναν καφέ, χωρίς καμία δέσμευση." /> },
+]
+
 export const DECKS: Record<DeckKey, { word: string; upper: string; label: string; lead: string; slides: Slide[] }> = {
   ygeia: { word: 'Υγεία', upper: 'ΥΓΕΙΑ', label: 'Πώς δουλεύει η ασφάλεια υγείας', lead: 'Τι καλύπτει, πού ισχύει και τι να ρωτήσεις πριν διαλέξεις. Με απλά λόγια.', slides: HEALTH },
   zoi: { word: 'Ζωή', upper: 'ΖΩΗ', label: 'Πώς δουλεύει η ασφάλεια ζωής', lead: 'Τι κάνει για τους δικούς σου και πώς βρίσκεις πόση χρειάζεσαι. Με απλά λόγια.', slides: LIFE },
   apotamieusi: { word: 'Αποταμίευση', upper: 'ΑΠΟΤΑΜΙΕΥΣΗ', label: 'Πώς δουλεύει η αποταμίευση', lead: 'Πώς ένα σταθερό ποσό κάθε μήνα γίνεται κεφάλαιο, και τι μπορεί να γίνει με τα χρόνια.', slides: SAVINGS },
   diaxeirisi: { word: 'Διαχείριση κεφαλαίων', upper: 'ΔΙΑΧΕΙΡΙΣΗ ΚΕΦΑΛΑΙΩΝ', label: 'Πώς δουλεύει η διαχείριση κεφαλαίων', lead: 'Τι κάνεις με τα χρήματα που έχεις ήδη μαζέψει, για να δουλεύουν για σένα. Με απλά λόγια.', slides: MANAGE },
+  epixeiriseis: { word: 'Επιχειρήσεις', upper: 'ΕΠΙΧΕΙΡΗΣΕΙΣ', label: 'Προστασία και παροχές για την επιχείρησή σου', lead: 'Τι κάνεις για να συνεχίσει η επιχείρηση μετά από ένα απρόοπτο, και τι μπορείς να δώσεις σε σένα και στους ανθρώπους σου.', slides: BUSINESS },
 }
 
 // Christos wants these three topics always shown big, bold and in the accent colour
 export const Topic = ({ k, sm = false }: { k: DeckKey; sm?: boolean }) => <strong className={'topic' + (sm ? ' sm' : '')}>{DECKS[k].upper}</strong>
 
 export function TopicCard({ k }: { k: DeckKey }) {
-  return <a className="card" href={href(k)}><Topic k={k} /><p>{DECKS[k].lead}</p><span className="learn">Μάθε για αυτήν →</span></a>
+  return <a className="card" href={href(k)}><Topic k={k} /><p>{DECKS[k].lead}</p><span className="learn">{k === 'epixeiriseis' ? 'Μάθε περισσότερα →' : 'Μάθε για αυτήν →'}</span></a>
 }
 
 export function Deck({ k, bare = false }: { k: DeckKey; bare?: boolean }) {
@@ -185,6 +218,11 @@ export const FAQ: Record<DeckKey, [string, string][]> = {
     [`Πώς καταλαβαίνω πόση προστασία χρειάζομαι;`, `Ξεκινάμε από τις υποχρεώσεις και τα όνειρά σου, π.χ. δάνειο, παιδιά, σπουδές. Από εκεί βγαίνει η ανάγκη.`],
     [`Μπορώ να την αλλάξω αργότερα;`, `Οι ανάγκες αλλάζουν και μιλάμε ξανά όποτε χρειάζεται. Τι ακριβώς αλλάζει εξαρτάται από το πρόγραμμα.`],
   ],
+  epixeiriseis: [
+    [`Από πόσους εργαζόμενους γίνεται ομαδικό πρόγραμμα;`, `Και για μικρές επιχειρήσεις, με λίγους ανθρώπους. Οι ακριβείς προϋποθέσεις εξαρτώνται από το πρόγραμμα· τις βλέπουμε μαζί.`],
+    [`Μπορώ να καλύψω και τον εαυτό μου μέσα από την επιχείρηση;`, `Ναι, ο ιδιοκτήτης μπορεί να μπει στο ίδιο πλάνο με τους ανθρώπους του ή να έχει δικό του. Βλέπουμε τι σε συμφέρει.`],
+    [`Μετράνε οι παροχές ως έξοδο της επιχείρησης;`, `Εξαρτάται από τη μορφή της επιχείρησης και τον τρόπο που στήνεται το πρόγραμμα. Το εξετάζουμε μαζί με τον λογιστή σου, πριν αποφασίσεις. Το τελικό «ναι» για το φορολογικό το δίνει πάντα ο λογιστής σου.`],
+  ],
   diaxeirisi: [
     [`Για ποιον είναι;`, `Για όποιον έχει ήδη κάποια κεφάλαια στην άκρη και θέλει να τα αξιοποιήσει, αντί να μένουν αδρανή. Πρώτα βλέπουμε τον στόχο και τον χρόνο σου.`],
     [`Είναι σίγουρη η απόδοση;`, `Όχι. Οι αποδόσεις δεν είναι εγγυημένες και η αξία μπορεί να ανέβει ή να πέσει. Το βλέπουμε μαζί πριν αποφασίσεις, με σαφή εικόνα των χρεώσεων.`],
@@ -206,6 +244,41 @@ export function Faq({ k }: { k: DeckKey }) {
   </section>
 }
 
+// The business page: who gets what, before the slides, and what an unexpected event looks like, after them
+function BusinessIntro() {
+  return <section aria-labelledby="biz-who">
+    <h2 className="section" id="biz-who">Τι μπορείς να καλύψεις</h2>
+    <div className="sav-cards">
+      <div className="card"><span className="tag">Για σένα</span><h3>Τον ιδιοκτήτη</h3><ul className="sav-know">
+        <li>Υγεία για σένα και την οικογένειά σου</li><li>Εισόδημα, αν δεν μπορείς να δουλέψεις</li><li>Ένα κεφάλαιο για τη δική σου σύνταξη</li></ul></div>
+      <div className="card"><span className="tag">Για τους ανθρώπους σου</span><h3>Την ομάδα</h3><ul className="sav-know">
+        <li>Ομαδική ασφάλεια υγείας</li><li>Ομαδικό πρόγραμμα σύνταξης</li><li>Ζωή και ανικανότητα για το προσωπικό</li></ul></div>
+      <div className="card"><span className="tag">Για την επιχείρηση</span><h3>Τη συνέχεια</h3><ul className="sav-know">
+        <li>Τον άνθρωπο-κλειδί</li><li>Τους συνεταίρους</li><li>Τα επιχειρηματικά δάνεια</li></ul></div>
+      <div className="card"><span className="tag">Για τον χώρο</span><h3>Χώρος & δεδομένα</h3><ul className="sav-know">
+        <li>Αστική ευθύνη</li><li>Εξοπλισμός & εμπόρευμα</li><li>Κυβερνοεπιθέσεις</li></ul></div>
+    </div>
+    <div className="actions"><a className="btn" href="#erotiseis">Κάνε τις ερωτήσεις για την επιχείρησή σου →</a><a className="btn ghost" href="#rantevou">Θέλω να με καλέσεις</a></div>
+  </section>
+}
+
+const WHAT_IF: [string, string, string][] = [
+  ['Ο ιδιοκτήτης δεν μπορεί να δουλέψει για μήνες', 'Τα έξοδα τρέχουν, τα έσοδα πέφτουν και όλα κρέμονται από τις οικονομίες του σπιτιού.', 'Ένα ποσό στηρίζει εσένα και την επιχείρηση μέχρι να σταθείς ξανά.'],
+  ['Λείπει ξαφνικά ένας συνεταίρος', 'Το μερίδιό του περνά στην οικογένειά του και η επιχείρηση μένει σε εκκρεμότητα.', 'Οι συνεταίροι αγοράζουν το μερίδιο και η οικογένεια παίρνει την αξία του.'],
+  ['Ένας εργαζόμενος χρειάζεται νοσοκομείο', 'Ο άνθρωπός σου ψάχνει χρήματα και το μυαλό του δεν είναι στη δουλειά.', 'Τα έξοδα καλύπτονται με τους όρους του προγράμματος και γυρνά πιο ήσυχος.'],
+]
+function BusinessWhatIf() {
+  return <section aria-labelledby="biz-whatif">
+    <h2 className="section" id="biz-whatif">Τι γίνεται αν…</h2>
+    <div className="sav-cards">{WHAT_IF.map(([t, no, yes]) => <div className="card" key={t}><h3>{t}</h3>
+      <p><b>Χωρίς κάλυψη:</b> {no}</p><p><b>Με κάλυψη:</b> {yes}</p></div>)}</div>
+    <p className="small">Γενική ενημέρωση. Τι καλύπτεται ακριβώς εξαρτάται από το πρόγραμμα και τους όρους του.</p>
+    <h2 className="section">Οι ερωτήσεις για την επιχείρησή σου</h2>
+    <p className="lead">Επτά απλές ερωτήσεις, περίπου ένα λεπτό. Τις απαντήσεις τις βλέπω μόνο εγώ και σε καλώ για να τα δούμε μαζί.</p>
+    <BizQuiz />
+  </section>
+}
+
 // Each topic page leads to the questionnaire with only that topic's questions (src/Quiz.tsx, ?thema=)
 const QUIZ_TEXT = 'Λίγες απλές ερωτήσεις μόνο για αυτό το θέμα. Στο τέλος σου στέλνω τα αποτελέσματα στο email, χωρίς υποχρέωση.'
 export function DeckPage({ k }: { k: DeckKey }) {
@@ -215,8 +288,10 @@ export function DeckPage({ k }: { k: DeckKey }) {
     <h1><Topic k={k} /><span className="h1-sub">{d.label}</span></h1>
     <p className="lead">{d.lead} Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.</p>
     {k !== 'diaxeirisi' && <Banner k={k} />}
+    {k === 'epixeiriseis' && <BusinessIntro />}
     {quiz && <div className="actions"><a className="btn" href={quiz}>Κάνε τις ερωτήσεις για εσένα →</a></div>}
     <Deck k={k} />
+    {k === 'epixeiriseis' && <BusinessWhatIf />}
     {quiz && <a className="card band" href={quiz}><span className="tag">2 λεπτά</span><Topic k={k} /><h2>Οι ερωτήσεις για σένα</h2><p>{QUIZ_TEXT}</p><span className="more">Ξεκίνα τις ερωτήσεις →</span></a>}
     <Faq k={k} />
     <Share text={`${d.label}, με απλά λόγια:`} />

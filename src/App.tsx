@@ -20,7 +20,7 @@ import { href, keyFromPath, currentKey, meta, BASE, HASH, OLD, ROUTES, crumbs, c
 
 const PHONE = '6989118348'
 const MAIL = 'christos.koltsis@nnadvisors.gr'
-const NAV = [['ygeia', 'ΥΓΕΙΑ'], ['zoi', 'ΖΩΗ'], ['apotamieusi', 'ΑΠΟΤΑΜΙΕΥΣΗ'], ['diaxeirisi', 'ΚΕΦΑΛΑΙΑ'], ['blog', 'ΑΡΘΡΑ']]
+const NAV = [['ygeia', 'ΥΓΕΙΑ'], ['zoi', 'ΖΩΗ'], ['apotamieusi', 'ΑΠΟΤΑΜΙΕΥΣΗ'], ['diaxeirisi', 'ΚΕΦΑΛΑΙΑ'], ['epixeiriseis', 'ΕΠΙΧΕΙΡΗΣΕΙΣ'], ['blog', 'ΑΡΘΡΑ']]
 const MORE = [['stigmes', 'Στιγμές ζωής'], ['erotimatologio', 'Ερωτηματολόγιο'], ['ergaleia', 'Εργαλεία'], ['epikoinonia', 'Επικοινωνία']]
 const DECK_KEYS = Object.keys(DECKS) as DeckKey[]
 
@@ -324,7 +324,7 @@ export default function App({ initial }: { initial?: string }) {
   useEffect(() => { if (route !== 'grafo') countVisit(location.pathname) }, [route, postId])
   const active = route.startsWith('arthro-') ? 'blog' : route.startsWith('stigmi-') ? 'stigmes' : ['xartis', 'syntaxi', 'spoudes', 'kalypsi'].includes(route) ? 'ergaleia' : route
   const page = route === 'stigmes' ? <Moments /> : route.startsWith('stigmi-') ? <MomentPage key={route} id={route.slice(7)} />
-    : route === 'erotimatologio' ? <QuizPage /> : route === 'ergaleia' ? <ToolsPage /> : route === 'xartis' ? <CoverMap /> : route === 'syntaxi' ? <><Pension /><div id="rantevou"><Callback topic="Σύνταξη" /></div></> : route === 'spoudes' ? <><Spoudes /><div id="rantevou"><Callback topic="Σπουδές" /></div></> : route === 'kalypsi' ? <><LifeCover /><div id="rantevou"><Callback topic="Ασφάλεια ζωής" /></div></> : DECK_KEYS.includes(route as DeckKey) ? <DeckPage k={route as DeckKey} />
+    : route === 'erotimatologio' ? <QuizPage /> : route === 'ergaleia' ? <ToolsPage /> : route === 'xartis' ? <CoverMap /> : route === 'syntaxi' ? <><Pension /><div id="rantevou"><Callback topic="Σύνταξη" /></div></> : route === 'spoudes' ? <><Spoudes /><div id="rantevou"><Callback topic="Σπουδές" /></div></> : route === 'kalypsi' ? <><LifeCover /><div id="rantevou"><Callback topic="Ασφάλεια ζωής" /></div></> : route === 'epixeiriseis' ? <><DeckPage k="epixeiriseis" /><div id="rantevou"><Callback topic="Επιχείρηση" /></div></> : DECK_KEYS.includes(route as DeckKey) ? <DeckPage k={route as DeckKey} />
     : route === 'blog' ? <Articles key={postId ?? 0} postId={postId} guides={<Posts />} />
     : route === 'grafo' ? <Grafo />
     : route.startsWith('arthro-') ? <Article id={route.slice(7)} />

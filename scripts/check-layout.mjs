@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
 const DIST = new URL('../dist/', import.meta.url).pathname
 const WIDTHS = [360, 390, 600, 768, 1024, 1239, 1240, 1300, 1366, 1440, 1536, 1680, 1800, 1920, 2200, 2560, 3000]
-const PAGES = ['/', '/stigmes/', '/ygeia/', '/zoi/', '/apotamieusi/', '/diaxeirisi/', '/ergaleia/', '/erotimatologio/', '/xartis/', '/syntaxi/', '/spoudes/', '/blog/', '/epikoinonia/', '/aporrito/']
+const PAGES = ['/', '/stigmes/', '/ygeia/', '/zoi/', '/apotamieusi/', '/diaxeirisi/', '/epixeiriseis/', '/ergaleia/', '/erotimatologio/', '/xartis/', '/syntaxi/', '/spoudes/', '/blog/', '/epikoinonia/', '/aporrito/']
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' }
 
 const server = createServer(async (req, res) => {

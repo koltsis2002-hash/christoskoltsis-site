@@ -1,6 +1,6 @@
 // Program descriptions stay generic (no NN product names, amounts or limits); grouped as in JARVIS.
 
-export type Need = { t: string; d: string; deck?: 'ygeia' | 'zoi' | 'apotamieusi' }
+export type Need = { t: string; d: string; deck?: 'ygeia' | 'zoi' | 'apotamieusi' | 'epixeiriseis' }
 export type Moment = { id: string; icon: string; title: string; lead: string; worry: string; needs: Need[] }
 
 export const MOMENTS: Moment[] = [
@@ -25,7 +25,7 @@ export const MOMENTS: Moment[] = [
   { id: 'epixeirisi', icon: 'briefcase', title: 'Η δική σου επιχείρηση', lead: 'Έστησες κάτι δικό σου και έχεις ανθρώπους δίπλα σου.',
     worry: '«Αν λείψω εγώ ή ο συνεταίρος μου;» Οι περισσότερες επιχειρήσεις ασφαλίζουν το κτίριο και ξεχνούν τους ανθρώπους.',
     needs: [
-      { t: 'Πρώτα οι άνθρωποι', d: 'Κάλυψη για τον άνθρωπο-κλειδί, για τους συνεταίρους και για τα επιχειρηματικά δάνεια.', deck: 'zoi' },
+      { t: 'Πρώτα οι άνθρωποι', d: 'Κάλυψη για τον άνθρωπο-κλειδί, για τους συνεταίρους και για τα επιχειρηματικά δάνεια.', deck: 'epixeiriseis' },
       { t: 'Ομαδικά για την ομάδα σου', d: 'Υγεία και σύνταξη για το προσωπικό. Κρατούν τους καλούς ανθρώπους κοντά σου.' },
       { t: 'Έξυπνα έξοδα', d: 'Αποθεματικό που μπορεί να μετρά και ως έξοδο της εταιρείας. Το στήνουμε μαζί με τον λογιστή σου.' },
       { t: 'Χώρος & δεδομένα', d: 'Αστική ευθύνη, εξοπλισμός, εμπόρευμα και προστασία από κυβερνοεπιθέσεις.' } ] },

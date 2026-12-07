@@ -4,12 +4,12 @@ export const BASE = import.meta.env.BASE_URL
 // Preview builds (claude.ai artifact) can't use real paths, so pages switch on #key there
 export const HASH = import.meta.env.VITE_HASH_ROUTES === 'true'
 
-export const PAGES = ['arxiki', 'stigmes', 'ygeia', 'zoi', 'apotamieusi', 'diaxeirisi', 'ergaleia', 'erotimatologio', 'xartis', 'syntaxi', 'spoudes', 'kalypsi', 'blog', 'epikoinonia', 'aporrito', 'grafo'] as const
+export const PAGES = ['arxiki', 'stigmes', 'ygeia', 'zoi', 'apotamieusi', 'diaxeirisi', 'epixeiriseis', 'ergaleia', 'erotimatologio', 'xartis', 'syntaxi', 'spoudes', 'kalypsi', 'blog', 'epikoinonia', 'aporrito', 'grafo'] as const
 // Christos's own posting page: no menu link, not in the sitemap, never indexed
 export const PRIVATE = ['grafo']
 export const ROUTES: string[] = [...PAGES, ...MOMENTS.map(m => 'stigmi-' + m.id), ...POSTS.map(p => 'arthro-' + p.id)]
 // Hash links from the earlier version of the site
-export const OLD: Record<string, string> = { idiotes: 'stigmes', epixeiriseis: 'stigmi-epixeirisi', programmata: 'stigmes', kefalaia: 'apotamieusi', konta: 'arthro-symvevlimeno', checkup: 'xartis', rantevou: 'epikoinonia', nosileia: 'ergaleia', 'arthro-efka': 'blog' }
+export const OLD: Record<string, string> = { idiotes: 'stigmes', epixeiriseis: 'epixeiriseis', programmata: 'stigmes', kefalaia: 'apotamieusi', konta: 'arthro-symvevlimeno', checkup: 'xartis', rantevou: 'epikoinonia', nosileia: 'ergaleia', 'arthro-efka': 'blog' }
 
 const SUB: [string, string][] = [['arthro-', 'arthra/'], ['stigmi-', 'stigmes/']]
 export const href = (key: string) => {
@@ -43,6 +43,7 @@ const META: Record<string, Meta> = {
   zoi: { title: 'Ασφάλεια ζωής στην Έδεσσα: πώς δουλεύει', description: 'Τι κάνει μια ασφάλεια ζωής για τους δικούς σου, πώς βρίσκεις πόσο κεφάλαιο χρειάζεσαι και γιατί συμφέρει από νωρίς. Με απλά λόγια.' },
   apotamieusi: { title: 'Αποταμίευση στην Έδεσσα: πώς δουλεύει', description: 'Μια μικρή παρουσίαση με απλά λόγια: πώς ένα σταθερό ποσό κάθε μήνα γίνεται κεφάλαιο για τη σύνταξη ή για τα παιδιά.' },
   diaxeirisi: { title: 'Πώς δουλεύει η διαχείριση κεφαλαίων', description: 'Έχεις ήδη μαζέψει κεφάλαια; Μια μικρή παρουσίαση με απλά λόγια: πώς δουλεύει ένα πρόγραμμα διαχείρισης κεφαλαίων, τι ευελιξία έχεις και τι να ρωτήσεις πριν αποφασίσεις.' },
+  epixeiriseis: { title: 'Ασφάλιση επιχειρήσεων στην Έδεσσα: προστασία και παροχές', description: 'Άνθρωπος-κλειδί, συνεταίροι, επιχειρηματικά δάνεια και ομαδικά προγράμματα υγείας και σύνταξης για το προσωπικό. Με απλά λόγια, για επιχειρήσεις της Πέλλας.' },
   ergaleia: { title: 'Δωρεάν εργαλεία', description: 'Ο χάρτης της προστασίας σου, πόσο να βάζεις για τη σύνταξη, το κόστος των σπουδών και πώς δουλεύει η αποταμίευση. Μικρά, δωρεάν εργαλεία, χωρίς εγγραφή.' },
   erotimatologio: { title: 'Τι χρειάζεσαι πραγματικά; Ερωτηματολόγιο αναγκών', description: 'Λίγες απλές ερωτήσεις, μία τη φορά: δες ποια ανάγκη σου έρχεται πρώτη, υγεία, ζωή ή αποταμίευση. Δωρεάν, χωρίς υποχρέωση.' },
   xartis: { title: 'Ο χάρτης της προστασίας σου', description: 'Έξι περιοχές, ένα πάτημα στην καθεμιά: δες αμέσως πού είσαι καλυμμένος και πού υπάρχουν κενά.' },
@@ -80,6 +81,7 @@ export function related(key: string, post = false): string[] {
   if (post) return ['erotimatologio', 'ygeia', 'zoi']
   if (key.startsWith('arthro-')) return [...GUIDES.filter(g => g !== key).slice(0, 2), 'erotimatologio']
   if (key === 'stigmi-oikogeneia' || key === 'stigmi-spiti') return ['kalypsi', 'erotimatologio', 'xartis']
+  if (key === 'stigmi-epixeirisi') return ['epixeiriseis', 'erotimatologio', 'ergaleia']
   if (key.startsWith('stigmi-')) return ['erotimatologio', 'xartis', 'ergaleia']
   const R: Record<string, string[]> = {
     ygeia: ['arthro-symvevlimeno', 'arthro-apallagi', 'erotimatologio'],
@@ -87,6 +89,7 @@ export function related(key: string, post = false): string[] {
     kalypsi: ['zoi', 'stigmi-oikogeneia', 'spoudes'],
     apotamieusi: ['spoudes', 'syntaxi', 'diaxeirisi'],
     diaxeirisi: ['apotamieusi', 'syntaxi', 'erotimatologio'],
+    epixeiriseis: ['stigmi-epixeirisi', 'zoi', 'ygeia'],
     spoudes: ['apotamieusi', 'stigmi-oikogeneia', 'syntaxi'],
     syntaxi: ['apotamieusi', 'stigmi-syntaxi', 'spoudes'],
     xartis: ['erotimatologio', 'ygeia', 'zoi'],

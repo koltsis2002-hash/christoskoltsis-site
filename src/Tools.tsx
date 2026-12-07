@@ -156,7 +156,7 @@ export function ToolsPage() {
   return <>
     <span className="tag">Εργαλεία</span>
     <h1>Δοκίμασε <em>μόνος σου</em></h1><p className="lead">Μικρά, δωρεάν εργαλεία, χωρίς εγγραφή. Για να έρθεις στη συζήτηση με καθαρή εικόνα.</p>
-    <div className="deck-more">{(['ygeia', 'zoi', 'apotamieusi', 'diaxeirisi'] as DeckKey[]).map(k => <TopicCard key={k} k={k} />)}</div>
+    <div className="deck-more">{(['ygeia', 'zoi', 'apotamieusi', 'diaxeirisi', 'epixeiriseis'] as DeckKey[]).map(k => <TopicCard key={k} k={k} />)}</div>
     <h2 className="section">Εργαλεία</h2>
     <div className="grid">{T.map(([h, tag, t, d]) => <a className="card" key={t} href={h} {...(h.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
       <span className="tag">{tag}</span><h3>{t}</h3><p>{d}</p><span className="more">Άνοιξε →</span></a>)}</div>
