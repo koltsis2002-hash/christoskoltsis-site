@@ -541,3 +541,5 @@ html{zoom:var(--z)}
 @media(min-width:760px){.care-hero{grid-template-columns:auto 1fr auto;padding:26px 30px}.care-btn{grid-column:auto;justify-self:end}.care-badge{width:132px;height:132px}.care-badge b{font-size:54px}}
 @media(max-width:420px){.care-hero{grid-template-columns:1fr}.care-badge span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.care-badge,.care-btn{animation:none}}
+
+.care-pic{display:block;width:100%;height:auto;border-radius:18px;margin:4px 0 18px;background:var(--fill)}

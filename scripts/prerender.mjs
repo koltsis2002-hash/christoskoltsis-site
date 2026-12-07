@@ -93,7 +93,7 @@ function extra1(key) {
 }
 
 // Share images (1200×630) for the pages that have a topic photo; the rest use og.jpg
-const OG = { ygeia: 'ygeia', zoi: 'zoi', apotamieusi: 'apotamieusi', spoudes: 'spoudes', syntaxi: 'syntaxi', kalypsi: 'zoi', epikoinonia: 'thema', epixeiriseis: 'epixeiriseis', careapp: 'ygeia' }
+const OG = { ygeia: 'ygeia', zoi: 'zoi', apotamieusi: 'apotamieusi', spoudes: 'spoudes', syntaxi: 'syntaxi', kalypsi: 'zoi', epikoinonia: 'thema', epixeiriseis: 'epixeiriseis', careapp: 'careapp' }
 
 function head(key, o = {}) {
   const m = { ...meta(key), ...o }, url = o.url ?? abs(href(key)), img = o.image ?? abs(BASE + (OG[key] ? `img/og/${OG[key]}.jpg` : 'og.jpg'))

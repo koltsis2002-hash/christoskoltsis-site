@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { href } from './routes'
 import { BUILT_ACTIVE, CAREAPP_UNTIL, careActive } from './promo'
-import { Banner } from './Banner'
+import pic from './pics/careapp.webp'
 import { Share } from './Share'
 
 // NN CareApp page. Only what the public NN leaflet says; no activation code on purpose:
@@ -45,7 +45,7 @@ export function CareAppPage({ form }: { form: ReactNode }) {
     <p className="lead">Πρόσβαση σε ιατρικές συμβουλές και υποστήριξη από ένα επιλεγμένο δίκτυο γιατρών και επαγγελματιών υγείας, όπου κι αν βρίσκεσαι, από το κινητό ή τον υπολογιστή σου.</p>
     <div className="note"><b>Δωρεάν για 2 ολόκληρα χρόνια.</b> Την αίτηση τη συμπληρώνουμε μαζί, δωρεάν.</div>
     <div className="actions"><a className="btn" href="#rantevou">Κλείσε ραντεβού να το κάνουμε μαζί →</a><a className="btn ghost" href="tel:6989118348">Πάρε με τηλέφωνο</a></div>
-    <Banner k="ygeia" />
+    <img className="care-pic" src={pic} width={1400} height={788} loading="lazy" decoding="async" alt="NN CareApp: γιατρός στο κινητό σου. Video call ή chat 24/7, online ραντεβού με παιδίατρο, δερματολόγο ή διατροφολόγο, άυλη συνταγογράφηση και υπηρεσία επείγουσας μεταφοράς στην Ελλάδα." />
 
     <h2 className="section">Τι κάνεις με το NN CareApp</h2>
     <div className="sav-cards">{PERKS.map(([tag, t, d]) => <div className="card" key={t}><span className="tag">{tag}</span><h3>{t}</h3><p>{d}</p></div>)}</div>
