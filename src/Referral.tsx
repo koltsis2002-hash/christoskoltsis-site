@@ -48,7 +48,7 @@ export default function Referral({ code }: { code: string }) {
         if (r.status === 404) return setSt('missing')
         if (r.status === 410) return setSt('expired')
         const j = await r.json()
-        setSt(r.ok && j.ok && j.program === 'hofa' ? j : j.program && j.program !== 'hofa' ? 'missing' : 'fail')
+        setSt(r.ok && j.ok && String(j.program).startsWith('hofa') ? j : j.program && !String(j.program).startsWith('hofa') ? 'missing' : 'fail')
       })
       .catch(() => setSt('fail'))
   }
