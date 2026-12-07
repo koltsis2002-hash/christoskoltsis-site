@@ -1,4 +1,6 @@
+import { type ReactNode, useEffect, useState } from 'react'
 import { href } from './routes'
+import { BUILT_ACTIVE, CAREAPP_UNTIL, careActive } from './promo'
 import { Banner } from './Banner'
 import { Share } from './Share'
 
@@ -16,7 +18,27 @@ const FAQ: [string, string][] = [
   ['Γιατί να το κάνουμε μαζί;', 'Για να μπουν σωστά τα στοιχεία, να μη χαθείς στα βήματα και να σου δείξω πώς δουλεύει η εφαρμογή. Σε λίγα λεπτά είσαι έτοιμος.'],
 ]
 
-export function CareAppPage() {
+// True while the promotion runs; flips to false by itself when the deadline passes, even on a page that stays open
+export function useCareActive() {
+  const [on, setOn] = useState(BUILT_ACTIVE)
+  useEffect(() => {
+    setOn(careActive(Date.now()))
+    const ms = CAREAPP_UNTIL - Date.now()
+    if (ms <= 0 || ms > 2 ** 31 - 1) return
+    const t = setTimeout(() => setOn(false), ms + 1000)
+    return () => clearTimeout(t)
+  }, [])
+  return on
+}
+
+export function CareAppPage({ form }: { form: ReactNode }) {
+  const on = useCareActive()
+  if (!on) return <>
+    <span className="tag">NN CareApp</span>
+    <h1>Αυτή η σελίδα δεν είναι πια ενεργή</h1>
+    <p className="lead">Αν θες να δεις τι καλύπτει μια ασφάλεια υγείας, ή απλά να μιλήσουμε, είμαι εδώ.</p>
+    <div className="actions"><a className="btn" href={href('ygeia')}>Δες την ασφάλεια υγείας</a><a className="btn ghost" href="tel:6989118348">Πάρε με τηλέφωνο</a></div>
+  </>
   return <>
     <span className="tag">Υγεία · NN CareApp</span>
     <h1>NN CareApp<span className="h1-sub">Γιατρός στο κινητό σου, 24/7</span></h1>
@@ -41,11 +63,14 @@ export function CareAppPage() {
     </section>
     <p className="small">Ισχύουν οι όροι του προγράμματος της NN Hellas.</p>
     <Share text="Γιατρός στο κινητό 24/7, δωρεάν για 2 χρόνια. Δες εδώ:" />
+    <div id="rantevou">{form}</div>
   </>
 }
 
 // The loud promo at the top of the home page: solid accent colour, a "2 years free" sticker and a pulsing button
-export const CareAppBanner = () => <a className="care-hero" href={href('careapp')} aria-label="NN CareApp: γιατρός στο κινητό σου 24/7, 2 χρόνια δωρεάν. Δες πώς.">
+export function CareAppBanner() {
+  if (!useCareActive()) return null
+  return <a className="care-hero" href={href('careapp')} aria-label="NN CareApp: γιατρός στο κινητό σου 24/7, 2 χρόνια δωρεάν. Δες πώς.">
   <span className="care-badge" aria-hidden="true"><b>2</b><span>χρόνια<br />δωρεάν</span></span>
   <span className="care-copy">
     <span className="care-tag">ΝΕΟ · ΔΩΡΕΑΝ · NN CareApp</span>
@@ -54,9 +79,13 @@ export const CareAppBanner = () => <a className="care-hero" href={href('careapp'
   </span>
   <span className="care-btn">Δες πώς →</span>
 </a>
+}
 
 // A short promo card for the ΥΓΕΙΑ and contact pages
-export const CareAppCard = () => <a className="card band" href={href('careapp')}>
+export function CareAppCard() {
+  if (!useCareActive()) return null
+  return <a className="card band" href={href('careapp')}>
   <span className="tag">NN CareApp · 2 χρόνια δωρεάν</span><h2>Γιατρός στο κινητό σου, 24/7</h2>
   <p>Video call με γενικό γιατρό, online ραντεβού με παιδίατρο και επείγουσα μεταφορά. Την αίτηση τη συμπληρώνουμε μαζί, δωρεάν.</p>
   <span className="more">Δες πώς →</span></a>
+}

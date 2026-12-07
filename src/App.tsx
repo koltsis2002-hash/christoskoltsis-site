@@ -331,7 +331,7 @@ export default function App({ initial }: { initial?: string }) {
     : route === 'blog' ? <Articles key={postId ?? 0} postId={postId} guides={<Posts />} />
     : route === 'grafo' ? <Grafo />
     : route.startsWith('arthro-') ? <Article id={route.slice(7)} />
-    : route === 'careapp' ? <><CareAppPage /><div id="rantevou"><Callback topic="NN CareApp" /></div></>
+    : route === 'careapp' ? <CareAppPage form={<Callback topic="NN CareApp" />} />
     : route === 'epikoinonia' ? <><span className="tag">Επαφή</span><h1>Ας μιλήσουμε</h1><p className="lead">Ένα τηλεφώνημα, ένας καφές στην Έδεσσα ή μια βιντεοκλήση. Όπως σε βολεύει.</p><Banner k="thema" /><Callback /><CareAppCard /><Channels /><GoogleReviews /></>
     : route === 'aporrito' ? <Privacy /> : <Home />
   return <>

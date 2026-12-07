@@ -1,4 +1,5 @@
 import { MOMENTS, POSTS } from './data'
+import { BUILT_ACTIVE } from './promo'
 
 export const BASE = import.meta.env.BASE_URL
 // Preview builds (claude.ai artifact) can't use real paths, so pages switch on #key there
@@ -6,7 +7,8 @@ export const HASH = import.meta.env.VITE_HASH_ROUTES === 'true'
 
 export const PAGES = ['arxiki', 'stigmes', 'ygeia', 'zoi', 'apotamieusi', 'diaxeirisi', 'epixeiriseis', 'careapp', 'ergaleia', 'erotimatologio', 'xartis', 'syntaxi', 'spoudes', 'kalypsi', 'blog', 'epikoinonia', 'aporrito', 'grafo'] as const
 // Christos's own posting page: no menu link, not in the sitemap, never indexed
-export const PRIVATE = ['grafo']
+// (after the CareApp promotion ends its page stays reachable for old shared links, but leaves the sitemap and search)
+export const PRIVATE = ['grafo', ...(BUILT_ACTIVE ? [] : ['careapp'])]
 export const ROUTES: string[] = [...PAGES, ...MOMENTS.map(m => 'stigmi-' + m.id), ...POSTS.map(p => 'arthro-' + p.id)]
 // Hash links from the earlier version of the site
 export const OLD: Record<string, string> = { idiotes: 'stigmes', epixeiriseis: 'epixeiriseis', programmata: 'stigmes', kefalaia: 'apotamieusi', konta: 'arthro-symvevlimeno', checkup: 'xartis', rantevou: 'epikoinonia', nosileia: 'ergaleia', 'arthro-efka': 'blog' }
@@ -62,6 +64,7 @@ export function meta(key: string): Meta {
   const moment = key.startsWith('stigmi-') && MOMENTS.find(m => m.id === key.slice(7))
   const m = post ? { title: post.title, description: post.lead }
     : moment ? { title: moment.title, description: `${moment.lead} ${moment.needs.map(n => n.t).join(', ')}: τι αξίζει να σκεφτείς, με απλά λόγια.` }
+    : key === 'careapp' && !BUILT_ACTIVE ? { title: 'NN CareApp', description: 'Η σελίδα δεν είναι πια ενεργή. Δες την ασφάλεια υγείας ή πάρε με τηλέφωνο.' }
     : META[key] ?? META.arxiki
   return key === 'arxiki' ? m : { ...m, title: `${m.title} · ${NAME}` }
 }
