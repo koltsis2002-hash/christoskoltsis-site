@@ -4,6 +4,7 @@ import { href } from './routes'
 import { SAVINGS } from './Savings'
 import { CAPITAL_EXAMPLE } from './Capital'
 import { Banner } from './Banner'
+import { BizQuiz } from './BizQuiz'
 
 export type Slide = { tag: string; title: string; body: ReactNode }
 export type DeckKey = 'ygeia' | 'zoi' | 'apotamieusi' | 'diaxeirisi' | 'epixeiriseis'
@@ -255,8 +256,10 @@ function BusinessIntro() {
         <li>Ομαδική ασφάλεια υγείας</li><li>Ομαδικό πρόγραμμα σύνταξης</li><li>Ζωή και ανικανότητα για το προσωπικό</li></ul></div>
       <div className="card"><span className="tag">Για την επιχείρηση</span><h3>Τη συνέχεια</h3><ul className="sav-know">
         <li>Τον άνθρωπο-κλειδί</li><li>Τους συνεταίρους</li><li>Τα επιχειρηματικά δάνεια</li></ul></div>
+      <div className="card"><span className="tag">Για τον χώρο</span><h3>Χώρος & δεδομένα</h3><ul className="sav-know">
+        <li>Αστική ευθύνη</li><li>Εξοπλισμός & εμπόρευμα</li><li>Κυβερνοεπιθέσεις</li></ul></div>
     </div>
-    <div className="actions"><a className="btn" href="#rantevou">Θέλω να το δούμε για την επιχείρησή μου →</a></div>
+    <div className="actions"><a className="btn" href="#erotiseis">Κάνε τις ερωτήσεις για την επιχείρησή σου →</a><a className="btn ghost" href="#rantevou">Θέλω να με καλέσεις</a></div>
   </section>
 }
 
@@ -271,6 +274,9 @@ function BusinessWhatIf() {
     <div className="sav-cards">{WHAT_IF.map(([t, no, yes]) => <div className="card" key={t}><h3>{t}</h3>
       <p><b>Χωρίς κάλυψη:</b> {no}</p><p><b>Με κάλυψη:</b> {yes}</p></div>)}</div>
     <p className="small">Γενική ενημέρωση. Τι καλύπτεται ακριβώς εξαρτάται από το πρόγραμμα και τους όρους του.</p>
+    <h2 className="section">Οι ερωτήσεις για την επιχείρησή σου</h2>
+    <p className="lead">Επτά απλές ερωτήσεις, περίπου ένα λεπτό. Τις απαντήσεις τις βλέπω μόνο εγώ και σε καλώ για να τα δούμε μαζί.</p>
+    <BizQuiz />
   </section>
 }
 
