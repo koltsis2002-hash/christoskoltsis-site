@@ -4,7 +4,7 @@ export const BASE = import.meta.env.BASE_URL
 // Preview builds (claude.ai artifact) can't use real paths, so pages switch on #key there
 export const HASH = import.meta.env.VITE_HASH_ROUTES === 'true'
 
-export const PAGES = ['arxiki', 'stigmes', 'ygeia', 'zoi', 'apotamieusi', 'diaxeirisi', 'epixeiriseis', 'ergaleia', 'erotimatologio', 'xartis', 'syntaxi', 'spoudes', 'kalypsi', 'blog', 'epikoinonia', 'aporrito', 'grafo'] as const
+export const PAGES = ['arxiki', 'stigmes', 'ygeia', 'zoi', 'apotamieusi', 'diaxeirisi', 'epixeiriseis', 'careapp', 'ergaleia', 'erotimatologio', 'xartis', 'syntaxi', 'spoudes', 'kalypsi', 'blog', 'epikoinonia', 'aporrito', 'grafo'] as const
 // Christos's own posting page: no menu link, not in the sitemap, never indexed
 export const PRIVATE = ['grafo']
 export const ROUTES: string[] = [...PAGES, ...MOMENTS.map(m => 'stigmi-' + m.id), ...POSTS.map(p => 'arthro-' + p.id)]
@@ -44,6 +44,7 @@ const META: Record<string, Meta> = {
   apotamieusi: { title: 'Αποταμίευση στην Έδεσσα: πώς δουλεύει', description: 'Μια μικρή παρουσίαση με απλά λόγια: πώς ένα σταθερό ποσό κάθε μήνα γίνεται κεφάλαιο για τη σύνταξη ή για τα παιδιά.' },
   diaxeirisi: { title: 'Πώς δουλεύει η διαχείριση κεφαλαίων', description: 'Έχεις ήδη μαζέψει κεφάλαια; Μια μικρή παρουσίαση με απλά λόγια: πώς δουλεύει ένα πρόγραμμα διαχείρισης κεφαλαίων, τι ευελιξία έχεις και τι να ρωτήσεις πριν αποφασίσεις.' },
   epixeiriseis: { title: 'Ασφάλιση επιχειρήσεων στην Έδεσσα: προστασία και παροχές', description: 'Άνθρωπος-κλειδί, συνεταίροι, επιχειρηματικά δάνεια και ομαδικά προγράμματα υγείας και σύνταξης για το προσωπικό. Με απλά λόγια, για επιχειρήσεις της Πέλλας.' },
+  careapp: { title: 'NN CareApp: γιατρός στο κινητό 24/7, στην Έδεσσα', description: 'Video call με γενικό γιατρό 24/7, online ραντεβού με παιδίατρο, δερματολόγο ή διατροφολόγο και επείγουσα μεταφορά. Χωρίς κόστος για 2 χρόνια· την αίτηση τη συμπληρώνουμε μαζί, δωρεάν.' },
   ergaleia: { title: 'Δωρεάν εργαλεία', description: 'Ο χάρτης της προστασίας σου, πόσο να βάζεις για τη σύνταξη, το κόστος των σπουδών και πώς δουλεύει η αποταμίευση. Μικρά, δωρεάν εργαλεία, χωρίς εγγραφή.' },
   erotimatologio: { title: 'Τι χρειάζεσαι πραγματικά; Ερωτηματολόγιο αναγκών', description: 'Λίγες απλές ερωτήσεις, μία τη φορά: δες ποια ανάγκη σου έρχεται πρώτη, υγεία, ζωή ή αποταμίευση. Δωρεάν, χωρίς υποχρέωση.' },
   xartis: { title: 'Ο χάρτης της προστασίας σου', description: 'Έξι περιοχές, ένα πάτημα στην καθεμιά: δες αμέσως πού είσαι καλυμμένος και πού υπάρχουν κενά.' },
@@ -96,6 +97,7 @@ export function related(key: string, post = false): string[] {
     erotimatologio: ['xartis', 'ygeia', 'zoi'],
     blog: ['erotimatologio', 'ergaleia', 'ygeia'],
     epikoinonia: ['erotimatologio', 'ergaleia', 'stigmes'],
+    careapp: ['ygeia', 'erotimatologio', 'epikoinonia'],
   }
   return R[key] ?? []
 }

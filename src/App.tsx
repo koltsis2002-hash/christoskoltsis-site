@@ -1,3 +1,4 @@
+import { CareAppCard, CareAppPage } from './CareApp'
 import { Channels, FooterIcons } from './social'
 import { Share } from './Share'
 import { countVisit } from './visits'
@@ -86,6 +87,7 @@ function Home() {
     <h2 className="section">Πώς δουλεύει, με απλά λόγια</h2>
     <p className="lead">Τέσσερα θέματα, τέσσερις σύντομες παρουσιάσεις. Διάλεξε όποιο σε απασχολεί.</p>
     <div className="deck-more">{DECK_KEYS.map(k => <TopicCard key={k} k={k} />)}</div>
+    <CareAppCard />
     <h2 className="section">Δοκίμασε μόνος σου, σε λίγα λεπτά</h2>
     <p className="lead">Απλά εργαλεία, χωρίς υποχρέωση. Δες πού βρίσκεσαι και τι αξίζει να κάνεις πρώτο.</p>
     <div className="grid">
@@ -328,7 +330,8 @@ export default function App({ initial }: { initial?: string }) {
     : route === 'blog' ? <Articles key={postId ?? 0} postId={postId} guides={<Posts />} />
     : route === 'grafo' ? <Grafo />
     : route.startsWith('arthro-') ? <Article id={route.slice(7)} />
-    : route === 'epikoinonia' ? <><span className="tag">Επαφή</span><h1>Ας μιλήσουμε</h1><p className="lead">Ένα τηλεφώνημα, ένας καφές στην Έδεσσα ή μια βιντεοκλήση. Όπως σε βολεύει.</p><Banner k="thema" /><Callback /><Channels /><GoogleReviews /></>
+    : route === 'careapp' ? <><CareAppPage /><div id="rantevou"><Callback topic="NN CareApp" /></div></>
+    : route === 'epikoinonia' ? <><span className="tag">Επαφή</span><h1>Ας μιλήσουμε</h1><p className="lead">Ένα τηλεφώνημα, ένας καφές στην Έδεσσα ή μια βιντεοκλήση. Όπως σε βολεύει.</p><Banner k="thema" /><Callback /><CareAppCard /><Channels /><GoogleReviews /></>
     : route === 'aporrito' ? <Privacy /> : <Home />
   return <>
     <header className={menu ? 'open' : undefined}><div className="pill">

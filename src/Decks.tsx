@@ -5,6 +5,7 @@ import { SAVINGS } from './Savings'
 import { CAPITAL_EXAMPLE } from './Capital'
 import { Banner } from './Banner'
 import { BizQuiz } from './BizQuiz'
+import { CareAppCard } from './CareApp'
 
 export type Slide = { tag: string; title: string; body: ReactNode }
 export type DeckKey = 'ygeia' | 'zoi' | 'apotamieusi' | 'diaxeirisi' | 'epixeiriseis'
@@ -293,6 +294,7 @@ export function DeckPage({ k }: { k: DeckKey }) {
     <Deck k={k} />
     {k === 'epixeiriseis' && <BusinessWhatIf />}
     {quiz && <a className="card band" href={quiz}><span className="tag">2 λεπτά</span><Topic k={k} /><h2>Οι ερωτήσεις για σένα</h2><p>{QUIZ_TEXT}</p><span className="more">Ξεκίνα τις ερωτήσεις →</span></a>}
+    {k === 'ygeia' && <CareAppCard />}
     <Faq k={k} />
     <Share text={`${d.label}, με απλά λόγια:`} />
     <div className="deck-more">{(Object.keys(DECKS) as DeckKey[]).filter(x => x !== k).map(x => <TopicCard key={x} k={x} />)}</div>
