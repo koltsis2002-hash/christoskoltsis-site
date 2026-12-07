@@ -309,6 +309,11 @@ export default function App({ initial }: { initial?: string }) {
       const a = (e.target as Element).closest('a')
       if (!a || a.target || a.hasAttribute('download')) return
       const u = new URL(a.href)
+      // In-page links (#rantevou): scroll in script, because the plain browser jump does nothing on some iPhones
+      if (u.hash && u.origin === location.origin && u.pathname === location.pathname) {
+        const t = document.getElementById(decodeURIComponent(u.hash.slice(1)))
+        if (t) { e.preventDefault(); (t.querySelector('.callback') ?? t).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return }
+      }
       if (u.origin !== location.origin || !u.pathname.startsWith(BASE) || u.hash) return
       e.preventDefault()
       if (u.pathname + u.search !== location.pathname + location.search) history.pushState(null, '', u.pathname + u.search)

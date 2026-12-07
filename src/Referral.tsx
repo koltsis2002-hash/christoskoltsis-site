@@ -123,7 +123,7 @@ export default function Referral({ code }: { code: string }) {
       </>}
     </section>
 
-    <p className="rf-read"><a href="#plirofories">Θέλετε πρώτα να δείτε τις πληροφορίες;</a></p>
+    <p className="rf-read"><button type="button" className="rf-link" onClick={() => document.getElementById('plirofories')?.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' })}>Θέλετε πρώτα να δείτε τις πληροφορίες;</button></p>
 
     <article id="plirofories" className="rf-info">
       <div className="rf-intro"><p>Πριν από λίγο καιρό εκφράσατε ενδιαφέρον για ένα πρόγραμμα υγείας που αφορά τη δική σας ηλικία. Τότε προσπάθησα να επικοινωνήσω μαζί σας, χωρίς όμως να καταφέρουμε να μιλήσουμε. Επειδή θεωρώ χρέος μου να σας ενημερώσω, σας στέλνω ένα σύντομο ενημερωτικό, ώστε να το δείτε με την ησυχία σας.</p></div>
