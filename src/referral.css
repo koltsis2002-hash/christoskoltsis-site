@@ -31,7 +31,7 @@
 .rf-ask div{display:flex;flex-wrap:wrap;gap:10px}
 .rf-thanks{background:var(--soft);border-radius:14px;padding:16px;font-size:18px;font-weight:700}
 .rf-read{text-align:center;color:var(--muted)}
-.rf-read a{text-decoration:underline;font-weight:700;display:inline-block;padding:10px 4px}
+.rf-read .rf-link{color:var(--muted);font-size:17px}
 .rf-info{display:flex;flex-direction:column;gap:20px}
 .rf-intro{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:18px;padding:18px}
 .rf-title{font-size:clamp(24px,5.5vw,32px);line-height:1.15}
