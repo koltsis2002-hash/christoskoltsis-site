@@ -525,23 +525,21 @@ html{zoom:var(--z)}
 .cover-bars i{grid-column:1/-1;height:10px;border-radius:9px;background:var(--accent);min-width:4px}
 .cover-bars .minus i{background:#b9b9b9}.cover-bars .minus b{color:var(--muted)}
 
-/* NN CareApp promo on the home page: solid accent block with the picture, a sticker and a pulsing button (no glow, no gradients) */
-.care-hero{display:grid;grid-template-columns:1fr;gap:20px;align-items:center;margin-top:28px;padding:20px;border-radius:24px;background:var(--accent);color:#111;text-decoration:none;border:3px solid #111}
-.care-media{order:-1;min-width:0}
-.care-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:3px solid #111;background:#fff}
-.care-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;margin-top:8px}
-.care-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;padding:0 4px;border-radius:50%;background:#fff;color:#111;border:3px solid #111;text-align:center;transform:rotate(8deg);animation:care-wiggle 3.2s ease-in-out infinite}
-.care-badge b{font-size:40px;line-height:1}.care-badge span{font-size:12px;font-weight:700;line-height:1.15}
-.care-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
-.care-tag{font-size:13px;font-weight:700;letter-spacing:.06em}
-.care-title{font-size:clamp(26px,5vw,38px);font-weight:700;line-height:1.1}
-.care-sub{font-size:16px;line-height:1.5;max-width:52ch}
-.care-btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;background:#111;color:#fff;font-size:18px;font-weight:700;animation:care-pulse 2s ease-out infinite}
-.care-hero:hover .care-btn,.care-hero:focus-visible .care-btn{background:#fff;color:#111}
-.care-hero:focus-visible{outline:4px solid #111;outline-offset:3px}
-@keyframes care-pulse{0%{box-shadow:0 0 0 0 rgba(17,17,17,.55)}70%,100%{box-shadow:0 0 0 14px rgba(17,17,17,0)}}
-@keyframes care-wiggle{0%,100%{transform:rotate(8deg) scale(1)}50%{transform:rotate(4deg) scale(1.06)}}
-@media(min-width:760px){.care-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:30px;padding:26px 30px}.care-media{order:0}.care-badge{width:108px;height:108px}.care-badge b{font-size:46px}.care-badge span{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.care-badge,.care-btn{animation:none}}
+/* NN CareApp promo on the home page: just the picture and one slim line, on the page's own background */
+.care-hero{display:block;margin-top:28px;color:var(--ink);text-decoration:none}
+.care-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:24px;background:var(--fill);transition:transform .25s}
+.care-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 4px 0}
+.care-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.care-tag{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--text)}
+.care-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:care-dot 1.8s ease-in-out infinite}
+.care-title{font-size:clamp(26px,5vw,34px);font-weight:700;line-height:1.1}
+.care-sub{font-size:15px;color:var(--muted);line-height:1.4}
+.care-btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;background:var(--accent);color:#111;font-size:17px;font-weight:700;white-space:nowrap;transition:background .2s,color .2s}
+.care-hero:hover .care-btn,.care-hero:focus-visible .care-btn{background:#111;color:#fff}
+.care-hero:hover .care-img{transform:translateY(-2px)}
+.care-hero:focus-visible{outline:3px solid var(--accent);outline-offset:6px;border-radius:24px}
+@keyframes care-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.5)}}
+@media(max-width:520px){.care-btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.care-dot{animation:none}.care-img{transition:none}.care-hero:hover .care-img{transform:none}}
 
 .care-pic{display:block;width:100%;height:auto;border-radius:18px;margin:4px 0 18px;background:var(--fill)}

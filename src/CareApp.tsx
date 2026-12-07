@@ -67,20 +67,19 @@ export function CareAppPage({ form }: { form: ReactNode }) {
   </>
 }
 
-// The loud promo at the top of the home page: solid accent colour, the picture, a "2 years free" sticker and a pulsing button
+// The promo at the top of the home page: the picture on the page's own background and one slim line under it
 export function CareAppBanner() {
   if (!useCareActive()) return null
   return <a className="care-hero" href={href('careapp')} aria-label="NN CareApp: γιατρός στο κινητό σου 24/7, 2 χρόνια δωρεάν. Δες πώς.">
-    <span className="care-copy">
-      <span className="care-tag">ΝΕΟ · ΔΩΡΕΑΝ · NN CareApp</span>
-      <span className="care-title">Γιατρός στο κινητό σου, 24/7</span>
-      <span className="care-sub">Video call με γενικό γιατρό, online ραντεβού με παιδίατρο και επείγουσα μεταφορά. Κλείσε ραντεβού και τη συμπληρώνουμε μαζί, δωρεάν.</span>
-      <span className="care-row">
-        <span className="care-btn">Δες πώς →</span>
-        <span className="care-badge" aria-hidden="true"><b>2</b><span>χρόνια<br />δωρεάν</span></span>
+    <img className="care-img" src={pic} width={1400} height={788} loading="lazy" decoding="async" alt="" />
+    <span className="care-bar">
+      <span className="care-info">
+        <span className="care-tag"><i className="care-dot" />ΝΕΟ · NN CareApp</span>
+        <span className="care-title">2 χρόνια δωρεάν</span>
+        <span className="care-sub">Κλείσε ραντεβού και τη συμπληρώνουμε μαζί, δωρεάν.</span>
       </span>
+      <span className="care-btn">Δες πώς →</span>
     </span>
-    <span className="care-media"><img className="care-img" src={pic} width={1400} height={788} loading="lazy" decoding="async" alt="" /></span>
   </a>
 }
 
