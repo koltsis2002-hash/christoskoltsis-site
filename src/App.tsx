@@ -1,4 +1,4 @@
-import { CareAppCard, CareAppPage } from './CareApp'
+import { CareAppBanner, CareAppCard, CareAppPage } from './CareApp'
 import { Channels, FooterIcons } from './social'
 import { Share } from './Share'
 import { countVisit } from './visits'
@@ -65,6 +65,8 @@ function Home() {
       <figure className="cut"><span className="sig-w sig-l" aria-hidden="true">ΧΡΗΣΤΟΣ</span><img src={cutout} alt="Ο Χρήστος Κόλτσης, ασφαλιστικός και χρηματοοικονομικός σύμβουλος στην Έδεσσα" width={447} height={897} fetchPriority="high" /><span className="sig-w sig-r" aria-hidden="true">ΚΟΛΤΣΗΣ</span></figure>
     </section>
 
+    <CareAppBanner />
+
     <h2 className="section">Λίγα λόγια για μένα</h2>
     <p className="lead">Ποιος είμαι και πώς δουλεύω.</p>
     <section className="about2">
@@ -87,7 +89,6 @@ function Home() {
     <h2 className="section">Πώς δουλεύει, με απλά λόγια</h2>
     <p className="lead">Τέσσερα θέματα, τέσσερις σύντομες παρουσιάσεις. Διάλεξε όποιο σε απασχολεί.</p>
     <div className="deck-more">{DECK_KEYS.map(k => <TopicCard key={k} k={k} />)}</div>
-    <CareAppCard />
     <h2 className="section">Δοκίμασε μόνος σου, σε λίγα λεπτά</h2>
     <p className="lead">Απλά εργαλεία, χωρίς υποχρέωση. Δες πού βρίσκεσαι και τι αξίζει να κάνεις πρώτο.</p>
     <div className="grid">

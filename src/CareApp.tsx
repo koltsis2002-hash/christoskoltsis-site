@@ -44,7 +44,18 @@ export function CareAppPage() {
   </>
 }
 
-// A short promo card for the home, ΥΓΕΙΑ and contact pages
+// The loud promo at the top of the home page: solid accent colour, a "2 years free" sticker and a pulsing button
+export const CareAppBanner = () => <a className="care-hero" href={href('careapp')} aria-label="NN CareApp: γιατρός στο κινητό σου 24/7, 2 χρόνια χωρίς κόστος. Δες πώς.">
+  <span className="care-badge" aria-hidden="true"><b>2</b><span>χρόνια<br />χωρίς κόστος</span></span>
+  <span className="care-copy">
+    <span className="care-tag">ΝΕΑ ΠΡΟΣΦΟΡΑ · NN CareApp</span>
+    <span className="care-title">Γιατρός στο κινητό σου, 24/7</span>
+    <span className="care-sub">Video call με γενικό γιατρό, online ραντεβού με παιδίατρο και επείγουσα μεταφορά. Κλείσε ραντεβού και τη συμπληρώνουμε μαζί, δωρεάν.</span>
+  </span>
+  <span className="care-btn">Δες πώς →</span>
+</a>
+
+// A short promo card for the ΥΓΕΙΑ and contact pages
 export const CareAppCard = () => <a className="card band" href={href('careapp')}>
   <span className="tag">NN CareApp · 2 χρόνια χωρίς κόστος</span><h2>Γιατρός στο κινητό σου, 24/7</h2>
   <p>Video call με γενικό γιατρό, online ραντεβού με παιδίατρο και επείγουσα μεταφορά. Την αίτηση τη συμπληρώνουμε μαζί, δωρεάν.</p>
