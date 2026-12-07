@@ -1,3 +1,4 @@
+import { CareAppBanner, CareAppCard, CareAppPage } from './CareApp'
 import { Channels, FooterIcons } from './social'
 import { Share } from './Share'
 import { countVisit } from './visits'
@@ -63,6 +64,8 @@ function Home() {
       </div>
       <figure className="cut"><span className="sig-w sig-l" aria-hidden="true">ΧΡΗΣΤΟΣ</span><img src={cutout} alt="Ο Χρήστος Κόλτσης, ασφαλιστικός και χρηματοοικονομικός σύμβουλος στην Έδεσσα" width={447} height={897} fetchPriority="high" /><span className="sig-w sig-r" aria-hidden="true">ΚΟΛΤΣΗΣ</span></figure>
     </section>
+
+    <CareAppBanner />
 
     <h2 className="section">Λίγα λόγια για μένα</h2>
     <p className="lead">Ποιος είμαι και πώς δουλεύω.</p>
@@ -328,7 +331,8 @@ export default function App({ initial }: { initial?: string }) {
     : route === 'blog' ? <Articles key={postId ?? 0} postId={postId} guides={<Posts />} />
     : route === 'grafo' ? <Grafo />
     : route.startsWith('arthro-') ? <Article id={route.slice(7)} />
-    : route === 'epikoinonia' ? <><span className="tag">Επαφή</span><h1>Ας μιλήσουμε</h1><p className="lead">Ένα τηλεφώνημα, ένας καφές στην Έδεσσα ή μια βιντεοκλήση. Όπως σε βολεύει.</p><Banner k="thema" /><Callback /><Channels /><GoogleReviews /></>
+    : route === 'careapp' ? <CareAppPage form={<Callback topic="NN CareApp" />} />
+    : route === 'epikoinonia' ? <><span className="tag">Επαφή</span><h1>Ας μιλήσουμε</h1><p className="lead">Ένα τηλεφώνημα, ένας καφές στην Έδεσσα ή μια βιντεοκλήση. Όπως σε βολεύει.</p><Banner k="thema" /><Callback /><CareAppCard /><Channels /><GoogleReviews /></>
     : route === 'aporrito' ? <Privacy /> : <Home />
   return <>
     <header className={menu ? 'open' : undefined}><div className="pill">

@@ -6,6 +6,8 @@ on:
   # Once a day, so new posts written in /grafo/ get their own page and enter the sitemap
   schedule:
     - cron: '23 3 * * *'
+    # Right after the NN CareApp promotion ends (00:05 Greek time on 1 January), so its banner leaves the built pages too
+    - cron: '5 22 31 12 *'
   workflow_dispatch:
 
 permissions:
