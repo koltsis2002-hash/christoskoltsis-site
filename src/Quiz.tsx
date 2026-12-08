@@ -4,8 +4,10 @@ import { Topic } from './Decks'
 import { ReviewLink } from './Reviews'
 import { type A, type Deck, THEMES, WORD, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
 import { calc as calcSavings, sanitize as sanitizeSavings } from '../supabase/functions/site-lead/apotamieusi'
+import type { CostView } from '../supabase/functions/site-lead/cost'
 
 const eur = (n: number) => Math.round(n).toLocaleString('el-GR') + ' €'
+const eur2 = (n: number) => n.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'
 
 const LEAD_URL = 'https://rcvdnisyznxhwdfakhfl.supabase.co/functions/v1/site-lead'
 const PHONE = '6989118348'
@@ -86,6 +88,7 @@ export function QuizPage() {
   const [phase, setPhase] = useState<'q' | 'contact' | 'done'>('q')
   const [f, setF] = useState({ name: '', email: '', phone: '', consent: false, website: '' })
   const [sent, setSent] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
+  const [price, setPrice] = useState<CostView | null>(null)
   const [t0] = useState(() => Date.now())
   const timer = useRef<number>(undefined)
   const top = useRef<HTMLDivElement>(null)
@@ -96,7 +99,7 @@ export function QuizPage() {
   useEffect(() => {
     const v = new URLSearchParams(location.search || location.hash.split('?')[1] || '').get('thema') as Deck
     const nt = THEMES.includes(v) ? v : null
-    if (nt !== t) { setT(nt); setA({}); setI(0); setPhase('q'); setSent('idle') }
+    if (nt !== t) { setT(nt); setA({}); setI(0); setPhase('q'); setSent('idle'); setPrice(null) }
   })
 
   const list = QS.filter(q => forTopic(q, t) && (!q.show || q.show(a)))
@@ -145,11 +148,11 @@ export function QuizPage() {
         name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), consent: f.consent, website: f.website,
         topic: t ? `Ερωτηματολόγιο ${WORD[t]}` : 'Ερωτηματολόγιο αναγκών', source: 'erotimatologio', message: summary(full, t), answers: { ...full, scores: scores(full) }, elapsed_ms: Date.now() - t0 }) })
       const j = await r.json().catch(() => ({}))
-      setSent(r.ok && j.ok ? 'ok' : 'err')
+      setSent(r.ok && j.ok ? 'ok' : 'err'); setPrice(r.ok && j.ok && j.cost ? j.cost : null)
     } catch { setSent('err') }
     setPhase('done'); scroll()
   }
-  const restart = () => { setA({}); setI(0); setPhase('q'); setSent('idle'); scroll() }
+  const restart = () => { setA({}); setI(0); setPhase('q'); setSent('idle'); setPrice(null); scroll() }
 
   if (phase === 'done') {
     const r = rank(a), L = letter(a), calm = r[0].score < 45, first = f.name.trim().split(' ')[0]
@@ -165,6 +168,13 @@ export function QuizPage() {
         {!t && <span className="rank">{j + 1}η ανάγκη</span>}<Topic k={x.d} />
         <ul>{reasons(x.d, a).map(t => <li key={t}>{t}</li>)}</ul>
         <a className="learn" href={href(x.d)}>Μάθε για αυτήν →</a></div>)}</div>
+      {price && <section className="card cost-res">
+        <span className="tag">ΕΝΔΕΙΚΤΙΚΟ ΚΟΣΤΟΣ · ΜΠΟΡΕΙ ΝΑ ΔΙΑΦΕΡΕΙ ΣΤΟ ΤΕΛΙΚΟ ΠΡΟΓΡΑΜΜΑ</span>
+        <ul className="cost-rows">{price.rows.map(x => <li key={x.need}><Topic k={x.need} sm /><span className="small">{x.who}</span><b>{eur2(x.monthly)}<small> /μήνα</small></b></li>)}</ul>
+        <div className="cost-total"><span>Σύνολο, ενδεικτικά</span><b>{eur2(price.total)}</b><span>/μήνα · περίπου {price.annual.toLocaleString('el-GR')} € τον χρόνο</span></div>
+        <div className="note">{price.note}</div>
+        <p className="small">{price.fine}</p>
+      </section>}
       {sv && sr && <section className="card sav-res">
         <span className="tag">Η ΑΠΟΤΑΜΙΕΥΣΗ ΣΟΥ</span>
         <p className="small">Σε {yrs}</p>
@@ -211,7 +221,7 @@ export function QuizPage() {
         <div className="actions">{i > 0 && <button className="btn ghost" onClick={back}>← Πίσω</button>}<button className="btn" disabled={!ok} onClick={next}>Επόμενο →</button></div>
       </> : <form onSubmit={submit} className="qz-form">
         <h2>Πού να σου στείλω τα αποτελέσματα;</h2>
-        {priced && <p className="note">🔒 Το ενδεικτικό κόστος για {t ? <Topic k={t} sm /> : 'τις ανάγκες σου'} σου έρχεται στο email, μαζί με τα αποτελέσματα.</p>}
+        {priced && <p className="note">🔒 Το ενδεικτικό κόστος για {t ? <Topic k={t} sm /> : 'τις ανάγκες σου'} το βλέπεις αμέσως μαζί με τα αποτελέσματα, και σου έρχεται και στο email.</p>}
         <label>Όνομα<input autoComplete="name" required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>
         <label>Email<input type="email" inputMode="email" autoComplete="email" required value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
         {f.email.trim().length > 3 && !emailOk && <p className="small" role="alert">Έλεγξε το email, π.χ. onoma@gmail.com</p>}

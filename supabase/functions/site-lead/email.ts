@@ -2,7 +2,7 @@ import { type A, WORD, letter, rank, reasons, thema } from "./needs.ts";
 import { calc as calcSavings, sanitize as sanitizeSavings } from "./apotamieusi.ts";
 import { type Kid, MODEL_LABEL, calc } from "./spoudes.ts";
 import { calc as calcPension, sanitize as sanitizePension } from "./syntaxi.ts";
-import type { Cost } from "./cost.ts";
+import { type Cost, costView } from "./cost.ts";
 
 // The confirmation email the visitor receives after any form on the site.
 // Built only from fields the function has already validated, never from free HTML sent by the browser.
@@ -117,19 +117,9 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
   let costHtml = "", costText = "";
   if (quiz && cost) {
     const eur2 = (n: number) => n.toLocaleString("el-GR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-    const ORDER = (["ygeia", "zoi", "apotamieusi"] as const).filter((d) => cost.byNeed[d]);
-    const who = (d: string) => {
-      const ls = cost.lines.filter((l) => l.need === d);
-      if (d === "apotamieusi") return `Ό,τι περισσεύει από τα ${cost.budget} € που μου είπες, για το αύριο`;
-      // The life price only makes sense next to the capital it buys
-      if (d === "zoi") { const cap = ls.find((l) => l.capital)?.capital; return cap ? `Κεφάλαιο ${eur(cap)} · ζωή και ανικανότητα` : "Για σένα · ζωή και ανικανότητα"; }
-      const people = new Set(ls.map((l) => l.who)).size;
-      return people > 1 ? `Για ${people} άτομα, με την έκπτωση οικογένειας` : "Για σένα";
-    };
+    const v = costView(cost), ORDER = v.rows.map((r) => r.need), who = (d: string) => v.rows.find((r) => r.need === d)!.who;
     const line = (d: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #eee;width:56px;vertical-align:middle"><img src="${SITE}/img/email/${d}-mikri.jpg" width="44" height="44" alt="" style="display:block;border-radius:10px;border:0"></td><td style="padding:10px 8px;border-bottom:1px solid #eee"><span style="font-size:20px;font-weight:bold;color:#e56410">${WORD[d as keyof typeof WORD]}</span><br><span style="font-size:13px;color:#5c5c5c">${esc(who(d))}</span></td><td style="padding:10px 0;border-bottom:1px solid #eee;text-align:right;font-size:17px;font-weight:bold;white-space:nowrap">${eur2(cost.byNeed[d as keyof typeof cost.byNeed] ?? 0)}<br><span style="font-size:12px;font-weight:normal;color:#5c5c5c">/μήνα</span></td></tr>`;
-    const fits = cost.total <= cost.budget;
-    const note = fits ? `Είναι μέσα στα ${cost.budget} € που μου είπες ότι θα διέθετες τον μήνα. Στο τηλέφωνο το προσαρμόζουμε σε ό,τι σου ταιριάζει.` : `Είναι πάνω από τα ${cost.budget} € που μου είπες ότι θα διέθετες τον μήνα. Στο τηλέφωνο βλέπουμε μαζί πώς το προσαρμόζουμε, για παράδειγμα ξεκινώντας από την πρώτη σου ανάγκη.`;
-    const fine = `Το κόστος είναι ενδεικτικό και μπορεί να διαφέρει στο τελικό πρόγραμμα, ανάλογα με τα στοιχεία υγείας, την ηλικία κατά την έναρξη και τους όρους του συμβολαίου.${cost.byNeed.apotamieusi ? " Το ποσό της αποταμίευσης το αποφασίζεις εσύ." : ""} Δεν είναι προσφορά.`;
+    const note = v.note, fine = v.fine;
     costHtml = `<tr><td style="padding:14px 32px 4px">${label("ΕΝΔΕΙΚΤΙΚΟ ΚΟΣΤΟΣ · ΜΠΟΡΕΙ ΝΑ ΔΙΑΦΕΡΕΙ ΣΤΟ ΤΕΛΙΚΟ ΠΡΟΓΡΑΜΜΑ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${ORDER.map(line).join("")}</table>` +
       `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:10px"><tr><td style="background:#e56410;border-radius:12px;padding:14px 16px;color:#111"><span style="font-size:13px">Σύνολο, ενδεικτικά</span><br><b style="font-size:24px;white-space:nowrap">${eur2(cost.total)}</b> <span style="font-size:13px">/μήνα · περίπου ${cost.annual.toLocaleString("el-GR")} € τον χρόνο</span></td></tr></table>` +
       `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px">${esc(note)}</div><div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">${esc(fine)}</div></td></tr>`;

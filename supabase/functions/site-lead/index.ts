@@ -5,7 +5,7 @@ import { type A, WORD, thema } from "./needs.ts";
 import { calc as calcSavings, sanitize as sanitizeSavings } from "./apotamieusi.ts";
 import { sanitize } from "./spoudes.ts";
 import { sanitize as sanitizePension } from "./syntaxi.ts";
-import { type Cost, quizCost } from "./cost.ts";
+import { type Cost, costView, quizCost } from "./cost.ts";
 
 // Επιτρεπόμενες διευθύνσεις του σάιτ
 const ALLOWED = [
@@ -146,5 +146,6 @@ Deno.serve(async (req) => {
       }
     } catch { /* the request is already saved and Christos already notified */ }
   }
-  return json({ ok: true }, 200, origin);
+  // Same figures the email shows, so the visitor sees them straight away (only while COST_TO_CLIENT is on)
+  return json({ ok: true, ...(costToClient && cost ? { cost: costView(cost) } : {}) }, 200, origin);
 });
