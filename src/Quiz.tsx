@@ -3,6 +3,9 @@ import { href } from './routes'
 import { Topic } from './Decks'
 import { ReviewLink } from './Reviews'
 import { type A, type Deck, THEMES, WORD, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
+import { calc as calcSavings, sanitize as sanitizeSavings } from '../supabase/functions/site-lead/apotamieusi'
+
+const eur = (n: number) => Math.round(n).toLocaleString('el-GR') + ' €'
 
 const LEAD_URL = 'https://rcvdnisyznxhwdfakhfl.supabase.co/functions/v1/site-lead'
 const PHONE = '6989118348'
@@ -58,7 +61,7 @@ const forTopic = (q: Q, t: Deck | null) => !t || q.part === t || q.part === 'Τ�
 const INTRO: Record<Deck, string> = {
   ygeia: 'Λίγες ερωτήσεις μόνο για την υγεία, μία τη φορά. Στο τέλος σου στέλνω τα αποτελέσματα στο email. Χωρίς υποχρέωση.',
   zoi: 'Λίγες ερωτήσεις μόνο για την ασφάλεια ζωής, μία τη φορά. Στο τέλος σου στέλνω τα αποτελέσματα στο email. Χωρίς υποχρέωση.',
-  apotamieusi: 'Λίγες ερωτήσεις μόνο για την αποταμίευση, μία τη φορά. Στο τέλος σου στέλνω στο email πόσα μαζεύεις και πόσα χρειάζεσαι τον μήνα για τον στόχο σου. Χωρίς υποχρέωση.',
+  apotamieusi: 'Λίγες ερωτήσεις μόνο για την αποταμίευση, μία τη φορά. Στο τέλος βλέπεις πόσα μαζεύεις και πόσα χρειάζεσαι τον μήνα για τον στόχο σου, και σου τα στέλνω και στο email. Χωρίς υποχρέωση.',
 }
 
 // Plain-text summary for Christos (Telegram / JARVIS); the visitor never sees it
@@ -150,6 +153,10 @@ export function QuizPage() {
 
   if (phase === 'done') {
     const r = rank(a), L = letter(a), calm = r[0].score < 45, first = f.name.trim().split(' ')[0]
+    // Same figures and sentences as the email: the visitor's own goal and monthly amount (on the full questionnaire only when there is a goal)
+    const sv = t === 'apotamieusi' || (!t && r.some(x => x.d === 'apotamieusi')) ? sanitizeSavings(a) : null
+    const sr = sv && (t === 'apotamieusi' || sv.target) ? calcSavings(sv) : null
+    const yrs = sv ? `${sv.years} ${sv.years === 1 ? 'χρόνο' : 'χρόνια'}` : ''
     return <div ref={top} className="quiz">
       <span className="tag">Τα αποτελέσματά σου</span>
       <h1>{first}, {calm ? <em>είσαι σε καλό δρόμο</em> : <em>από εδώ ξεκινάμε</em>}</h1>
@@ -158,6 +165,18 @@ export function QuizPage() {
         {!t && <span className="rank">{j + 1}η ανάγκη</span>}<Topic k={x.d} />
         <ul>{reasons(x.d, a).map(t => <li key={t}>{t}</li>)}</ul>
         <a className="learn" href={href(x.d)}>Μάθε για αυτήν →</a></div>)}</div>
+      {sv && sr && <section className="card sav-res">
+        <span className="tag">Η ΑΠΟΤΑΜΙΕΥΣΗ ΣΟΥ</span>
+        <p className="small">Σε {yrs}</p>
+        <div className="pills3">
+          {sv.target && sr.monthly !== null && <><div><small>Ο στόχος σου</small><b>{eur(sv.target)}</b></div><div className="hot"><small>Βάλε στην άκρη</small><b>{eur(sr.monthly)}</b><span>/μήνα</span></div></>}
+          {t === 'apotamieusi' && <div className={sv.target ? '' : 'hot'}><small>Με {eur(sv.budget)} /μήνα</small><b>{eur(sr.fromBudget)}</b></div>}
+        </div>
+        {sv.target && sr.monthly !== null && <p>Για να μαζέψεις {eur(sv.target)} σε {yrs}, χρειάζεται να βάζεις περίπου {eur(sr.monthly)} τον μήνα. Σε σημερινά χρήματα, τα {eur(sv.target)} τότε αξίζουν περίπου {eur(sr.targetToday!)}.</p>}
+        {t === 'apotamieusi' && <p>Με τα {eur(sv.budget)} τον μήνα που μου είπες, σε {yrs} βάζεις {eur(sr.paidIn)} και μαζεύεις περίπου {eur(sr.fromBudget)}.</p>}
+        {sr.delayMonthly !== null && <div className="note">Αν ξεκινήσεις {sr.delayYears} {sr.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, για τον ίδιο στόχο χρειάζεσαι {eur(sr.delayMonthly)} τον μήνα αντί για {eur(sr.monthly!)}.</div>}
+        <p className="small">Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ και το μεσαίο σενάριο απόδοσης, μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</p>
+      </section>}
       <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.{t && <> Θες να δεις και τις άλλες ανάγκες σου; <a href={href('erotimatologio')}>Κάνε όλο το ερωτηματολόγιο</a>.</>}</div>
       <section className="card letter">
         <span className="tag">Για σένα, {first}</span>

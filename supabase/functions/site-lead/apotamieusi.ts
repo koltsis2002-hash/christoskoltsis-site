@@ -1,5 +1,5 @@
 // Savings goal, the same way as the studies and pension calculators: the visitor's own goal and monthly amount,
-// grown with the NN Hellas middle scenario (after charges). No imports on purpose. Never shown on the page, only in the email.
+// grown with the NN Hellas middle scenario (after charges). No imports on purpose. Shown on the questionnaire result page and in the email, with no percentage on screen.
 
 export const RETURN = 0.064, INF = 0.02
 
