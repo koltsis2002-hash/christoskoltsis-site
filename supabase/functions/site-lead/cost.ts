@@ -76,3 +76,24 @@ export async function quizCost(sb: Sb, answers: A, only: Need | null = null): Pr
   const family = 1 + (input.maritalStatus === 'married' && input.coverageScope === 'family' && input.spouseAge ? 1 : 0) + (input.coverageScope === 'self' ? 0 : (input.childrenAges as number[]).length)
   return { lines, byNeed, total, annual: Math.round(total * 12), budget: Number(input.monthlyBudget), version, family }
 }
+
+export type CostView = { rows: { need: Need; who: string; monthly: number }[]; total: number; annual: number; budget: number; note: string; fine: string }
+
+// What the visitor sees (page and email): no program names, only the need, who it covers and the monthly amount
+export function costView(cost: Cost): CostView {
+  const eur = (n: number) => Math.round(n).toLocaleString('el-GR') + ' €'
+  const ORDER = (['ygeia', 'zoi', 'apotamieusi'] as const).filter((d) => cost.byNeed[d])
+  const who = (d: Need) => {
+    const ls = cost.lines.filter((l) => l.need === d)
+    if (d === 'apotamieusi') return `Ό,τι περισσεύει από τα ${cost.budget} € που μου είπες, για το αύριο`
+    // The life price only makes sense next to the capital it buys
+    if (d === 'zoi') { const cap = ls.find((l) => l.capital)?.capital; return cap ? `Κεφάλαιο ${eur(cap)} · ζωή και ανικανότητα` : 'Για σένα · ζωή και ανικανότητα' }
+    const people = new Set(ls.map((l) => l.who)).size
+    return people > 1 ? `Για ${people} άτομα, με την έκπτωση οικογένειας` : 'Για σένα'
+  }
+  const note = cost.total <= cost.budget
+    ? `Είναι μέσα στα ${cost.budget} € που μου είπες ότι θα διέθετες τον μήνα. Στο τηλέφωνο το προσαρμόζουμε σε ό,τι σου ταιριάζει.`
+    : `Είναι πάνω από τα ${cost.budget} € που μου είπες ότι θα διέθετες τον μήνα. Στο τηλέφωνο βλέπουμε μαζί πώς το προσαρμόζουμε, για παράδειγμα ξεκινώντας από την πρώτη σου ανάγκη.`
+  const fine = `Το κόστος είναι ενδεικτικό και μπορεί να διαφέρει στο τελικό πρόγραμμα, ανάλογα με τα στοιχεία υγείας, την ηλικία κατά την έναρξη και τους όρους του συμβολαίου.${cost.byNeed.apotamieusi ? ' Το ποσό της αποταμίευσης το αποφασίζεις εσύ.' : ''} Δεν είναι προσφορά.`
+  return { rows: ORDER.map((d) => ({ need: d, who: who(d), monthly: cost.byNeed[d] ?? 0 })), total: cost.total, annual: cost.annual, budget: cost.budget, note, fine }
+}

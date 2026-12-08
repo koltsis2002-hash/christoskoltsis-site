@@ -543,3 +543,14 @@ html{zoom:var(--z)}
 @media(prefers-reduced-motion:reduce){.care-dot{animation:none}.care-img{transition:none}.care-hero:hover .care-img{transform:none}}
 
 .care-pic{display:block;width:100%;height:auto;border-radius:18px;margin:4px 0 18px;background:var(--fill)}
+
+/* Indicative cost on the questionnaire result page (same figures and sentences as the email) */
+.cost-res{gap:12px}
+.cost-rows{list-style:none;display:flex;flex-direction:column}
+.cost-rows li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cost-rows li .small{grid-column:1/-1;grid-row:2}
+.cost-rows b{grid-column:3;grid-row:1;justify-self:end;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cost-rows b small{font-size:12px;font-weight:400;color:var(--muted)}
+.cost-total{background:var(--accent);color:var(--on);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.cost-total b{font-size:26px;white-space:nowrap}
+.cost-total span{font-size:13px}
