@@ -1,7 +1,7 @@
 import { type FormEvent, useMemo, useState } from 'react'
 import type { Slide } from './Decks'
 import { href } from './routes'
-import { RATES, project, calc as calcCap, disclaimer, type Row, type Cap } from '../supabase/functions/site-lead/kefalaia'
+import { RATES, calc as calcCap, disclaimer, type Row, type Cap } from '../supabase/functions/site-lead/kefalaia'
 
 // Lump-sum capital programme: same model as Christos's JARVIS (charges taken monthly, three scenario returns),
 // plus the optional monthly payout as a percentage of the account value that depends on age.
@@ -29,44 +29,6 @@ function Chart({ runs, amount }: { runs: Row[][]; amount: number }) {
     {ticks.map(i => <text key={i} x={x(i)} y={H - 6} textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>{i + 1}ο έτος</text>)}
   </svg>
 }
-
-function Calculator() {
-  const [amount, setAmount] = useState(100000)
-  const [age, setAge] = useState(60)
-  const [years, setYears] = useState(10)
-  const [withPayout, setWithPayout] = useState(true)
-  const res = useMemo(() => RATES.map(r => project(amount, age, years, r, withPayout)), [amount, age, years, withPayout])
-  const last = (k: number) => res[k].rows[years - 1]
-  return <div className="sav-calc">
-    <div className="sav-ctl">
-      <label className="num-in"><span className="lbl"><span>Το κεφάλαιο που έχεις</span><b>{eur(amount)}</b></span>
-        <input type="range" min={20000} max={500000} step={5000} value={amount} onChange={e => setAmount(+e.target.value)} /></label>
-      <label className="num-in"><span className="lbl"><span>Η ηλικία σου</span><b>{age}</b></span>
-        <input type="range" min={30} max={80} value={age} onChange={e => setAge(+e.target.value)} /></label>
-      <label className="num-in"><span className="lbl"><span>Για πόσα χρόνια</span><b>{years}</b></span>
-        <input type="range" min={5} max={30} value={years} onChange={e => setYears(+e.target.value)} /></label>
-      <div className="sav-esc"><span>Τι θες να δεις;</span>
-        <div className="seg3">
-          <button type="button" aria-pressed={!withPayout} onClick={() => setWithPayout(false)}>Χωρίς καταβολές</button>
-          <button type="button" aria-pressed={withPayout} onClick={() => setWithPayout(true)}>Με μηνιαίες καταβολές</button></div></div>
-    </div>
-    {withPayout
-      ? <div className="pills3">
-        <div><small>Μηνιαία καταβολή</small><b>{eur(res[1].first)} → {eur(res[1].last)}</b><span>από την 1η μέρα ως το τέλος, μεσαίο σενάριο</span></div>
-        <div className="hot"><small>Σύνολο που παίρνεις</small><b>{eur(last(1).got)}</b><span>σε {years} χρόνια, μεσαίο σενάριο</span></div>
-        <div><small>Μένει στον λογαριασμό</small><b>{eur(last(1).value)}</b><span>{eur(last(0).value)} – {eur(last(2).value)} στα τρία σενάρια</span></div>
-      </div>
-      : <div className="pills3">
-        <div><small>Σήμερα</small><b>{eur(amount)}</b><span>το κεφάλαιό σου</span></div>
-        <div className="hot"><small>Μεσαίο σενάριο</small><b>{eur(last(1).value)}</b><span>με {pct(RATES[1])} τον χρόνο</span></div>
-        <div><small>Εύρος</small><b>{eur(last(0).value)} – {eur(last(2).value)}</b><span>{pct(RATES[0])} έως {pct(RATES[2])}</span></div>
-      </div>}
-    <Chart runs={res.map(r => r.rows)} amount={amount} />
-    <p className="sav-leg"><span><i className="lm" />Μεσαίο σενάριο</span><span><i className="lb" />Από το χαμηλό ως το υψηλό σενάριο</span><span><i className="lp" />Το κεφάλαιο που έβαλες</span></p>
-    <p className="small">{disclaimer(age, withPayout)}</p>
-  </div>
-}
-
 
 const LEAD_URL = 'https://rcvdnisyznxhwdfakhfl.supabase.co/functions/v1/site-lead'
 
@@ -122,7 +84,7 @@ export function CapitalQuiz() {
       <p className="small">{disclaimer(c.age, withPayout)}</p>
     </section>
   }
-  if (step === 4) return <div className="quiz cq">
+  if (step === 4) return <div className="quiz cq" id="erotiseis-thema">
     <span className="tag">Τα αποτελέσματά σου</span>
     <h2 className="quiz-h">{first}, <em>τα κεφάλαιά σου σε δύο εκδοχές</em></h2>
     <p className="lead">Με κεφάλαιο {eur(c.amount)}, στα {c.age} σου, για {c.years} χρόνια. Βλέπεις δύο εκδοχές: τι γίνεται αν το αφήσεις να δουλεύει, και τι αν παίρνεις κάθε μήνα μια καταβολή.</p>
@@ -131,7 +93,7 @@ export function CapitalQuiz() {
       <p>{sent === 'ok' ? (digits ? 'Έλαβα τις απαντήσεις σου και θα σε καλέσω σύντομα. Θα σου έρθει και email με τα αποτελέσματα. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.' : 'Έλαβα τις απαντήσεις σου. Θα σου έρθει και email με τα αποτελέσματα, και θα σου γράψω εγώ. Αν δεν το δεις σε λίγα λεπτά, κοίτα και στα ανεπιθύμητα.') : 'Οι απαντήσεις δεν έφτασαν σε μένα από εδώ. Πάρε με στο 6989118348 και τα λέμε.'}</p>
       <div className="actions"><a className="btn" href="tel:6989118348">Πάρε με τηλέφωνο</a><button className="btn ghost" onClick={() => { setStep(0); setSent('idle') }}>Από την αρχή</button></div></div>
   </div>
-  return <div className="quiz cq">
+  return <div className="quiz cq" id="erotiseis-thema">
     <span className="tag">Ερωτηματολόγιο · 1 λεπτό</span>
     <h2 className="quiz-h">Οι ερωτήσεις για σένα</h2>
     <p className="lead">Τρεις ερωτήσεις. Στο τέλος βλέπεις τα κεφάλαιά σου σε δύο εκδοχές, χωρίς και με μηνιαίες καταβολές, και σου τα στέλνω και στο email. Χωρίς υποχρέωση.</p>
@@ -156,4 +118,7 @@ export function CapitalQuiz() {
   </div>
 }
 
-export const CAPITAL_EXAMPLE: Slide = { tag: 'Παράδειγμα', title: 'Δες πώς θα μπορούσε να δουλέψει', body: <Calculator /> }
+export const CAPITAL_EXAMPLE: Slide = { tag: 'Παράδειγμα', title: 'Δες πώς θα μπορούσε να δουλέψει', body: <>
+  <p className="sav-lead">Θες να δεις πώς θα δούλευε με το δικό σου κεφάλαιο;</p>
+  <p>Απάντησε σε τρεις ερωτήσεις και δες τα δύο σενάρια, χωρίς και με μηνιαίες καταβολές.</p>
+  <div className="actions"><a className="btn" href="#erotiseis-thema">Κάνε τις ερωτήσεις →</a></div></> }
