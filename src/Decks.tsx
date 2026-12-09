@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { href } from './routes'
 import { SAVINGS } from './Savings'
 import { CAPITAL_EXAMPLE } from './Capital'
+import { QuizPage } from './Quiz'
 import { Banner } from './Banner'
 import { BizQuiz } from './BizQuiz'
 import { CareAppCard } from './CareApp'
@@ -281,19 +282,18 @@ function BusinessWhatIf() {
 }
 
 // Each topic page leads to the questionnaire with only that topic's questions (src/Quiz.tsx, ?thema=)
-const QUIZ_TEXT = 'Λίγες απλές ερωτήσεις μόνο για αυτό το θέμα. Στο τέλος σου στέλνω τα αποτελέσματα στο email, χωρίς υποχρέωση.'
 export function DeckPage({ k }: { k: DeckKey }) {
   const d = DECKS[k]
   const quiz = k === 'ygeia' || k === 'zoi' || k === 'apotamieusi' ? href('erotimatologio') + '?thema=' + k : null
   return <>
     <h1><Topic k={k} /><span className="h1-sub">{d.label}</span></h1>
-    <p className="lead">{d.lead} Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.</p>
+    <p className="lead">{d.lead}{quiz ? '' : ' Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.'}</p>
     {k !== 'diaxeirisi' && <Banner k={k} />}
     {k === 'epixeiriseis' && <BusinessIntro />}
-    {quiz && <div className="actions"><a className="btn" href={quiz}>Κάνε τις ερωτήσεις για εσένα →</a></div>}
+    {quiz && <QuizPage theme={k as 'ygeia' | 'zoi' | 'apotamieusi'} embedded />}
+    {quiz && <><h2 className="section">Θες πρώτα να διαβάσεις;</h2><p className="lead">Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.</p></>}
     <Deck k={k} />
     {k === 'epixeiriseis' && <BusinessWhatIf />}
-    {quiz && <a className="card band" href={quiz}><span className="tag">2 λεπτά</span><Topic k={k} /><h2>Οι ερωτήσεις για σένα</h2><p>{QUIZ_TEXT}</p><span className="more">Ξεκίνα τις ερωτήσεις →</span></a>}
     {k === 'ygeia' && <CareAppCard />}
     <Faq k={k} />
     <Share text={`${d.label}, με απλά λόγια:`} />

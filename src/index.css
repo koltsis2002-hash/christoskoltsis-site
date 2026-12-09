@@ -543,3 +543,7 @@ html{zoom:var(--z)}
 @media(prefers-reduced-motion:reduce){.care-dot{animation:none}.care-img{transition:none}.care-hero:hover .care-img{transform:none}}
 
 .care-pic{display:block;width:100%;height:auto;border-radius:18px;margin:4px 0 18px;background:var(--fill)}
+
+/* Questionnaire placed inside a topic page */
+.quiz-h{font-size:clamp(26px,4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:6px 0 10px}
+.quiz-h em{font-style:normal;color:var(--text)}
