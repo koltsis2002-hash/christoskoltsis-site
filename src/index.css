@@ -547,3 +547,6 @@ html{zoom:var(--z)}
 /* Questionnaire placed inside a topic page */
 .quiz-h{font-size:clamp(26px,4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:6px 0 10px}
 .quiz-h em{font-style:normal;color:var(--text)}
+.cq-two{display:grid;gap:14px}
+@media(min-width:900px){.cq-two{grid-template-columns:1fr 1fr}}
+.cq-two .card{min-width:0}

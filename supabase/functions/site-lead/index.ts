@@ -4,6 +4,8 @@ import { buildEmail } from "./email.ts";
 import { type A, WORD, thema } from "./needs.ts";
 import { calc as calcSavings, sanitize as sanitizeSavings } from "./apotamieusi.ts";
 import { sanitize } from "./spoudes.ts";
+import { sanitize as sanitizeCapital } from "./kefalaia.ts";
+import { sanitize as sanitizeBiz } from "./biz.ts";
 import { sanitize as sanitizePension } from "./syntaxi.ts";
 import { type Cost, quizCost } from "./cost.ts";
 
@@ -59,17 +61,20 @@ Deno.serve(async (req) => {
   // Το ερωτηματολόγιο ζητά υποχρεωτικά email· το τηλέφωνο είναι προαιρετικό
   const studies = lead.source === "spoudes";
   const pension = lead.source === "syntaxi";
-  const quiz = lead.source === "erotimatologio" || studies || pension;
+  const capital = lead.source === "kefalaia";
+  const biz = lead.source === "epixeirisi";
+  const quiz = lead.source === "erotimatologio" || studies || pension || capital || biz;
   const digits = lead.phone.replace(/\D/g, "");
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email);
-  const phoneOk = quiz ? digits.length === 0 || digits.length >= 10 : digits.length >= 10;
+  // The business questionnaire keeps the phone required: Christos calls back
+  const phoneOk = quiz && !biz ? digits.length === 0 || digits.length >= 10 : digits.length >= 10;
   if (lead.name.length < 2 || !phoneOk || !lead.consent || (quiz && !emailOk)) return json({ ok: false, error: "invalid" }, 422, origin);
   if (lead.email && !emailOk) return json({ ok: false, error: "invalid_email" }, 422, origin);
   const raw = quiz && b.answers && typeof b.answers === "object" ? JSON.stringify(b.answers) : "";
   const parsed = raw && raw.length <= 4000 ? JSON.parse(raw) : null;
   // The studies figures are recomputed from sanitized inputs, never taken from the browser
-  const answers = studies ? (sanitize(parsed) ? { kids: sanitize(parsed) } : null) : pension ? sanitizePension(parsed) : parsed;
-  if ((studies || pension) && !answers) return json({ ok: false, error: "invalid" }, 422, origin);
+  const answers = studies ? (sanitize(parsed) ? { kids: sanitize(parsed) } : null) : pension ? sanitizePension(parsed) : capital ? sanitizeCapital(parsed) : biz ? sanitizeBiz(parsed) : parsed;
+  if ((studies || pension || capital || biz) && !answers) return json({ ok: false, error: "invalid" }, 422, origin);
   // A questionnaire from one topic page carries thema = ygeia | zoi | apotamieusi; anything else means the full one
   const only = lead.source === "erotimatologio" && answers && typeof answers === "object" ? thema(answers as A) : null;
   if (lead.source === "erotimatologio" && answers && typeof answers === "object" && !only) delete (answers as Record<string, unknown>).thema;
@@ -103,7 +108,7 @@ Deno.serve(async (req) => {
   let tg = false;
   if (token && chat) {
     const lines = [
-      studies ? "🟠 <b>Νέος υπολογισμός σπουδών από το σάιτ</b>" : pension ? "🟠 <b>Νέος υπολογισμός σύνταξης από το σάιτ</b>" : quiz ? `🟠 <b>Νέο ερωτηματολόγιο${only ? " " + WORD[only] : ""} από το σάιτ</b>` : "🟠 <b>Νέο αίτημα από το σάιτ</b>",
+      studies ? "🟠 <b>Νέος υπολογισμός σπουδών από το σάιτ</b>" : pension ? "🟠 <b>Νέος υπολογισμός σύνταξης από το σάιτ</b>" : capital ? "🟠 <b>Νέος υπολογισμός κεφαλαίων από το σάιτ</b>" : quiz ? `🟠 <b>Νέο ερωτηματολόγιο${only ? " " + WORD[only] : ""} από το σάιτ</b>` : "🟠 <b>Νέο αίτημα από το σάιτ</b>",
       `👤 ${esc(lead.name)}`,
       lead.phone && `📞 ${esc(lead.phone)}`,
       lead.email && `✉️ ${esc(lead.email)}`,
