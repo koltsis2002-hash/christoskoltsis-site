@@ -4,6 +4,7 @@ import { type Kid, MODEL_LABEL, calc } from "./spoudes.ts";
 import { calc as calcPension, sanitize as sanitizePension } from "./syntaxi.ts";
 import { NONE as BIZ_NONE, TAX as BIZ_TAX, findings as bizFindings, sanitize as sanitizeBiz } from "./biz.ts";
 import { RATES as CAP_RATES, calc as calcCap, disclaimer as capNote, fmtPct, sanitize as sanitizeCap } from "./kefalaia.ts";
+import { COST_NOTE as LIFE_COST_NOTE, COVERED as LIFE_COVERED, FINE as LIFE_FINE, calc as calcLife, meaning as lifeMeaning, sanitize as sanitizeLife } from "./kalypsi.ts";
 import type { Cost } from "./cost.ts";
 
 // The confirmation email the visitor receives after any form on the site.
@@ -44,7 +45,7 @@ export function prettyPhone(p: string) {
 
 // One photo under the orange header, matched to the topic. The files live in public/img/email and must be online before this runs.
 // The questionnaire shows the photo of the visitor's first need (ΥΓΕΙΑ, ΖΩΗ or ΑΠΟΤΑΜΙΕΥΣΗ).
-const PHOTO: Record<string, string> = { spoudes: "spoudes", syntaxi: "syntaxi", kefalaia: "apotamieusi", epixeirisi: "epixeiriseis" };
+const PHOTO: Record<string, string> = { spoudes: "spoudes", syntaxi: "syntaxi", kefalaia: "apotamieusi", epixeirisi: "epixeiriseis", kalypsi: "zoi" };
 const photoRow = (img: string) =>
   `<tr><td style="padding:0"><img src="${SITE}/img/email/${img}.jpg" width="600" height="240" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>`;
 
@@ -65,7 +66,9 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
   const capital = cap !== null;
   const bizA = lead.source === "epixeirisi" ? sanitizeBiz(input) : null;
   const biz = bizA !== null;
-  const calcDone = studies || pension || capital;
+  const kal = lead.source === "kalypsi" ? sanitizeLife(input) : null;
+  const life = kal !== null;
+  const calcDone = studies || pension || capital || life;
   // Questionnaire-style wording (thanks for the answers, results, call back), for the ERP questionnaire and the business one
   const qz = (lead.source === "erotimatologio" && answers !== null) || biz;
   const only = quiz && answers ? thema(answers) : null;
@@ -74,7 +77,7 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
   const hasPhone = lead.phone.replace(/\D/g, "").length >= 10;
   const days = lead.pref_day.split(",").map((d) => DAYS[d.trim()]).filter(Boolean).join(", ");
   const withName = (t: string) => (first ? `${t}, ${first}` : t);
-  const subject = studies ? withName("Το κόστος των σπουδών") : pension ? withName("Η σύνταξή σου") : capital ? withName("Τα κεφάλαιά σου") : biz ? withName("Τα αποτελέσματά σου") : quiz ? withName(only ? `${WORD[only]}: τα αποτελέσματά σου` : "Τα αποτελέσματά σου") : withName("Έλαβα το αίτημά σου");
+  const subject = studies ? withName("Το κόστος των σπουδών") : pension ? withName("Η σύνταξή σου") : capital ? withName("Τα κεφάλαιά σου") : life ? withName("Η ασφάλεια ζωής που χρειάζεσαι") : biz ? withName("Τα αποτελέσματά σου") : quiz ? withName(only ? `${WORD[only]}: τα αποτελέσματά σου` : "Τα αποτελέσματά σου") : withName("Έλαβα το αίτημά σου");
 
   const intro = calcDone
     ? hasPhone ? "Σε ευχαριστώ που έκανες τον υπολογισμό. Εδώ είναι το αποτέλεσμά σου και θα σε καλέσω σύντομα για να το δούμε μαζί." : "Σε ευχαριστώ που έκανες τον υπολογισμό. Εδώ είναι το αποτέλεσμά σου και θα σου γράψω εγώ για να το δούμε μαζί."
@@ -197,6 +200,23 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
   }
 
 
+
+  let lifeHtml = "", lifeText = "";
+  if (kal) {
+    const r = calcLife(kal);
+    const cell = (k: string, v: string, sub: string, on = false) => `<td style="background:${on ? "#e56410" : "#f6f6f6"};border-radius:12px;padding:12px;font-size:12px;color:${on ? "#111" : "#5c5c5c"}" valign="top">${k}<br><b style="font-size:16px;color:#111">${v}</b><br><span style="font-size:11px">${sub}</span></td>`;
+    const where = `Εισόδημα ${eur(kal.income)} τον μήνα · ${kal.years} ${kal.years === 1 ? "χρόνο" : "χρόνια"}`;
+    const times = r.times >= 1 ? `περίπου ${r.times.toFixed(1).replace(".", ",")} φορές το ετήσιο εισόδημά σου` : "για να είναι ήσυχοι οι δικοί σου";
+    const small = (t: string) => `<div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">${esc(t)}</div>`;
+    lifeHtml = `<tr><td style="padding:6px 32px 4px">${label("Η ΑΣΦΑΛΕΙΑ ΖΩΗΣ ΠΟΥ ΧΡΕΙΑΖΕΣΑΙ")}<div style="font-size:13px;color:#5c5c5c;padding-bottom:8px">${esc(where)}</div>` +
+      (r.covered
+        ? `<p style="margin:10px 0 0;font-size:15px;line-height:1.6">${esc(LIFE_COVERED)}</p>`
+        : `<table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${cell("Χρειάζονται συνολικά", eur(r.need), "σε σημερινά χρήματα")}${cell("Υπάρχουν ήδη", eur(kal.have), "αποταμιεύσεις και ασφάλειες")}${cell("Κεφάλαιο που λείπει", eur(r.capital), times, true)}</tr></table>` +
+          `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px"><b>Τι σημαίνει:</b> ${esc(lifeMeaning(kal, r.capital))}</div>${small(LIFE_COST_NOTE)}`) +
+      small(LIFE_FINE) + `</td></tr>`;
+    lifeText = ["Η ασφάλεια ζωής που χρειάζεσαι (" + where + ")", r.covered ? LIFE_COVERED : `Χρειάζονται συνολικά: ${eur(r.need)} (σε σημερινά χρήματα)\nΥπάρχουν ήδη: ${eur(kal.have)}\nΚεφάλαιο που λείπει: ${eur(r.capital)} (${times})\nΤι σημαίνει: ${lifeMeaning(kal, r.capital)}\n${LIFE_COST_NOTE}`, LIFE_FINE].join("\n\n");
+  }
+
   let bizHtml = "", bizText = "";
   if (bizA) {
     const items = bizFindings(bizA);
@@ -227,7 +247,7 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
 ${photoRow(quiz && answers ? rank(answers)[0].d : PHOTO[lead.source] ?? "thema")}
 <tr><td style="padding:28px 32px 6px"><div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410">${calcDone ? "ΤΟ ΑΠΟΤΕΛΕΣΜΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : qz ? "ΤΑ ΑΠΟΤΕΛΕΣΜΑΤΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : "ΤΟ ΑΙΤΗΜΑ ΣΟΥ ΕΦΤΑΣΕ"}</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;color:#111">Σε ευχαριστώ${first ? ", " + esc(first) : ""}!</h1></td></tr>
 <tr><td style="padding:10px 32px 14px;font-size:16px;line-height:1.6">${intro}</td></tr>
-${needs}${costHtml}${savingsHtml}${letterHtml}${studiesHtml}${pensionHtml}${capitalHtml}${bizHtml}
+${needs}${costHtml}${savingsHtml}${letterHtml}${studiesHtml}${pensionHtml}${capitalHtml}${lifeHtml}${bizHtml}
 <tr><td style="padding:10px 32px 4px">${label("ΤΑ ΣΤΟΙΧΕΙΑ ΠΟΥ ΜΟΥ ΕΔΩΣΕΣ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #eee">${rows}</table></td></tr>
 <tr><td style="padding:18px 32px 4px">${label("ΤΙ ΑΚΟΛΟΥΘΕΙ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${steps}</table></td></tr>
 <tr><td style="padding:10px 32px 0;font-size:14px;line-height:1.6;color:#4a4a4a">Αν κάτι από τα παραπάνω δεν σου κάνει, απάντησε σε αυτό το email ή πάρε με κατευθείαν.</td></tr>
@@ -238,7 +258,7 @@ ${needs}${costHtml}${savingsHtml}${letterHtml}${studiesHtml}${pensionHtml}${capi
 </table></td></tr></table></body></html>`;
 
   const text = [
-    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, costText, savingsText, letterText, studiesText, pensionText, capitalText, bizText,
+    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, costText, savingsText, letterText, studiesText, pensionText, capitalText, lifeText, bizText,
     `Τα στοιχεία που μου έδωσες:\n${[!qz && !calcDone && lead.meet && `Τρόπος: ${lead.meet}`, !qz && !calcDone && days && `Μέρες: ${days}`, !qz && !calcDone && lead.pref_slot && `Ώρες: ${lead.pref_slot}`, hasPhone && `Τηλέφωνο: ${phone}`, `Email: ${lead.email}`, lead.topic && `Θέμα: ${lead.topic}`].filter(Boolean).join("\n")}`,
     calcDone ? "Τι ακολουθεί:\n1. Σου έστειλα το αποτέλεσμα.\n2. Αν θες, το βλέπουμε μαζί σε ραντεβού.\n3. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Μιλάμε όποτε θέλεις.")
       : qz ? "Τι ακολουθεί:\n1. Σου έστειλα τα αποτελέσματα.\n2. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Θα σου γράψω εγώ, ή πάρε με όποτε θέλεις.") + "\n3. Βλέπουμε μαζί τι σου ταιριάζει, ξεκινώντας από την πρώτη σου ανάγκη."

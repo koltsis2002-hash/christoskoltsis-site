@@ -550,3 +550,5 @@ html{zoom:var(--z)}
 .cq-two{display:grid;gap:14px}
 @media(min-width:900px){.cq-two{grid-template-columns:1fr 1fr}}
 .cq-two .card{min-width:0}
+
+.quiz,.cq{scroll-margin-top:110px}

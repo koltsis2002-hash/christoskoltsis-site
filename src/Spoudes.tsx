@@ -1,6 +1,6 @@
 import { Share } from './Share'
 import { useMemo, useState } from 'react'
-import { SendResult } from './SendResult'
+import { Gate, sentNote } from './Gate'
 import { Banner } from './Banner'
 import { type Kid, type Model, MODEL_LABEL, calc, sanitize } from '../supabase/functions/site-lead/spoudes'
 
@@ -23,6 +23,8 @@ export function Spoudes() {
     housing: k.model === 'home' ? 0 : n(k.amounts.housing), food: n(k.amounts.food), transport: n(k.amounts.transport), books: n(k.amounts.books), other: n(k.amounts.other) })) })!, [d, count])
   const res = useMemo(() => calc(kids), [kids])
   const done = step > count
+  // null = the result is still locked: it opens only after the visitor has left contact details
+  const [sent, setSent] = useState<boolean | null>(null)
   const year = new Date().getFullYear()
   const kid = step >= 1 && step <= count ? step - 1 : -1
   const k = kid >= 0 ? d[kid] : null
@@ -61,7 +63,8 @@ export function Spoudes() {
         </div>
         <div className="actions"><button className="btn ghost" onClick={() => setStep(step - 1)}>← Πίσω</button><button className="btn" disabled={!any} onClick={() => setStep(step + 1)}>{step === count ? 'Δες το αποτέλεσμα →' : 'Επόμενο →'}</button></div>
       </>}
-      {done && <>
+      {done && sent === null && <Gate source="spoudes" topic="Σπουδές" answers={{ kids }} message={`Σπουδές ${kids.length} παιδιών: ${eur(res.totalToday)} σήμερα, ${eur(res.totalNominal)} με 2%, ${eur(res.saveTotal)}/μήνα`} onDone={setSent} />}
+      {done && sent !== null && <>
         <h2>Το αποτέλεσμά σου</h2>
         <div className="pills3">
           <div><small>Συνολικό κόστος σήμερα</small><b>{eur(res.totalToday)}</b><span>σε σημερινά χρήματα</span></div>
@@ -77,9 +80,9 @@ export function Spoudes() {
         </div><div>
         {res.overlap.length > 0 && <div className="note"><b>Τι σημαίνει που οι σπουδές πέφτουν μαζί:</b> στα έτη {year + res.overlap[0]}–{year + res.overlap[res.overlap.length - 1]} σπουδάζουν ταυτόχρονα περισσότερα από ένα παιδιά. Η πιο βαριά χρονιά είναι το {year + res.peak.t}, με {eur(res.peak.totalNominal)}. Γι' αυτό αξίζει να ξεκινήσεις νωρίς και να μοιράσεις το βάρος σε πολλά χρόνια.</div>}
         {res.delayTotal !== null && <div className="note"><b>Τι κοστίζει να περιμένεις:</b> αν ξεκινήσεις {res.delayYears} {res.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, χρειάζεσαι {eur(res.delayTotal)} τον μήνα αντί για {eur(res.saveTotal)}, δηλαδή {eur(res.delayTotal - res.saveTotal)} παραπάνω κάθε μήνα.</div>}
-        <SendResult source="spoudes" topic="Σπουδές" answers={{ kids }} message={`Σπουδές ${kids.length} παιδιών: ${eur(res.totalToday)} σήμερα, ${eur(res.totalNominal)} με 2%, ${eur(res.saveTotal)}/μήνα`} />
+        <p className="note">{sentNote(sent)}</p>
         </div></div>
-        <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
+        <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => { setStep(0); setSent(null) }}>Από την αρχή</button></div>
         <Share text="Δες πόσο θα κοστίσουν οι σπουδές του παιδιού σου, σε 2 λεπτά:" />
       </>}
     </div>

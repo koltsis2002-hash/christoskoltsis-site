@@ -158,7 +158,7 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
     const sv = t === 'apotamieusi' || (!t && r.some(x => x.d === 'apotamieusi')) ? sanitizeSavings(a) : null
     const sr = sv && (t === 'apotamieusi' || sv.target) ? calcSavings(sv) : null
     const yrs = sv ? `${sv.years} ${sv.years === 1 ? 'χρόνο' : 'χρόνια'}` : ''
-    return <div ref={top} className="quiz">
+    return <div ref={top} className="quiz" id={embedded ? 'erotiseis-thema' : undefined}>
       <span className="tag">Τα αποτελέσματά σου</span>
       {embedded ? <h2 className="quiz-h">{first}, {calm ? <em>είσαι σε καλό δρόμο</em> : <em>από εδώ ξεκινάμε</em>}</h2> : <h1>{first}, {calm ? <em>είσαι σε καλό δρόμο</em> : <em>από εδώ ξεκινάμε</em>}</h1>}
       <p className="lead">{t ? 'Αυτό βγαίνει από τις απαντήσεις σου:' : calm ? 'Δεν βλέπω κάτι επείγον σήμερα. Οι ανάγκες σου, με τη σειρά που βγήκαν:' : 'Με βάση τις απαντήσεις σου, οι ανάγκες σου μπαίνουν με αυτή τη σειρά:'}</p>
@@ -192,7 +192,7 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
   }
 
   const part = phase === 'contact' ? 'Τέλος' : q.part
-  return <div ref={top} className="quiz">
+  return <div ref={top} className="quiz" id={embedded ? 'erotiseis-thema' : undefined}>
     <span className="tag">{t ? 'Ερωτηματολόγιο · 2 λεπτά' : 'Ερωτηματολόγιο · 5 λεπτά'}</span>
     {embedded ? <h2 className="quiz-h">Οι ερωτήσεις για σένα</h2> : t ? <h1><Topic k={t} /><span className="h1-sub">για σένα</span></h1> : <h1>Τι χρειάζεσαι <em>πραγματικά;</em></h1>}
     <p className="lead">{t ? INTRO[t] : 'Λίγες απλές ερωτήσεις, μία τη φορά. Στο τέλος βλέπεις ποια ανάγκη σου έρχεται πρώτη. Χωρίς υποχρέωση.'}</p>
