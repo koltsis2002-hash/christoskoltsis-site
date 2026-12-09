@@ -2,6 +2,7 @@ import { type A, WORD, letter, rank, reasons, thema } from "./needs.ts";
 import { calc as calcSavings, sanitize as sanitizeSavings } from "./apotamieusi.ts";
 import { type Kid, MODEL_LABEL, calc } from "./spoudes.ts";
 import { calc as calcPension, sanitize as sanitizePension } from "./syntaxi.ts";
+import { RATES as CAP_RATES, calc as calcCap, disclaimer as capNote, fmtPct, sanitize as sanitizeCap } from "./kefalaia.ts";
 import type { Cost } from "./cost.ts";
 
 // The confirmation email the visitor receives after any form on the site.
@@ -42,7 +43,7 @@ export function prettyPhone(p: string) {
 
 // One photo under the orange header, matched to the topic. The files live in public/img/email and must be online before this runs.
 // The questionnaire shows the photo of the visitor's first need (ΥΓΕΙΑ, ΖΩΗ or ΑΠΟΤΑΜΙΕΥΣΗ).
-const PHOTO: Record<string, string> = { spoudes: "spoudes", syntaxi: "syntaxi" };
+const PHOTO: Record<string, string> = { spoudes: "spoudes", syntaxi: "syntaxi", kefalaia: "apotamieusi" };
 const photoRow = (img: string) =>
   `<tr><td style="padding:0"><img src="${SITE}/img/email/${img}.jpg" width="600" height="240" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>`;
 
@@ -59,14 +60,16 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
   const quiz = lead.source === "erotimatologio" && answers !== null;
   const pen = lead.source === "syntaxi" ? sanitizePension(input) : null;
   const pension = pen !== null;
-  const calcDone = studies || pension;
+  const cap = lead.source === "kefalaia" ? sanitizeCap(input) : null;
+  const capital = cap !== null;
+  const calcDone = studies || pension || capital;
   const only = quiz && answers ? thema(answers) : null;
   const first = firstName(lead.name);
   const phone = prettyPhone(lead.phone);
   const hasPhone = lead.phone.replace(/\D/g, "").length >= 10;
   const days = lead.pref_day.split(",").map((d) => DAYS[d.trim()]).filter(Boolean).join(", ");
   const withName = (t: string) => (first ? `${t}, ${first}` : t);
-  const subject = studies ? withName("Το κόστος των σπουδών") : pension ? withName("Η σύνταξή σου") : quiz ? withName(only ? `${WORD[only]}: τα αποτελέσματά σου` : "Τα αποτελέσματά σου") : withName("Έλαβα το αίτημά σου");
+  const subject = studies ? withName("Το κόστος των σπουδών") : pension ? withName("Η σύνταξή σου") : capital ? withName("Τα κεφάλαιά σου") : quiz ? withName(only ? `${WORD[only]}: τα αποτελέσματά σου` : "Τα αποτελέσματά σου") : withName("Έλαβα το αίτημά σου");
 
   const intro = calcDone
     ? hasPhone ? "Σε ευχαριστώ που έκανες τον υπολογισμό. Εδώ είναι το αποτέλεσμά σου και θα σε καλέσω σύντομα για να το δούμε μαζί." : "Σε ευχαριστώ που έκανες τον υπολογισμό. Εδώ είναι το αποτέλεσμά σου και θα σου γράψω εγώ για να το δούμε μαζί."
@@ -168,6 +171,26 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
     pensionText = ["Η σύνταξή σου (" + where + ")", `Θέλεις: ${eur(pen.want)} τον μήνα\nΑπό το κράτος: ${eur(pen.state)} τον μήνα\nΒάλε στην άκρη: ${eur(r.monthly)} τον μήνα`, r.gap > 0 ? capLine : covered, wait, assumptions].filter(Boolean).join("\n\n");
   }
 
+
+  let capitalHtml = "", capitalText = "";
+  if (cap) {
+    const r = calcCap(cap), yrs = `${cap.years} ${cap.years === 1 ? "χρόνο" : "χρόνια"}`;
+    const cell = (k: string, v: string, sub: string, on = false) => `<td style="background:${on ? "#e56410" : "#f6f6f6"};border-radius:12px;padding:12px;font-size:12px;color:${on ? "#111" : "#5c5c5c"}" valign="top">${k}<br><b style="font-size:16px;color:#111">${v}</b><br><span style="font-size:11px">${sub}</span></td>`;
+    const view = (title: string, withPayout: boolean) => {
+      const rs = withPayout ? r.pay : r.none, last = (k: number) => rs[k].rows[cap.years - 1], range = `${eur(last(0).value)} – ${eur(last(2).value)}`;
+      const cells = withPayout
+        ? [["Μηνιαία καταβολή", `${eur(rs[1].first)} → ${eur(rs[1].last)}`, "από την 1η μέρα ως το τέλος, μεσαίο σενάριο", false], ["Σύνολο που παίρνεις", eur(last(1).got), `σε ${yrs}, μεσαίο σενάριο`, true], ["Μένει στον λογαριασμό", range, "στα τρία σενάρια", false]] as const
+        : [["Σήμερα", eur(cap.amount), "το κεφάλαιό σου", false], ["Μεσαίο σενάριο", eur(last(1).value), `με ${fmtPct(CAP_RATES[1])} τον χρόνο`, true], ["Εύρος", range, `${fmtPct(CAP_RATES[0])} έως ${fmtPct(CAP_RATES[2])}`, false]] as const;
+      return {
+        html: `<div style="font-size:15px;font-weight:bold;color:#111;padding-top:12px">${title}</div><table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${cells.map(([k, v, sub, on]) => cell(k, v, sub, on)).join("")}</tr></table><div style="font-size:12px;line-height:1.5;color:#777">${esc(capNote(cap.age, withPayout))}</div>`,
+        text: `${title}\n${cells.map(([k, v, sub]) => `${k}: ${v} (${sub})`).join("\n")}\n${capNote(cap.age, withPayout)}`,
+      };
+    };
+    const a = view("Χωρίς καταβολές", false), b = view("Με μηνιαίες καταβολές", true), where = `Κεφάλαιο ${eur(cap.amount)} · ${cap.age} ετών · ${yrs}`;
+    capitalHtml = `<tr><td style="padding:6px 32px 4px">${label("ΤΑ ΚΕΦΑΛΑΙΑ ΣΟΥ")}<div style="font-size:13px;color:#5c5c5c;padding-bottom:4px">${esc(where)}</div>${a.html}${b.html}</td></tr>`;
+    capitalText = ["Τα κεφάλαιά σου (" + where + ")", a.text, b.text].join("\n\n");
+  }
+
   const steps = (calcDone ? [
     step("✓", "Σου έστειλα το αποτέλεσμα", "Το έχεις εδώ, για να το δεις με την ησυχία σου.", true),
     step("2", "Το βλέπουμε μαζί", "Αν θες να το προσαρμόσουμε στα δικά σου νούμερα, κλείσε ραντεβού από το christoskoltsis.gr ή πάρε με."),
@@ -190,7 +213,7 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
 ${photoRow(quiz && answers ? rank(answers)[0].d : PHOTO[lead.source] ?? "thema")}
 <tr><td style="padding:28px 32px 6px"><div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#e56410">${calcDone ? "ΤΟ ΑΠΟΤΕΛΕΣΜΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : quiz ? "ΤΑ ΑΠΟΤΕΛΕΣΜΑΤΑ ΣΟΥ ΕΙΝΑΙ ΕΔΩ" : "ΤΟ ΑΙΤΗΜΑ ΣΟΥ ΕΦΤΑΣΕ"}</div><h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;color:#111">Σε ευχαριστώ${first ? ", " + esc(first) : ""}!</h1></td></tr>
 <tr><td style="padding:10px 32px 14px;font-size:16px;line-height:1.6">${intro}</td></tr>
-${needs}${costHtml}${savingsHtml}${letterHtml}${studiesHtml}${pensionHtml}
+${needs}${costHtml}${savingsHtml}${letterHtml}${studiesHtml}${pensionHtml}${capitalHtml}
 <tr><td style="padding:10px 32px 4px">${label("ΤΑ ΣΤΟΙΧΕΙΑ ΠΟΥ ΜΟΥ ΕΔΩΣΕΣ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #eee">${rows}</table></td></tr>
 <tr><td style="padding:18px 32px 4px">${label("ΤΙ ΑΚΟΛΟΥΘΕΙ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${steps}</table></td></tr>
 <tr><td style="padding:10px 32px 0;font-size:14px;line-height:1.6;color:#4a4a4a">Αν κάτι από τα παραπάνω δεν σου κάνει, απάντησε σε αυτό το email ή πάρε με κατευθείαν.</td></tr>
@@ -201,7 +224,7 @@ ${needs}${costHtml}${savingsHtml}${letterHtml}${studiesHtml}${pensionHtml}
 </table></td></tr></table></body></html>`;
 
   const text = [
-    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, costText, savingsText, letterText, studiesText, pensionText,
+    `Σε ευχαριστώ${first ? ", " + first : ""}!`, intro, needsText, costText, savingsText, letterText, studiesText, pensionText, capitalText,
     `Τα στοιχεία που μου έδωσες:\n${[!quiz && !calcDone && lead.meet && `Τρόπος: ${lead.meet}`, !quiz && !calcDone && days && `Μέρες: ${days}`, !quiz && !calcDone && lead.pref_slot && `Ώρες: ${lead.pref_slot}`, hasPhone && `Τηλέφωνο: ${phone}`, `Email: ${lead.email}`, lead.topic && `Θέμα: ${lead.topic}`].filter(Boolean).join("\n")}`,
     calcDone ? "Τι ακολουθεί:\n1. Σου έστειλα το αποτέλεσμα.\n2. Αν θες, το βλέπουμε μαζί σε ραντεβού.\n3. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Μιλάμε όποτε θέλεις.")
       : quiz ? "Τι ακολουθεί:\n1. Σου έστειλα τα αποτελέσματα.\n2. " + (hasPhone ? "Θα σε καλέσω σύντομα, χωρίς καμία δέσμευση." : "Θα σου γράψω εγώ, ή πάρε με όποτε θέλεις.") + "\n3. Βλέπουμε μαζί τι σου ταιριάζει, ξεκινώντας από την πρώτη σου ανάγκη."

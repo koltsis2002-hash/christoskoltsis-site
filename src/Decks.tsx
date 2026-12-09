@@ -2,7 +2,7 @@ import { Share } from './Share'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { href } from './routes'
 import { SAVINGS } from './Savings'
-import { CAPITAL_EXAMPLE } from './Capital'
+import { CAPITAL_EXAMPLE, CapitalQuiz } from './Capital'
 import { QuizPage } from './Quiz'
 import { Banner } from './Banner'
 import { BizQuiz } from './BizQuiz'
@@ -287,11 +287,12 @@ export function DeckPage({ k }: { k: DeckKey }) {
   const quiz = k === 'ygeia' || k === 'zoi' || k === 'apotamieusi' ? href('erotimatologio') + '?thema=' + k : null
   return <>
     <h1><Topic k={k} /><span className="h1-sub">{d.label}</span></h1>
-    <p className="lead">{d.lead}{quiz ? '' : ' Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.'}</p>
+    <p className="lead">{d.lead}{quiz || k === 'diaxeirisi' ? '' : ' Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.'}</p>
     {k !== 'diaxeirisi' && <Banner k={k} />}
     {k === 'epixeiriseis' && <BusinessIntro />}
     {quiz && <QuizPage theme={k as 'ygeia' | 'zoi' | 'apotamieusi'} embedded />}
-    {quiz && <><h2 className="section">Θες πρώτα να διαβάσεις;</h2><p className="lead">Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.</p></>}
+    {k === 'diaxeirisi' && <CapitalQuiz />}
+    {(quiz || k === 'diaxeirisi') && <><h2 className="section">Θες πρώτα να διαβάσεις;</h2><p className="lead">Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.</p></>}
     <Deck k={k} />
     {k === 'epixeiriseis' && <BusinessWhatIf />}
     {k === 'ygeia' && <CareAppCard />}
