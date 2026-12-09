@@ -10,7 +10,7 @@ export function SendResult({ source, topic, answers, message }: { source: string
   const [t0] = useState(() => Date.now())
   const digits = f.phone.replace(/\D/g, '')
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())
-  const valid = f.name.trim().length > 1 && emailOk && (digits.length === 0 || digits.length >= 10) && f.consent
+  const valid = f.name.trim().length > 1 && emailOk && digits.length >= 10 && f.consent
   const set = (k: string, v: string | boolean) => setF(o => ({ ...o, [k]: v }))
   const send = async (e: FormEvent) => {
     e.preventDefault(); if (!valid || state === 'sending') return
@@ -26,9 +26,10 @@ export function SendResult({ source, topic, answers, message }: { source: string
     <h3>Θες να σου το στείλω στο email;</h3>
     <label>Όνομα<input autoComplete="name" required value={f.name} onChange={e => set('name', e.target.value)} /></label>
     <label>Email<input type="email" autoComplete="email" inputMode="email" required value={f.email} onChange={e => set('email', e.target.value)} /></label>
-    <label>Τηλέφωνο (προαιρετικά)<input type="tel" autoComplete="tel" value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
+    <label>Τηλέφωνο<input type="tel" autoComplete="tel" required value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
     <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => set('website', e.target.value)} /></label>
     <label className="check"><input type="checkbox" checked={f.consent} onChange={e => set('consent', e.target.checked)} /><span>Συμφωνώ να χρησιμοποιηθούν τα στοιχεία μου μόνο για να επικοινωνήσεις μαζί μου. <a href={href('aporrito')}>Απόρρητο</a></span></label>
+    {digits.length > 0 && digits.length < 10 && <p className="small" role="alert">Το τηλέφωνο θέλει 10 ψηφία.</p>}
     <button className="btn" disabled={!valid || state === 'sending'}>{state === 'sending' ? 'Αποστολή…' : 'Στείλε μου το αποτέλεσμα'}</button>
     {state === 'err' && <p className="small" role="alert">Κάτι δεν πήγε καλά. Δοκίμασε ξανά ή κάλεσέ με στο 6989118348.</p>}
   </form>

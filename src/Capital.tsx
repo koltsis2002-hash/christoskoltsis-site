@@ -80,7 +80,7 @@ export function CapitalQuiz() {
   const res = useMemo(() => calcCap(c), [c])
   const digits = f.phone.replace(/\D/g, '')
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())
-  const ok = f.name.trim().length > 1 && emailOk && (digits.length === 0 || digits.length >= 10) && f.consent
+  const ok = f.name.trim().length > 1 && emailOk && digits.length >= 10 && f.consent
   const Q = [
     { q: 'Πόσο είναι το κεφάλαιο που έχεις;', node: <><div className="bigval">{eur(c.amount)}</div><div className="num-in"><input type="range" aria-label="Κεφάλαιο" min={20000} max={500000} step={5000} value={c.amount} onChange={e => setC({ ...c, amount: +e.target.value })} /></div></> },
     { q: 'Πόσων χρονών είσαι;', node: <><div className="bigval">{c.age}<small>χρονών</small></div><div className="num-in"><input type="range" aria-label="Ηλικία" min={30} max={80} value={c.age} onChange={e => setC({ ...c, age: +e.target.value })} /></div></> },
@@ -146,8 +146,8 @@ export function CapitalQuiz() {
         <label>Όνομα<input autoComplete="name" required value={f.name} onChange={e => set('name', e.target.value)} /></label>
         <label>Email<input type="email" inputMode="email" autoComplete="email" required value={f.email} onChange={e => set('email', e.target.value)} /></label>
         {f.email.trim().length > 3 && !emailOk && <p className="small" role="alert">Έλεγξε το email, π.χ. onoma@gmail.com</p>}
-        <label>Τηλέφωνο <small>(προαιρετικό: αν το αφήσεις, σε καλώ εγώ)</small><input type="tel" autoComplete="tel" value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
-        {digits.length > 0 && digits.length < 10 && <p className="small" role="alert">Το τηλέφωνο θέλει 10 ψηφία, ή άφησέ το κενό.</p>}
+        <label>Τηλέφωνο <small>(για να σε καλέσω και να το δούμε μαζί)</small><input type="tel" autoComplete="tel" required value={f.phone} onChange={e => set('phone', e.target.value)} /></label>
+        {digits.length > 0 && digits.length < 10 && <p className="small" role="alert">Το τηλέφωνο θέλει 10 ψηφία.</p>}
         <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => set('website', e.target.value)} /></label>
         <label className="check"><input type="checkbox" checked={f.consent} onChange={e => set('consent', e.target.checked)} /><span>Συμφωνώ να χρησιμοποιηθούν οι απαντήσεις και τα στοιχεία μου μόνο για να επικοινωνήσεις μαζί μου. <a href={href('aporrito')}>Απόρρητο</a></span></label>
         <div className="actions"><button type="button" className="btn ghost" onClick={() => setStep(2)}>← Πίσω</button><button className="btn" disabled={!ok || sent === 'sending'}>{sent === 'sending' ? 'Αποστολή…' : 'Δες τα αποτελέσματα →'}</button></div>
