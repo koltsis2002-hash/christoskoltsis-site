@@ -2,10 +2,10 @@ import { Share } from './Share'
 import { useMemo, useState } from 'react'
 import { href } from './routes'
 import { TopicCard, type DeckKey } from './Decks'
-import { SendResult } from './SendResult'
+import { Gate, sentNote } from './Gate'
 import { Banner } from './Banner'
 import { calc as calcPension } from '../supabase/functions/site-lead/syntaxi'
-import { calc as calcCover } from '../supabase/functions/site-lead/kalypsi'
+import { calc as calcCover, COST_NOTE, COVERED, FINE, meaning } from '../supabase/functions/site-lead/kalypsi'
 
 const eur = (n: number) => (isFinite(n) ? Math.round(n) : 0).toLocaleString('el-GR') + ' €'
 
@@ -25,6 +25,7 @@ export function Pension() {
     { q: 'Πόση σύνταξη θα ήθελες να παίρνεις;', hint: 'Το ποσό με το οποίο θα ζούσες άνετα, σε σημερινά χρήματα.', ok: want !== '', node: money(want, setWant, 'pen-want') },
   ]
   const done = step >= steps.length
+  const [sent, setSent] = useState<boolean | null>(null)
   return <>
     <span className="tag">Εργαλείο · Σύνταξη</span>
     <h1>Τρεις ερωτήσεις για <em>το αύριο</em></h1>
@@ -38,7 +39,7 @@ export function Pension() {
           <div className="q2-a">{steps[step].node}</div>
         </div>
         <div className="actions">{step > 0 && <button className="btn ghost" onClick={() => setStep(step - 1)}>← Πίσω</button>}<button className="btn" disabled={!steps[step].ok} onClick={() => setStep(step + 1)}>Επόμενο →</button></div>
-      </> : <>
+      </> : sent === null ? <Gate source="syntaxi" topic="Σύνταξη" answers={{ age, state: st, want: wa }} message={`Σύνταξη: ${age} ετών, θέλει ${eur(wa)}, από το κράτος ${eur(st)}, ${res.gap > 0 ? `λείπουν ${eur(res.gap)}/μήνα, βάλε στην άκρη ${eur(res.monthly)}/μήνα` : 'καλύπτεται'}`} onDone={setSent} /> : <>
         <h2>Το αποτέλεσμά σου</h2>
         <div className="pills3">
           <div><small>Θέλεις</small><b>{eur(wa)}</b><span>/μήνα</span></div>
@@ -52,10 +53,9 @@ export function Pension() {
           {res.delayMonthly !== null && <div className="note"><b>Τι κοστίζει να περιμένεις:</b> αν ξεκινήσεις {res.delayYears} {res.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, χρειάζεσαι {eur(res.delayMonthly)} τον μήνα αντί για {eur(res.monthly)}, δηλαδή {eur(res.delayMonthly - res.monthly)} παραπάνω κάθε μήνα.</div>}
         </> : <p>Με όσα υπολογίζεις, η σύνταξη που θέλεις καλύπτεται. Αξίζει πάντως να το ξαναδούμε μαζί κάθε λίγα χρόνια.</p>}
         </div><div>
-        <SendResult source="syntaxi" topic="Σύνταξη" answers={{ age, state: st, want: wa }}
-          message={`Σύνταξη: ${age} ετών, θέλει ${eur(wa)}, από το κράτος ${eur(st)}, ${res.gap > 0 ? `λείπουν ${eur(res.gap)}/μήνα, βάλε στην άκρη ${eur(res.monthly)}/μήνα` : 'καλύπτεται'}`} />
+        <p className="note">{sentNote(sent)}</p>
         </div></div>
-        <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
+        <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => { setStep(0); setSent(null) }}>Από την αρχή</button></div>
         <Share text="Δες πόσα να βάζεις κάθε μήνα για τη σύνταξη που θέλεις, σε 3 ερωτήσεις:" />
       </>}
     </div>
@@ -82,6 +82,7 @@ export function LifeCover() {
     { q: 'Τι υπάρχει ήδη;', hint: 'Αποταμιεύσεις και ασφάλειες ζωής που έχεις ήδη. Αν δεν υπάρχει κάτι, γράψε 0.', ok: have !== '', node: money(have, setHave, 'kal-have') },
   ]
   const done = step >= steps.length
+  const [sent, setSent] = useState<boolean | null>(null)
   const parts: [string, number][] = [['Εισόδημα για τους δικούς σου', res.income], ['Δάνεια που κλείνουν', v.debts], ['Για τα παιδιά', v.kids]]
   const top = Math.max(1, res.need)
   return <>
@@ -97,9 +98,10 @@ export function LifeCover() {
           <div className="q2-a">{steps[step].node}</div>
         </div>
         <div className="actions">{step > 0 && <button className="btn ghost" onClick={() => setStep(step - 1)}>← Πίσω</button>}<button className="btn" disabled={!steps[step].ok} onClick={() => setStep(step + 1)}>{step === steps.length - 1 ? 'Δες το αποτέλεσμα →' : 'Επόμενο →'}</button></div>
-      </> : <>
+      </> : sent === null ? <Gate source="kalypsi" topic="Ασφάλεια ζωής" answers={v} message={`Ασφάλεια ζωής: εισόδημα ${eur(v.income)}/μήνα, ${v.years} χρόνια, ${res.covered ? 'καλύπτεται' : `κεφάλαιο που λείπει ${eur(res.capital)}`}`} onDone={setSent} /> : <>
         <h2>Το αποτέλεσμά σου</h2>
-        {res.covered ? <p>Με όσα έχεις ήδη, οι δικοί σου είναι καλυμμένοι για όσα υπολόγισες. Αξίζει να το ξαναδούμε μαζί όταν αλλάξει κάτι στη ζωή σου: νέο παιδί, νέο σπίτι, νέα δουλειά.</p> : <>
+        <p className="note">{sentNote(sent)}</p>
+        {res.covered ? <p>{COVERED}</p> : <>
           <div className="pills3">
             <div><small>Χρειάζονται συνολικά</small><b>{eur(res.need)}</b><span>σε σημερινά χρήματα</span></div>
             <div><small>Υπάρχουν ήδη</small><b>{eur(v.have)}</b><span>αποταμιεύσεις και ασφάλειες</span></div>
@@ -110,15 +112,15 @@ export function LifeCover() {
             <div className="cover-bars">{parts.filter(([, n]) => n > 0).map(([l, n]) => <div key={l}><span>{l}</span><b>{eur(n)}</b><i style={{ width: `${(100 * n) / top}%` }} /></div>)}
               {v.have > 0 && <div className="minus"><span>Μείον όσα υπάρχουν ήδη</span><b>−{eur(Math.min(v.have, res.need))}</b><i style={{ width: `${(100 * Math.min(v.have, res.need)) / top}%` }} /></div>}</div>
           </div><div>
-            <div className="note"><b>Τι σημαίνει:</b> αν λείψεις εσύ, με ένα κεφάλαιο {eur(res.capital)} οι δικοί σου θα είχαν {share === 100 ? 'όλο' : share === 75 ? 'τα 3/4 από' : 'το μισό από'} το εισόδημά σου για {years} {years === 1 ? 'χρόνο' : 'χρόνια'}{v.debts > 0 ? ', χωρίς δάνεια' : ''}{v.kids > 0 ? ' και με τα χρήματα για τα παιδιά στην άκρη' : ''}.</div>
-            <p className="small">Το πόσο κοστίζει μια τέτοια κάλυψη εξαρτάται από την ηλικία, την υγεία και τη διάρκεια. Το βρίσκουμε μαζί, πάνω στα δικά σου νούμερα.</p>
+            <div className="note"><b>Τι σημαίνει:</b> {meaning(v, res.capital)}</div>
+            <p className="small">{COST_NOTE}</p>
           </div></div>
         </>}
-        <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => setStep(0)}>Από την αρχή</button></div>
+        <div className="actions"><button className="btn" onClick={() => document.getElementById('rantevou')?.scrollIntoView({ behavior: 'smooth' })}>Ας το σχεδιάσουμε μαζί</button><button className="btn ghost" onClick={() => { setStep(0); setSent(null) }}>Από την αρχή</button></div>
         <Share text="Δες πόση ασφάλεια ζωής χρειάζεσαι, σε 6 απλές ερωτήσεις:" />
       </>}
     </div>
-    <p className="small disclaimer">Ενδεικτικός υπολογισμός με τα ποσά που έγραψες εσύ, σε σημερινά χρήματα. Υποθέτουμε ότι η απόδοση των χρημάτων καλύπτει περίπου τον πληθωρισμό, γι' αυτό δεν προστίθεται κανένα από τα δύο. Δεν είναι προσφορά ούτε ασφαλιστική συμβουλή.</p>
+    <p className="small disclaimer">{FINE}</p>
   </>
 }
 

@@ -2,7 +2,8 @@ import { Share } from './Share'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { href } from './routes'
 import { SAVINGS } from './Savings'
-import { CAPITAL_EXAMPLE } from './Capital'
+import { CAPITAL_EXAMPLE, CapitalQuiz } from './Capital'
+import { QuizPage } from './Quiz'
 import { Banner } from './Banner'
 import { BizQuiz } from './BizQuiz'
 import { CareAppCard } from './CareApp'
@@ -259,7 +260,7 @@ function BusinessIntro() {
       <div className="card"><span className="tag">Για τον χώρο</span><h3>Χώρος & δεδομένα</h3><ul className="sav-know">
         <li>Αστική ευθύνη</li><li>Εξοπλισμός & εμπόρευμα</li><li>Κυβερνοεπιθέσεις</li></ul></div>
     </div>
-    <div className="actions"><a className="btn" href="#erotiseis">Κάνε τις ερωτήσεις για την επιχείρησή σου →</a><a className="btn ghost" href="#rantevou">Θέλω να με καλέσεις</a></div>
+    <div className="actions"><a className="btn" href="#rantevou">Θέλω να με καλέσεις</a></div>
   </section>
 }
 
@@ -274,26 +275,24 @@ function BusinessWhatIf() {
     <div className="sav-cards">{WHAT_IF.map(([t, no, yes]) => <div className="card" key={t}><h3>{t}</h3>
       <p><b>Χωρίς κάλυψη:</b> {no}</p><p><b>Με κάλυψη:</b> {yes}</p></div>)}</div>
     <p className="small">Γενική ενημέρωση. Τι καλύπτεται ακριβώς εξαρτάται από το πρόγραμμα και τους όρους του.</p>
-    <h2 className="section">Οι ερωτήσεις για την επιχείρησή σου</h2>
-    <p className="lead">Επτά απλές ερωτήσεις, περίπου ένα λεπτό. Τις απαντήσεις τις βλέπω μόνο εγώ και σε καλώ για να τα δούμε μαζί.</p>
-    <BizQuiz />
   </section>
 }
 
 // Each topic page leads to the questionnaire with only that topic's questions (src/Quiz.tsx, ?thema=)
-const QUIZ_TEXT = 'Λίγες απλές ερωτήσεις μόνο για αυτό το θέμα. Στο τέλος σου στέλνω τα αποτελέσματα στο email, χωρίς υποχρέωση.'
 export function DeckPage({ k }: { k: DeckKey }) {
   const d = DECKS[k]
   const quiz = k === 'ygeia' || k === 'zoi' || k === 'apotamieusi' ? href('erotimatologio') + '?thema=' + k : null
   return <>
     <h1><Topic k={k} /><span className="h1-sub">{d.label}</span></h1>
-    <p className="lead">{d.lead} Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.</p>
+    <p className="lead">{d.lead}{quiz || k === 'diaxeirisi' || k === 'epixeiriseis' ? '' : ' Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.'}</p>
     {k !== 'diaxeirisi' && <Banner k={k} />}
+    {k === 'epixeiriseis' && <><h2 className="quiz-h">Οι ερωτήσεις για την επιχείρησή σου</h2><p className="lead">Επτά απλές ερωτήσεις, περίπου ένα λεπτό. Στο τέλος βλέπεις τι αξίζει να δούμε πρώτα, σου το στέλνω και στο email και σε καλώ για να τα δούμε μαζί.</p><BizQuiz /></>}
     {k === 'epixeiriseis' && <BusinessIntro />}
-    {quiz && <div className="actions"><a className="btn" href={quiz}>Κάνε τις ερωτήσεις για εσένα →</a></div>}
+    {quiz && <QuizPage theme={k as 'ygeia' | 'zoi' | 'apotamieusi'} embedded />}
+    {k === 'diaxeirisi' && <CapitalQuiz />}
+    {(quiz || k === 'diaxeirisi') && <><h2 className="section">Θες πρώτα να διαβάσεις;</h2><p className="lead">Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.</p></>}
     <Deck k={k} />
     {k === 'epixeiriseis' && <BusinessWhatIf />}
-    {quiz && <a className="card band" href={quiz}><span className="tag">2 λεπτά</span><Topic k={k} /><h2>Οι ερωτήσεις για σένα</h2><p>{QUIZ_TEXT}</p><span className="more">Ξεκίνα τις ερωτήσεις →</span></a>}
     {k === 'ygeia' && <CareAppCard />}
     <Faq k={k} />
     <Share text={`${d.label}, με απλά λόγια:`} />

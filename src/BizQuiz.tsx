@@ -1,8 +1,9 @@
 import { type FormEvent, useRef, useState } from 'react'
 import { href } from './routes'
+import { findings, TAX } from '../supabase/functions/site-lead/biz'
 
-// A short questionnaire for business owners on /epixeiriseis/. No prices: the answers go to Christos as a summary
-// (Telegram / JARVIS) and he calls back. Plain lead (phone required), so the lead function needs no change.
+// A short questionnaire for business owners on /epixeiriseis/. No prices. The visitor leaves name, email and phone, sees what is worth
+// looking at first (same list as in the email, src/../biz.ts) and Christos gets the summary (Telegram / JARVIS) and calls back.
 const LEAD_URL = 'https://rcvdnisyznxhwdfakhfl.supabase.co/functions/v1/site-lead'
 
 type Opt = [string, string]
@@ -23,7 +24,7 @@ export function BizQuiz() {
   const [a, setA] = useState<Record<string, string | string[]>>({})
   const [i, setI] = useState(0)
   const [phase, setPhase] = useState<'q' | 'contact' | 'done'>('q')
-  const [f, setF] = useState({ name: '', company: '', phone: '', consent: false, website: '' })
+  const [f, setF] = useState({ name: '', company: '', email: '', phone: '', consent: false, website: '' })
   const [sent, setSent] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
   const [t0] = useState(() => Date.now())
   const timer = useRef<number>(undefined)
@@ -45,7 +46,8 @@ export function BizQuiz() {
   const toggle = (v: string) => { const cur = Array.isArray(val) ? val : []; setA(o => ({ ...o, [q.id]: cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v] })) }
 
   const digits = f.phone.replace(/\D/g, '')
-  const contactOk = f.name.trim().length > 1 && digits.length >= 10 && f.consent
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())
+  const contactOk = f.name.trim().length > 1 && emailOk && digits.length >= 10 && f.consent
   const submit = async (e: FormEvent) => {
     e.preventDefault(); if (!contactOk || sent === 'sending') return
     const lines = list.map(x => {
@@ -56,8 +58,8 @@ export function BizQuiz() {
     setSent('sending')
     try {
       const r = await fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        name: f.name.trim(), phone: f.phone.trim(), consent: f.consent, website: f.website,
-        topic: 'Επιχείρηση (ερωτηματολόγιο)', source: 'epixeirisi', message, elapsed_ms: Date.now() - t0 }) })
+        name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), consent: f.consent, website: f.website,
+        topic: 'Επιχείρηση (ερωτηματολόγιο)', source: 'epixeirisi', message, answers: a, elapsed_ms: Date.now() - t0 }) })
       const j = await r.json().catch(() => ({}))
       setSent(r.ok && j.ok ? 'ok' : 'err')
     } catch { setSent('err') }
@@ -65,20 +67,14 @@ export function BizQuiz() {
   }
 
   if (phase === 'done') {
-    const want = Array.isArray(a.endiaferon) ? a.endiaferon : []
-    const look = [
-      (a.apousia !== 'synexizei' || want.includes('synexeia')) && 'Τι γίνεται με την επιχείρηση αν λείψεις εσύ ή ένας βασικός άνθρωπος.',
-      a.synetairoi !== 'oxi' && 'Ένα σχέδιο για τους συνεταίρους, ώστε να ξέρει ο καθένας τι γίνεται.',
-      a.daneio === 'egg' && 'Πώς τα επιχειρηματικά δάνεια δεν θα βαρύνουν το σπίτι σου.',
-      (want.includes('omada') || (a.atoma !== '1' && a.prosopiko !== 'ola')) && 'Παροχές για τους ανθρώπους σου, που τους κρατούν κοντά σου.',
-      want.includes('ego') && 'Προστασία για σένα και την οικογένειά σου.',
-    ].filter(Boolean) as string[]
+    const look = findings(a)
     return <div ref={box} className="card stepper qz" id="erotiseis">
       <span className="tag">Ευχαριστώ{f.name.trim() ? ', ' + f.name.trim().split(' ')[0] : ''}</span>
       <h2>{sent === 'ok' ? 'Έλαβα τις απαντήσεις σου' : 'Οι απαντήσεις δεν έφτασαν'}</h2>
       {sent === 'ok' ? <>
-        <p>Θα σε καλέσω σύντομα για να τα δούμε μαζί, χωρίς καμία δέσμευση. Από τις απαντήσεις σου, αξίζει να δούμε:</p>
-        <ul className="sav-know">{(look.length ? look : ['Μια γενική εικόνα της προστασίας της επιχείρησής σου.']).map(t => <li key={t}>{t}</li>)}</ul>
+        <p>Θα σε καλέσω σύντομα για να τα δούμε μαζί, χωρίς καμία δέσμευση. Θα σου έρθει και email με τα παρακάτω. Από τις απαντήσεις σου, αξίζει να δούμε πρώτα:</p>
+        <ul className="sav-know">{look.map(t => <li key={t}>{t}</li>)}</ul>
+        <p className="note">{TAX}</p>
       </> : <p>Πάρε με απευθείας στο 6989118348 και τα λέμε.</p>}
       <div className="actions"><a className="btn" href="tel:6989118348">Πάρε με τηλέφωνο</a><a className="btn ghost" href={href('epikoinonia')}>Επικοινωνία</a></div>
     </div>
@@ -96,9 +92,11 @@ export function BizQuiz() {
         </div></div></div>
       <div className="actions">{i > 0 && <button className="btn ghost" onClick={back}>← Πίσω</button>}<button className="btn" disabled={!ok} onClick={next}>Επόμενο →</button></div>
     </> : <form onSubmit={submit} className="qz-form">
-      <h3>Πού να σε καλέσω;</h3>
+      <h3>Πού να σου στείλω τα αποτελέσματα;</h3>
       <label>Όνομα<input autoComplete="name" required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>
       <label>Επωνυμία επιχείρησης <small>(προαιρετικό)</small><input autoComplete="organization" value={f.company} onChange={e => setF({ ...f, company: e.target.value })} /></label>
+      <label>Email<input type="email" inputMode="email" autoComplete="email" required value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
+      {f.email.trim().length > 3 && !emailOk && <p className="small" role="alert">Έλεγξε το email, π.χ. onoma@gmail.com</p>}
       <label>Τηλέφωνο<input type="tel" autoComplete="tel" required value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label>
       {digits.length > 0 && digits.length < 10 && <p className="small" role="alert">Το τηλέφωνο θέλει 10 ψηφία.</p>}
       <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => setF({ ...f, website: e.target.value })} /></label>

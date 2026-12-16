@@ -1,4 +1,4 @@
-// Life cover calculator ("Πόση ασφάλεια ζωής χρειάζομαι;"), shared by the page (src/Tools.tsx) and, later, the lead function.
+// Life cover calculator ("Πόση ασφάλεια ζωής χρειάζομαι;"), shared by the page (src/Tools.tsx) and the lead function, so the numbers and sentences on screen and in the email are the same.
 // No imports on purpose. Every amount is written by the visitor; nothing is assumed about programs or prices.
 
 export type Kal = { income: number; years: number; share: number; debts: number; kids: number; have: number }
@@ -19,3 +19,10 @@ export function calc(k: Kal) {
   const capital = Math.max(0, need - k.have)
   return { income, need, capital, covered: k.have >= need && need > 0, times: k.income > 0 ? capital / (k.income * 12) : 0 }
 }
+
+const eur = (n: number) => (isFinite(n) ? Math.round(n) : 0).toLocaleString('el-GR') + ' €'
+export const COVERED = 'Με όσα έχεις ήδη, οι δικοί σου είναι καλυμμένοι για όσα υπολόγισες. Αξίζει να το ξαναδούμε μαζί όταν αλλάξει κάτι στη ζωή σου: νέο παιδί, νέο σπίτι, νέα δουλειά.'
+export const COST_NOTE = 'Το πόσο κοστίζει μια τέτοια κάλυψη εξαρτάται από την ηλικία, την υγεία και τη διάρκεια. Το βρίσκουμε μαζί, πάνω στα δικά σου νούμερα.'
+export const FINE = "Ενδεικτικός υπολογισμός με τα ποσά που έγραψες εσύ, σε σημερινά χρήματα. Υποθέτουμε ότι η απόδοση των χρημάτων καλύπτει περίπου τον πληθωρισμό, γι' αυτό δεν προστίθεται κανένα από τα δύο. Δεν είναι προσφορά ούτε ασφαλιστική συμβουλή."
+export const meaning = (k: Kal, capital: number) =>
+  `αν λείψεις εσύ, με ένα κεφάλαιο ${eur(capital)} οι δικοί σου θα είχαν ${k.share === 100 ? 'όλο' : k.share === 75 ? 'τα 3/4 από' : 'το μισό από'} το εισόδημά σου για ${k.years} ${k.years === 1 ? 'χρόνο' : 'χρόνια'}${k.debts > 0 ? ', χωρίς δάνεια' : ''}${k.kids > 0 ? ' και με τα χρήματα για τα παιδιά στην άκρη' : ''}.`

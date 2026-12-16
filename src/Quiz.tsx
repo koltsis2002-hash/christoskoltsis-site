@@ -82,7 +82,8 @@ function summary(a: A, t: Deck | null) {
   return (t ? [`Μόνο ${WORD[t]}`, lines[1], lines[{ ygeia: 2, zoi: 3, apotamieusi: 4 }[t]], lines[5]] : lines).join('\n')
 }
 
-export function QuizPage() {
+// `theme` fixes the topic (used inside the ΥΓΕΙΑ / ΖΩΗ / ΑΠΟΤΑΜΙΕΥΣΗ pages); without it the topic comes from ?thema= on /erotimatologio/
+export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean } = {}) {
   const [a, setA] = useState<A>({})
   const [i, setI] = useState(0)
   const [phase, setPhase] = useState<'q' | 'contact' | 'done'>('q')
@@ -97,7 +98,7 @@ export function QuizPage() {
   const [t, setT] = useState<Deck | null>(null)
   // No dependency list: a link from one topic to the full questionnaire keeps this page mounted, so it re-checks after every render
   useEffect(() => {
-    const v = new URLSearchParams(location.search || location.hash.split('?')[1] || '').get('thema') as Deck
+    const v = (theme ?? new URLSearchParams(location.search || location.hash.split('?')[1] || '').get('thema')) as Deck
     const nt = THEMES.includes(v) ? v : null
     if (nt !== t) { setT(nt); setA({}); setI(0); setPhase('q'); setSent('idle'); setPrice(null) }
   })
@@ -138,7 +139,7 @@ export function QuizPage() {
   const digits = f.phone.replace(/\D/g, '')
   // ΥΓΕΙΑ and ΖΩΗ (and the full questionnaire) send an indicative price by email, so the phone is required there
   const priced = t !== 'apotamieusi'
-  const contactOk = f.name.trim().length > 1 && emailOk && (priced ? digits.length >= 10 : digits.length === 0 || digits.length >= 10) && f.consent
+  const contactOk = f.name.trim().length > 1 && emailOk && digits.length >= 10 && f.consent
   const submit = async (e: FormEvent) => {
     e.preventDefault(); if (!contactOk || sent === 'sending') return
     const full: A = { ...Object.fromEntries(Object.entries({ ...Object.fromEntries(list.filter(x => x.kind === 'range').map(x => [x.id, x.def!])), ...a }).filter(([k]) => list.some(x => x.id === k))), ...(t ? { thema: t } : {}) }
@@ -160,9 +161,9 @@ export function QuizPage() {
     const sv = t === 'apotamieusi' || (!t && r.some(x => x.d === 'apotamieusi')) ? sanitizeSavings(a) : null
     const sr = sv && (t === 'apotamieusi' || sv.target) ? calcSavings(sv) : null
     const yrs = sv ? `${sv.years} ${sv.years === 1 ? 'χρόνο' : 'χρόνια'}` : ''
-    return <div ref={top} className="quiz">
+    return <div ref={top} className="quiz" id={embedded ? 'erotiseis-thema' : undefined}>
       <span className="tag">Τα αποτελέσματά σου</span>
-      <h1>{first}, {calm ? <em>είσαι σε καλό δρόμο</em> : <em>από εδώ ξεκινάμε</em>}</h1>
+      {embedded ? <h2 className="quiz-h">{first}, {calm ? <em>είσαι σε καλό δρόμο</em> : <em>από εδώ ξεκινάμε</em>}</h2> : <h1>{first}, {calm ? <em>είσαι σε καλό δρόμο</em> : <em>από εδώ ξεκινάμε</em>}</h1>}
       <p className="lead">{t ? 'Αυτό βγαίνει από τις απαντήσεις σου:' : calm ? 'Δεν βλέπω κάτι επείγον σήμερα. Οι ανάγκες σου, με τη σειρά που βγήκαν:' : 'Με βάση τις απαντήσεις σου, οι ανάγκες σου μπαίνουν με αυτή τη σειρά:'}</p>
       <div className="need-res">{r.map((x, j) => <div key={x.k} className={'card' + (j === 0 && !calm ? ' first' : '')}>
         {!t && <span className="rank">{j + 1}η ανάγκη</span>}<Topic k={x.d} />
@@ -201,9 +202,9 @@ export function QuizPage() {
   }
 
   const part = phase === 'contact' ? 'Τέλος' : q.part
-  return <div ref={top} className="quiz">
+  return <div ref={top} className="quiz" id={embedded ? 'erotiseis-thema' : undefined}>
     <span className="tag">{t ? 'Ερωτηματολόγιο · 2 λεπτά' : 'Ερωτηματολόγιο · 5 λεπτά'}</span>
-    {t ? <h1><Topic k={t} /><span className="h1-sub">για σένα</span></h1> : <h1>Τι χρειάζεσαι <em>πραγματικά;</em></h1>}
+    {embedded ? <h2 className="quiz-h">Οι ερωτήσεις για σένα</h2> : t ? <h1><Topic k={t} /><span className="h1-sub">για σένα</span></h1> : <h1>Τι χρειάζεσαι <em>πραγματικά;</em></h1>}
     <p className="lead">{t ? INTRO[t] : 'Λίγες απλές ερωτήσεις, μία τη φορά. Στο τέλος βλέπεις ποια ανάγκη σου έρχεται πρώτη. Χωρίς υποχρέωση.'}</p>
     <div className="card stepper qz">
       <div className="qz-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at + 1} aria-label="Πρόοδος"><span style={{ width: `${((at + 1) / total) * 100}%` }} /></div>
@@ -225,8 +226,8 @@ export function QuizPage() {
         <label>Όνομα<input autoComplete="name" required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>
         <label>Email<input type="email" inputMode="email" autoComplete="email" required value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
         {f.email.trim().length > 3 && !emailOk && <p className="small" role="alert">Έλεγξε το email, π.χ. onoma@gmail.com</p>}
-        <label>Τηλέφωνο {priced ? <small>(για να σε καλέσω και να το δούμε μαζί)</small> : <small>(προαιρετικό: αν το αφήσεις, σε καλώ εγώ)</small>}<input type="tel" autoComplete="tel" required={priced} value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label>
-        {digits.length > 0 && digits.length < 10 && <p className="small" role="alert">{priced ? 'Το τηλέφωνο θέλει 10 ψηφία.' : 'Το τηλέφωνο θέλει 10 ψηφία, ή άφησέ το κενό.'}</p>}
+        <label>Τηλέφωνο <small>(για να σε καλέσω και να το δούμε μαζί)</small><input type="tel" autoComplete="tel" required value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} /></label>
+        {digits.length > 0 && digits.length < 10 && <p className="small" role="alert">Το τηλέφωνο θέλει 10 ψηφία.</p>}
         <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => setF({ ...f, website: e.target.value })} /></label>
         <label className="check"><input type="checkbox" checked={f.consent} onChange={e => setF({ ...f, consent: e.target.checked })} /><span>Συμφωνώ να χρησιμοποιηθούν οι απαντήσεις και τα στοιχεία μου μόνο για να επικοινωνήσεις μαζί μου. <a href={href('aporrito')}>Απόρρητο</a></span></label>
         <div className="actions"><button type="button" className="btn ghost" onClick={back}>← Πίσω</button><button className="btn" disabled={!contactOk || sent === 'sending'}>{sent === 'sending' ? 'Αποστολή…' : 'Δες τα αποτελέσματα →'}</button></div>
