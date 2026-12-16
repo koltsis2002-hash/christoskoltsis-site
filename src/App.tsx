@@ -2,6 +2,7 @@ import { CareAppBanner, CareAppCard, CareAppPage } from './CareApp'
 import { Channels, FooterIcons } from './social'
 import { Share } from './Share'
 import { countVisit } from './visits'
+import { Consent, openConsent } from './Consent'
 import { type FormEvent, type ReactElement, useEffect, useRef, useState } from 'react'
 import { MOMENTS, POSTS } from './data'
 import cutout from './cutout.webp'
@@ -349,6 +350,7 @@ export default function App({ initial }: { initial?: string }) {
     </div></header>
     <main className="wrap"><Crumbs k={route} post={route === 'blog' && postId != null} />{page}<Related k={route} post={route === 'blog' && postId != null} /></main>
     <StickyBar route={route} />
-    <footer><div className="wrap"><img className="flogo" src={logo} alt="Χρήστος Κόλτσης · Insurance & Financial Advisor" width={200} height={145} loading="lazy" /><span>Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος · NN Hellas</span><span>{PHONE} · {MAIL}</span><span>Έδεσσα · Βόρεια Ελλάδα</span><FooterIcons /><nav className="flinks" aria-label="Περισσότερα">{[...NAV, ...MORE].map(([k, l]) => <a key={k} href={href(k)}>{l}</a>)}<a href={href('aporrito')}>Πολιτική απορρήτου</a></nav></div></footer>
+    <Consent hidden={route === 'grafo'} />
+    <footer><div className="wrap"><img className="flogo" src={logo} alt="Χρήστος Κόλτσης · Insurance & Financial Advisor" width={200} height={145} loading="lazy" /><span>Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος · NN Hellas</span><span>{PHONE} · {MAIL}</span><span>Έδεσσα · Βόρεια Ελλάδα</span><FooterIcons /><nav className="flinks" aria-label="Περισσότερα">{[...NAV, ...MORE].map(([k, l]) => <a key={k} href={href(k)}>{l}</a>)}<a href={href('aporrito')}>Πολιτική απορρήτου</a><button type="button" className="flink-btn" onClick={openConsent}>Ρυθμίσεις cookies</button></nav></div></footer>
   </>
 }
