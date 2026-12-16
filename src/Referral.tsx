@@ -7,13 +7,15 @@ const IMG = (n: string) => `${SB_URL}/storage/v1/object/public/email/email-eikon
 const PHONE = '6989118348'
 
 type Day = { key: string; label: string }
-type Info = { ok: true; greeting: string; program: string; occasion: string; phone: string; hasPhone: boolean; response: null | 'soon' | 'slot' | 'stop'; days: Day[]; slots: string[] }
+type Info = { ok: true; greeting: string; program: string; occasion: string; phone: string; hasPhone: boolean; response: null | 'soon' | 'slot' | 'stop'; days: Day[]; slots: string[]; daySlots?: Record<string, string[]> }
 type State = 'loading' | 'missing' | 'expired' | 'fail' | Info
 type Done = { kind: 'soon' } | { kind: 'slot'; label: string; slot: string } | { kind: 'stop' }
 
 const cleanPhone = (v: string) => v.replace(/[\s-]/g, '').replace(/^(\+30|0030)/, '')
 const phoneOk = (v: string) => /^69\d{8}$/.test(cleanPhone(v))
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+// «10:00–11:00» → «10–11»
+const short = (s: string) => s.replace(/:00/g, '')
 
 export default function Referral({ code }: { code: string }) {
   const [st, setSt] = useState<State>('loading')
@@ -84,6 +86,56 @@ export default function Referral({ code }: { code: string }) {
   }
 
   const dayLabel = info.days.find(d => d.key === day)?.label ?? ''
+
+  // Ο σύνδεσμος του αυτόματου email μετά τη φόρμα: μόνο επιλογή ώρας προτίμησης
+  if (info.program.startsWith('hofa-form')) {
+    const named = info.greeting !== 'Γεια σας'
+    const slotsOf = (k: string) => info.daySlots?.[k] ?? info.slots
+    const sat = !!day && !!info.daySlots?.[day]
+    const pickDay = (k: string) => { setDay(k); if (!slotsOf(k).includes(slot)) setSlot('') }
+    const callTo = needPhone ? cleanPhone(phone) : info.phone
+    return <div className="rf">
+      <header className="rf-top">
+        <span className="rf-brand"><img src={IMG('mark')} alt="" width={32} height={32} />Χρήστος Κόλτσης</span>
+        <span className="rf-prog">NN Hospital for All</span>
+      </header>
+      <section className="rf-pick" aria-labelledby="rf-h">
+        {done?.kind === 'slot' ? <div className="rf-thanks rf-done" role="status">
+          <p className="rf-tick" aria-hidden>✓</p>
+          <h1 ref={top} tabIndex={-1} id="rf-h" className="rf-hi">Σας ευχαριστώ{named ? `, ${info.greeting}` : ''}!</h1>
+          <p>Καταγράφηκε η ώρα προτίμησής σας: <b>{done.label}, {done.slot}</b>.</p>
+          <p>Θα προσπαθήσω να σας καλέσω εκείνη την ώρα{callTo ? ` στο ${callTo}` : ''}.</p>
+        </div> : <>
+          <h1 ref={top} tabIndex={-1} id="rf-h" className="rf-hi">Επιλέξτε ώρα προτίμησης</h1>
+          <p className="rf-free">{named ? `${info.greeting}, σας` : 'Σας'} ευχαριστώ για το ενδιαφέρον σας για το NN Hospital for All. Η κλήση είναι χωρίς καμία δέσμευση.</p>
+          {info.response && <p className="rf-have" role="status">Έχω ήδη την ώρα προτίμησής σας. Αν θέλετε, διαλέξτε άλλη.</p>}
+          {info.hasPhone && <p className="rf-phone">Θα σας καλέσω στο <b>{info.phone}</b>. <button type="button" className="rf-link" aria-expanded={other} onClick={() => setOther(o => !o)}>Άλλος αριθμός;</button></p>}
+          {needPhone && <div className="rf-field">
+            <label htmlFor="rf-tel">Τηλέφωνο</label>
+            <input id="rf-tel" type="tel" inputMode="numeric" autoComplete="tel" maxLength={14} placeholder="69xxxxxxxx" value={phone} aria-invalid={phoneErr} aria-describedby={phoneErr ? 'rf-te' : undefined} onChange={e => { setPhone(e.target.value); setPhoneErr(false) }} />
+            {phoneErr && <p id="rf-te" className="rf-err" role="alert">Γράψτε έναν αριθμό κινητού με 10 ψηφία, που ξεκινά από 69.</p>}
+          </div>}
+          <p className="rf-lbl" id="rf-dl">Ποια μέρα;</p>
+          <div className="rf-chips" role="group" aria-labelledby="rf-dl">
+            {info.days.map(d => <button key={d.key} type="button" className="rf-chip" aria-pressed={day === d.key} onClick={() => pickDay(d.key)}>{d.label}</button>)}
+          </div>
+          <p className="rf-lbl" id="rf-sl">Τι ώρα σας βολεύει;</p>
+          {day ? <div className="rf-chips" role="group" aria-labelledby="rf-sl">
+            {slotsOf(day).map(s => <button key={s} type="button" className="rf-chip" aria-pressed={slot === s} onClick={() => setSlot(s)}>{short(s)}</button>)}
+          </div> : <p className="rf-hint">Διαλέξτε πρώτα μέρα.</p>}
+          {sat && <p className="rf-hint">Το Σάββατο καλώ μόνο μέχρι τις 12:00.</p>}
+          {day && <p className="rf-pref">Είναι <b>ώρα προτίμησης</b>: θα προσπαθήσω να σας καλέσω εκείνη την ώρα.</p>}
+          {err && <p className="rf-err" role="alert">Δεν πέρασε η επιλογή. Δοκιμάστε ξανά ή καλέστε με στο {PHONE}.</p>}
+          <button className="rf-btn rf-big" disabled={busy || !day || !slot} onClick={() => send({ action: 'slot', day, slot }, { kind: 'slot', label: dayLabel.replace(/ \(έως 12:00\)$/, ''), slot })}>Επιβεβαίωση</button>
+          <p className="rf-skip">Δεν θέλετε να διαλέξετε; Δεν πειράζει, θα σας καλέσω το συντομότερο.</p>
+        </>}
+      </section>
+      <footer className="rf-foot">
+        <p>Χρήστος Κόλτσης · Ασφαλιστικός &amp; Χρηματοοικονομικός Σύμβουλος · christoskoltsis.gr</p>
+        <p>Τα στοιχεία σας χρησιμοποιούνται μόνο για να επικοινωνήσω μαζί σας.</p>
+      </footer>
+    </div>
+  }
 
   return <div className="rf">
     <header className="rf-top">
