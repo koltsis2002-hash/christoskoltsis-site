@@ -3,7 +3,7 @@ import { href } from './routes'
 import { Topic } from './Decks'
 import { ReviewLink } from './Reviews'
 import { type A, type Deck, THEMES, WORD, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
-import { calc as calcSavings, sanitize as sanitizeSavings } from '../supabase/functions/site-lead/apotamieusi'
+import { calc as calcSavings, sanitize as sanitizeSavings, scenarios } from '../supabase/functions/site-lead/apotamieusi'
 
 const eur = (n: number) => Math.round(n).toLocaleString('el-GR') + ' €'
 
@@ -157,6 +157,7 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
     // Same figures and sentences as the email: the visitor's own goal and monthly amount (on the full questionnaire only when there is a goal)
     const sv = t === 'apotamieusi' || (!t && r.some(x => x.d === 'apotamieusi')) ? sanitizeSavings(a) : null
     const sr = sv && (t === 'apotamieusi' || sv.target) ? calcSavings(sv) : null
+    const sc = sv && sr ? scenarios(sv) : null
     const yrs = sv ? `${sv.years} ${sv.years === 1 ? 'χρόνο' : 'χρόνια'}` : ''
     return <div ref={top} className="quiz" id={embedded ? 'erotiseis-thema' : undefined}>
       <span className="tag">Τα αποτελέσματά σου</span>
@@ -173,10 +174,14 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
           {sv.target && sr.monthly !== null && <><div><small>Ο στόχος σου</small><b>{eur(sv.target)}</b></div><div className="hot"><small>Βάλε στην άκρη</small><b>{eur(sr.monthly)}</b><span>/μήνα</span></div></>}
           {t === 'apotamieusi' && <div className={sv.target ? '' : 'hot'}><small>Με {eur(sv.budget)} /μήνα</small><b>{eur(sr.fromBudget)}</b></div>}
         </div>
+        {sc && sv.target && <><p className="small">Για τον στόχο σου, τι να βάζεις τον μήνα:</p><div className="sc3">{['Χαμηλό σενάριο', 'Μεσαίο σενάριο', 'Υψηλό σενάριο'].map((k, i) => <div key={k} className={i === 1 ? 'mid' : ''}><small>{k}</small><b>{eur(sc[i].monthly!)}<span> /μήνα</span></b></div>)}</div>
+          <p className="small">Χρειάζεσαι από {eur(sc[2].monthly!)} ως {eur(sc[0].monthly!)} τον μήνα, ανάλογα με το σενάριο.</p></>}
+        {sc && t === 'apotamieusi' && <><p className="small">Με {eur(sv.budget)} τον μήνα, σε {yrs} μαζεύεις:</p><div className="sc3">{['Χαμηλό σενάριο', 'Μεσαίο σενάριο', 'Υψηλό σενάριο'].map((k, i) => <div key={k} className={i === 1 ? 'mid' : ''}><small>{k}</small><b>{eur(sc[i].fromBudget)}</b></div>)}</div>
+          <p className="small">Δηλαδή από περίπου {eur(sc[0].fromBudget)} ως {eur(sc[2].fromBudget)}.</p></>}
         {sv.target && sr.monthly !== null && <p>Για να μαζέψεις {eur(sv.target)} σε {yrs}, χρειάζεται να βάζεις περίπου {eur(sr.monthly)} τον μήνα. Σε σημερινά χρήματα, τα {eur(sv.target)} τότε αξίζουν περίπου {eur(sr.targetToday!)}.</p>}
         {t === 'apotamieusi' && <p>Με τα {eur(sv.budget)} τον μήνα που μου είπες, σε {yrs} βάζεις {eur(sr.paidIn)} και μαζεύεις περίπου {eur(sr.fromBudget)}.</p>}
         {sr.delayMonthly !== null && <div className="note">Αν ξεκινήσεις {sr.delayYears} {sr.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, για τον ίδιο στόχο χρειάζεσαι {eur(sr.delayMonthly)} τον μήνα αντί για {eur(sr.monthly!)}.</div>}
-        <p className="small">Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ και το μεσαίο σενάριο απόδοσης, μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</p>
+        <p className="small">Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ και τρία σενάρια απόδοσης (χαμηλό, μεσαίο, υψηλό), μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</p>
       </section>}
       <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.{t && <> Θες να δεις και τις άλλες ανάγκες σου; <a href={href('erotimatologio')}>Κάνε όλο το ερωτηματολόγιο</a>.</>}</div>
       <section className="card letter">

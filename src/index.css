@@ -274,6 +274,13 @@ p.rise{display:block}
 .pills3 div{background:var(--bg);border-radius:14px;padding:12px;display:flex;flex-direction:column;min-width:0}
 .pills3 small,.pills3 span{font-size:13px;color:var(--muted)}
 .pills3 b{font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.sc3 div{background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;min-width:0}
+.sc3 .mid{background:var(--accent);color:var(--on)}
+.sc3 small{font-size:12px}
+.sc3 b{font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sc3 b span{font-size:12px;font-weight:400}
+@media(max-width:420px){.sc3{grid-template-columns:1fr}}
 .pills3 .hot{background:var(--accent);color:var(--on)}.pills3 .hot small,.pills3 .hot span{color:var(--on)}
 @media(max-width:600px){.pills3{grid-template-columns:1fr}.pills3 div{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.pills3 b{font-size:18px}}
 /* ---- Παρουσίαση αποταμίευσης ---- */

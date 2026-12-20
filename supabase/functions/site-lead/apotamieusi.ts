@@ -2,6 +2,7 @@
 // grown with the NN Hellas middle scenario (after charges). No imports on purpose. Shown on the questionnaire result page and in the email, with no percentage on screen.
 
 export const RETURN = 0.064, INF = 0.02
+export const RATES = [0.026, 0.064, 0.101]
 
 const num = (v: unknown, lo: number, hi: number, def: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def }
 
@@ -14,9 +15,14 @@ export function sanitize(a: Record<string, unknown> | null): Sav | null {
   return { target, years: num(a.target_years, 1, 60, 15), budget: num(a.monthly_budget, 10, 10000, 100) }
 }
 
-const r = RETURN / 12
-const grow = (monthly: number, months: number) => monthly * (Math.pow(1 + r, months) - 1) / r
-const need = (target: number, months: number) => target * r / (Math.pow(1 + r, Math.max(1, months)) - 1)
+const grow = (monthly: number, months: number, rate = RETURN) => monthly * (Math.pow(1 + rate / 12, months) - 1) / (rate / 12)
+const need = (target: number, months: number, rate = RETURN) => target * (rate / 12) / (Math.pow(1 + rate / 12, Math.max(1, months)) - 1)
+
+// The same figures in the three scenarios (low, middle, high), in that order
+export function scenarios(s: Sav) {
+  const n = s.years * 12
+  return RATES.map((rate) => ({ fromBudget: grow(s.budget, n, rate), monthly: s.target ? need(s.target, n, rate) : null }))
+}
 
 export function calc(s: Sav) {
   const n = s.years * 12
