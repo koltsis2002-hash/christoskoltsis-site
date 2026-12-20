@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
 const DIST = new URL('../dist/', import.meta.url).pathname
 const WIDTHS = [360, 390, 600, 768, 1024, 1239, 1240, 1300, 1366, 1440, 1536, 1680, 1800, 1920, 2200, 2560, 3000]
-const PAGES = ['/', '/stigmes/', '/ygeia/', '/zoi/', '/apotamieusi/', '/diaxeirisi/', '/epixeiriseis/', '/careapp/', '/ergaleia/', '/erotimatologio/', '/xartis/', '/syntaxi/', '/spoudes/', '/blog/', '/epikoinonia/', '/aporrito/', '/r/abc123def456', '/r/abc123def456?stop=1']
+const PAGES = ['/', '/stigmes/', '/ygeia/', '/zoi/', '/apotamieusi/', '/diaxeirisi/', '/epixeiriseis/', '/careapp/', '/ergaleia/', '/erotimatologio/', '/xartis/', '/syntaxi/', '/spoudes/', '/blog/', '/epikoinonia/', '/aporrito/', '/r/abc123def456', '/r/abc123def456?stop=1', '/r/form12345678']
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' }
 
 const server = createServer(async (req, res) => {
@@ -47,7 +47,9 @@ let bad = 0
 for (const w of WIDTHS) {
   const page = await browser.newPage({ viewport: { width: w, height: 900 } })
   await page.route(/supabase\.co/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }))
-  await page.route(/functions\/v1\/link-page/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, greeting: 'Αγαπητή κυρία Παπαδοπούλου', program: 'hofa', occasion: 'A', phone: '6912 ••• 678', hasPhone: true, response: null, days: ['Τρίτη 8/12', 'Τετάρτη 9/12', 'Πέμπτη 10/12', 'Παρασκευή 11/12', 'Δευτέρα 14/12'].map((label, i) => ({ key: '2026-12-0' + i, label })), slots: ['10:00–12:00', '12:00–14:00', '17:00–19:00', '19:00–21:00'] }) }))
+  // Ο σύνδεσμος του αυτόματου email (hofa-form): Πέμπτη → Παρασκευή, Σάββατο έως 12:00, Δευτέρα
+  const FORM = { ok: true, greeting: 'Μαρία', program: 'hofa-form', occasion: 'A', phone: '6912 ••• 678', hasPhone: true, response: null, days: [{ key: '2026-12-18', label: 'Παρασκευή 18/12' }, { key: '2026-12-19', label: 'Σάββατο 19/12 (έως 12:00)' }, { key: '2026-12-21', label: 'Δευτέρα 21/12' }], daySlots: { '2026-12-19': ['10:00–11:00', '11:00–12:00'] }, slots: ['10:00–11:00', '11:00–12:00', '12:00–13:00', '13:00–14:00', '14:00–15:00', '17:00–18:00', '18:00–19:00'] }
+  await page.route(/functions\/v1\/link-page/, r => /t=form/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FORM) }) : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, greeting: 'Αγαπητή κυρία Παπαδοπούλου', program: 'hofa', occasion: 'A', phone: '6912 ••• 678', hasPhone: true, response: null, days: ['Τρίτη 8/12', 'Τετάρτη 9/12', 'Πέμπτη 10/12', 'Παρασκευή 11/12', 'Δευτέρα 14/12'].map((label, i) => ({ key: '2026-12-0' + i, label })), slots: ['10:00–12:00', '12:00–14:00', '17:00–19:00', '19:00–21:00'] }) }))
   for (const path of PAGES) {
     await page.goto(base + path); await page.waitForTimeout(250)
     const issues = await page.evaluate(inPage)

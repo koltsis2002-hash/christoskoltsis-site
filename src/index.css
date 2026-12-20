@@ -274,6 +274,16 @@ p.rise{display:block}
 .pills3 div{background:var(--bg);border-radius:14px;padding:12px;display:flex;flex-direction:column;min-width:0}
 .pills3 small,.pills3 span{font-size:13px;color:var(--muted)}
 .pills3 b{font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sc-tabs .chip{font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
+.sc-tabs .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:bold}
+.sc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.sc3 div{background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;min-width:0}
+.sc3 .mid{background:var(--accent);color:var(--on)}
+.sc3 small{font-size:12px}
+.sc3 b{font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sc3 b span{font-size:12px;font-weight:400}
+@media(max-width:420px){.sc3{grid-template-columns:1fr}}
 .pills3 .hot{background:var(--accent);color:var(--on)}.pills3 .hot small,.pills3 .hot span{color:var(--on)}
 @media(max-width:600px){.pills3{grid-template-columns:1fr}.pills3 div{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.pills3 b{font-size:18px}}
 /* ---- Παρουσίαση αποταμίευσης ---- */
@@ -457,6 +467,12 @@ main h1:not(.hero-title){font-size:calc(clamp(28px,2.8vw,56px)/var(--z));line-he
 /* Laptop & desktop: the whole site scales up proportionally to fill ~90% of the width.
    Viewport heights above are divided by --z so tall elements still fit the screen. */
 :root{--z:1}
+/* Cookie consent (Google Analytics) */
+.consent{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;width:min(640px,calc(100% - 24px));box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.consent p{margin:0;line-height:1.5;overflow-wrap:anywhere}.consent a{color:var(--text);font-weight:700}
+.consent-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.consent-btns .btn{flex:1 1 140px;padding:0 14px;white-space:nowrap}
+@media(max-width:899px){.consent{bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
+.flink-btn{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:var(--text);font-weight:700;min-height:32px;display:inline-flex;align-items:center}
 @media(min-width:1240px){:root{--z:1.1}}
 @media(min-width:1340px){:root{--z:1.18}}
 @media(min-width:1420px){:root{--z:1.25}}

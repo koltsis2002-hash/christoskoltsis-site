@@ -69,6 +69,15 @@
 .rf-dark a{text-decoration:underline}
 .rf-dark .rf-btn:hover{background:#fff;border-color:#fff;color:#111}
 .rf-light{border-color:#fff;color:#fff}.rf-light:hover{background:#fff;color:#111}
+/* Σύνδεσμος του αυτόματου email (hofa-form): επιλογή ώρας προτίμησης */
+.rf-lbl{font-weight:700;margin-bottom:-6px}
+.rf-hint{color:var(--muted);font-size:15px}
+.rf-pref{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}
+.rf-skip{color:var(--muted);text-align:center;font-size:15px}
+.rf-big:disabled{cursor:not-allowed}
+.rf-done{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;font-weight:400}
+.rf-done b{font-weight:700}
+.rf-tick{font-size:44px;line-height:1;color:#1a7f37}
 .rf-foot{text-align:center;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:4px}
 @media(max-width:420px){.rf-btn{width:100%}.rf-chip{padding:0 12px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.rf-btn{transition:none}}

@@ -54,7 +54,7 @@ export function toEngine(a: A): A {
     lifeCapital: ['50k', '100k', '150k', '200k'].includes(String(a.life_capital)) ? String(a.life_capital) : '',
     pensionEstimate: String(a.pension_estimate ?? ''),
     savingsPlan: SAVE[String(a.savings_plan)] ?? 'no',
-    monthlyBudget: num(a.monthly_budget, 30, 1000, 100),
+    monthlyBudget: num(a.monthly_budget, 30, 2000, 100),
   }
 }
 
