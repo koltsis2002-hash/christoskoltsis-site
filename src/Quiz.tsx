@@ -3,7 +3,7 @@ import { href } from './routes'
 import { Topic } from './Decks'
 import { ReviewLink } from './Reviews'
 import { type A, type Deck, THEMES, WORD, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
-import { calc as calcSavings, sanitize as sanitizeSavings, scenarios } from '../supabase/functions/site-lead/apotamieusi'
+import { SPREADS, calc as calcSavings, sanitize as sanitizeSavings, scenarios } from '../supabase/functions/site-lead/apotamieusi'
 
 const eur = (n: number) => Math.round(n).toLocaleString('el-GR') + ' €'
 
@@ -46,8 +46,9 @@ const QS: Q[] = [
 
   { id: 'pension_estimate', part: 'apotamieusi', q: 'Όταν βγεις στη σύνταξη, πώς πιστεύεις ότι θα είσαι οικονομικά;', kind: 'one', opts: [['none', 'Δύσκολα, δεν υπολογίζω σε σύνταξη'], ['small', 'Όχι καλά, δεν θα μου φτάνει'], ['adequate', 'Εντάξει, θα καλύπτω τα βασικά'], ['big', 'Πολύ καλά, θα ζω άνετα']] },
   { id: 'savings_plan', part: 'apotamieusi', q: 'Βάζεις ήδη χρήματα στην άκρη για το μέλλον;', kind: 'one', opts: [['yes', 'Ναι, έχω ήδη ένα πρόγραμμα αποταμίευσης'], ['soon', 'Όχι ακόμα, αλλά θέλω να ξεκινήσω'], ['family', 'Στηρίζομαι στην οικογένεια ή σε άλλα έσοδα (π.χ. ενοίκια)'], ['no', 'Όχι, δεν το έχω σκεφτεί ακόμα']] },
-  { id: 'target_amount', part: 'apotamieusi', q: 'Πόσα θα ήθελες να έχεις μαζέψει;', hint: 'Είναι ο δικός σου στόχος. Θα δούμε μαζί πώς φτάνεις εκεί.', kind: 'one', opts: [['20000', '20.000 €'], ['50000', '50.000 €'], ['100000', '100.000 €'], ['200000', '200.000 € ή περισσότερα'], ['none', 'Δεν με απασχολεί τώρα']] },
-  { id: 'target_years', part: 'apotamieusi', q: 'Σε πόσα χρόνια θα ήθελες να τα έχεις μαζέψει;', kind: 'range', min: 10, max: 60, def: 15, unit: 'χρόνια', show: a => !!a.target_amount && a.target_amount !== 'none' },
+  { id: 'savings_view', part: 'apotamieusi', q: 'Πώς θα θέλεις να το δούμε;', kind: 'one', opts: [['goal', 'Έχω στόχο: ένα ποσό σε κάποια χρόνια'], ['monthly', 'Ξέρω πόσα μπορώ να βάζω κάθε μήνα']] },
+  { id: 'target_amount', part: 'apotamieusi', show: a => a.savings_view === 'goal', q: 'Πόσα θα ήθελες να έχεις μαζέψει;', hint: 'Είναι ο δικός σου στόχος. Θα δούμε μαζί πώς φτάνεις εκεί.', kind: 'one', opts: [['20000', '20.000 €'], ['50000', '50.000 €'], ['100000', '100.000 €'], ['200000', '200.000 € ή περισσότερα'], ['none', 'Δεν με απασχολεί τώρα']] },
+  { id: 'target_years', part: 'apotamieusi', q: 'Σε πόσα χρόνια;', hint: 'Ο χρόνος είναι ο μεγαλύτερος σύμμαχός σου.', kind: 'range', min: 10, max: 60, def: 15, unit: 'χρόνια', show: a => a.savings_view === 'monthly' || (a.savings_view === 'goal' && !!a.target_amount && a.target_amount !== 'none') },
   { id: 'monthly_budget', part: 'Τέλος', q: 'Πόσα θα μπορούσες να διαθέτεις άνετα κάθε μήνα;', hint: 'Ένα ποσό που δεν σε πιέζει. Από αυτό ξεκινάμε, και μπορεί να αλλάξει όποτε θέλεις.', kind: 'range', min: 30, max: 1000, step: 10, def: 100, unit: '€ τον μήνα' },
 ]
 
@@ -87,6 +88,7 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
   const [phase, setPhase] = useState<'q' | 'contact' | 'done'>('q')
   const [f, setF] = useState({ name: '', email: '', phone: '', consent: false, website: '' })
   const [sent, setSent] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
+  const [dev, setDev] = useState(1)
   const [t0] = useState(() => Date.now())
   const timer = useRef<number>(undefined)
   const top = useRef<HTMLDivElement>(null)
@@ -156,8 +158,9 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
     const r = rank(a), L = letter(a), calm = r[0].score < 45, first = f.name.trim().split(' ')[0]
     // Same figures and sentences as the email: the visitor's own goal and monthly amount (on the full questionnaire only when there is a goal)
     const sv = t === 'apotamieusi' || (!t && r.some(x => x.d === 'apotamieusi')) ? sanitizeSavings(a) : null
-    const sr = sv && (t === 'apotamieusi' || sv.target) ? calcSavings(sv) : null
-    const sc = sv && sr ? scenarios(sv) : null
+    const showBud = !!sv && (t === 'apotamieusi' || sv.mode === 'monthly')
+    const sr = sv && (showBud || sv.target) ? calcSavings(sv) : null
+    const sc = sv && sr ? scenarios(sv, SPREADS[dev]) : null
     const yrs = sv ? `${sv.years} ${sv.years === 1 ? 'χρόνο' : 'χρόνια'}` : ''
     return <div ref={top} className="quiz" id={embedded ? 'erotiseis-thema' : undefined}>
       <span className="tag">Τα αποτελέσματά σου</span>
@@ -172,16 +175,17 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
         <p className="small">Σε {yrs}</p>
         <div className="pills3">
           {sv.target && sr.monthly !== null && <><div><small>Ο στόχος σου</small><b>{eur(sv.target)}</b></div><div className="hot"><small>Βάλε στην άκρη</small><b>{eur(sr.monthly)}</b><span>/μήνα</span></div></>}
-          {t === 'apotamieusi' && <div className={sv.target ? '' : 'hot'}><small>Με {eur(sv.budget)} /μήνα</small><b>{eur(sr.fromBudget)}</b></div>}
+          {showBud && <div className={sv.target ? '' : 'hot'}><small>Με {eur(sv.budget)} /μήνα</small><b>{eur(sr.fromBudget)}</b></div>}
         </div>
+        {sc && <div className="sc-tabs" role="group" aria-label="Εύρος">{['Στενό εύρος', 'Μεσαίο εύρος', 'Φαρδύ εύρος'].map((k, i) => <button type="button" key={k} className={'chip' + (i === dev ? ' on' : '')} aria-pressed={i === dev} onClick={() => setDev(i)}>{k}</button>)}</div>}
         {sc && sv.target && <><p className="small">Για τον στόχο σου, τι να βάζεις τον μήνα:</p><div className="sc3">{['Χαμηλό σενάριο', 'Μεσαίο σενάριο', 'Υψηλό σενάριο'].map((k, i) => <div key={k} className={i === 1 ? 'mid' : ''}><small>{k}</small><b>{eur(sc[i].monthly!)}<span> /μήνα</span></b></div>)}</div>
           <p className="small">Χρειάζεσαι από {eur(sc[2].monthly!)} ως {eur(sc[0].monthly!)} τον μήνα, ανάλογα με το σενάριο.</p></>}
-        {sc && t === 'apotamieusi' && <><p className="small">Με {eur(sv.budget)} τον μήνα, σε {yrs} μαζεύεις:</p><div className="sc3">{['Χαμηλό σενάριο', 'Μεσαίο σενάριο', 'Υψηλό σενάριο'].map((k, i) => <div key={k} className={i === 1 ? 'mid' : ''}><small>{k}</small><b>{eur(sc[i].fromBudget)}</b></div>)}</div>
+        {sc && showBud && <><p className="small">Με {eur(sv.budget)} τον μήνα, σε {yrs} μαζεύεις:</p><div className="sc3">{['Χαμηλό σενάριο', 'Μεσαίο σενάριο', 'Υψηλό σενάριο'].map((k, i) => <div key={k} className={i === 1 ? 'mid' : ''}><small>{k}</small><b>{eur(sc[i].fromBudget)}</b></div>)}</div>
           <p className="small">Δηλαδή από περίπου {eur(sc[0].fromBudget)} ως {eur(sc[2].fromBudget)}.</p></>}
         {sv.target && sr.monthly !== null && <p>Για να μαζέψεις {eur(sv.target)} σε {yrs}, χρειάζεται να βάζεις περίπου {eur(sr.monthly)} τον μήνα. Σε σημερινά χρήματα, τα {eur(sv.target)} τότε αξίζουν περίπου {eur(sr.targetToday!)}.</p>}
-        {t === 'apotamieusi' && <p>Με τα {eur(sv.budget)} τον μήνα που μου είπες, σε {yrs} βάζεις {eur(sr.paidIn)} και μαζεύεις περίπου {eur(sr.fromBudget)}.</p>}
+        {showBud && <p>Με τα {eur(sv.budget)} τον μήνα που μου είπες, σε {yrs} βάζεις {eur(sr.paidIn)} και μαζεύεις περίπου {eur(sr.fromBudget)}.</p>}
         {sr.delayMonthly !== null && <div className="note">Αν ξεκινήσεις {sr.delayYears} {sr.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, για τον ίδιο στόχο χρειάζεσαι {eur(sr.delayMonthly)} τον μήνα αντί για {eur(sr.monthly!)}.</div>}
-        <p className="small">Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ και τρία σενάρια απόδοσης (χαμηλό, μεσαίο, υψηλό), μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</p>
+        <p className="small">Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ, το μεσαίο σενάριο απόδοσης και ένα εύρος γύρω από αυτό (χαμηλό και υψηλό), μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</p>
       </section>}
       <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.{t && <> Θες να δεις και τις άλλες ανάγκες σου; <a href={href('erotimatologio')}>Κάνε όλο το ερωτηματολόγιο</a>.</>}</div>
       <section className="card letter">
