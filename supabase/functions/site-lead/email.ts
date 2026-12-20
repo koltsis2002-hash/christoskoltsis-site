@@ -1,5 +1,5 @@
 import { type A, WORD, letter, rank, reasons, thema } from "./needs.ts";
-import { calc as calcSavings, sanitize as sanitizeSavings } from "./apotamieusi.ts";
+import { calc as calcSavings, per as perPay, sanitize as sanitizeSavings, scenarios } from "./apotamieusi.ts";
 import { type Kid, MODEL_LABEL, calc } from "./spoudes.ts";
 import { calc as calcPension, sanitize as sanitizePension } from "./syntaxi.ts";
 import { NONE as BIZ_NONE, TAX as BIZ_TAX, findings as bizFindings, sanitize as sanitizeBiz } from "./biz.ts";
@@ -110,19 +110,25 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
   // On the ΑΠΟΤΑΜΙΕΥΣΗ questionnaire always; on the full one only when there is a goal (the budget there covers every need).
   let savingsHtml = "", savingsText = "";
   const sav = quiz && answers && (only === "apotamieusi" || (!only && rank(answers).some((x) => x.d === "apotamieusi"))) ? sanitizeSavings(answers as Record<string, unknown>) : null;
-  if (sav && (only === "apotamieusi" || sav.target)) {
+  if (sav && (only === "apotamieusi" || sav.target || sav.mode === "monthly")) {
+    const bud = only === "apotamieusi" || sav.mode === "monthly";
     const r = calcSavings(sav), yrs = `${sav.years} ${sav.years === 1 ? "χρόνο" : "χρόνια"}`;
     const box = (t: string) => `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px">${t}</div>`;
     const cell = (k: string, v: string, on = false) => `<td style="background:${on ? "#e56410" : "#f6f6f6"};border-radius:12px;padding:12px;font-size:12px;color:${on ? "#111" : "#5c5c5c"}">${k}<br><b style="font-size:18px;color:#111;white-space:nowrap">${v}</b></td>`;
-    const goal = sav.target && r.monthly !== null ? `Για να μαζέψεις ${eur(sav.target)} σε ${yrs}, χρειάζεται να βάζεις περίπου ${eur(r.monthly)} τον μήνα. Σε σημερινά χρήματα, τα ${eur(sav.target)} τότε αξίζουν περίπου ${eur(r.targetToday!)}.` : "";
-    const own = only === "apotamieusi" ? `Με τα ${eur(sav.budget)} τον μήνα που μου είπες, σε ${yrs} βάζεις ${eur(r.paidIn)} και μαζεύεις περίπου ${eur(r.fromBudget)}.` : "";
+    const goal = sav.target && r.monthly !== null ? `Για να μαζέψεις ${eur(sav.target)} σε ${yrs}, χρειάζεται να βάζεις περίπου ${eur(r.monthly)} τον μήνα${sav.freq > 1 ? ` (${perPay(r.monthly, sav.freq)})` : ""}. Σε σημερινά χρήματα, τα ${eur(sav.target)} τότε αξίζουν περίπου ${eur(r.targetToday!)}.` : "";
+    const own = bud ? `Με τα ${eur(sav.budget)} τον μήνα${sav.freq > 1 ? ` (${perPay(sav.budget, sav.freq)})` : ""} που μου είπες, σε ${yrs} βάζεις ${eur(r.paidIn)} και μαζεύεις περίπου ${eur(r.fromBudget)}.` : "";
     const wait = r.delayMonthly !== null ? `Αν ξεκινήσεις ${r.delayYears} ${r.delayYears === 1 ? "χρόνο" : "χρόνια"} αργότερα, για τον ίδιο στόχο χρειάζεσαι ${eur(r.delayMonthly)} τον μήνα αντί για ${eur(r.monthly!)}.` : "";
-    const fine = "Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ και το μεσαίο σενάριο απόδοσης, μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.";
-    const cells = [sav.target && r.monthly !== null ? cell("Ο στόχος σου", eur(sav.target)) + cell("Βάλε στην άκρη", eur(r.monthly) + " /μήνα", true) : "", only === "apotamieusi" ? cell(`Με ${eur(sav.budget)} /μήνα`, eur(r.fromBudget), !sav.target) : ""].join("");
-    savingsHtml = `<tr><td style="padding:14px 32px 4px">${label("Η ΑΠΟΤΑΜΙΕΥΣΗ ΣΟΥ")}<div style="font-size:13px;color:#5c5c5c;padding-bottom:8px">Σε ${esc(yrs)}</div><table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${cells}</tr></table>` +
-      [goal, own].filter(Boolean).map((t) => `<p style="margin:10px 0 0;font-size:15px;line-height:1.6">${esc(t)}</p>`).join("") + (wait ? box(esc(wait)) : "") +
+    const sc = scenarios(sav), NAMES = ["Χαμηλό σενάριο", "Μεσαίο σενάριο", "Υψηλό σενάριο"];
+    const box3 = (title: string, v: (i: number) => string) => `<div style="font-size:14px;color:#111;font-weight:bold;padding-top:10px">${esc(title)}</div><table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${NAMES.map((k, i) => cell(k, v(i), i === 1)).join("")}</tr></table>`;
+    const goalV = (i: number) => eur(sc[i].monthly!) + " /μήνα", budV = (i: number) => eur(sc[i].fromBudget);
+    const scTable = (sav.target ? box3("Για τον στόχο σου, τι να βάζεις τον μήνα", goalV) : "") + (bud ? box3(`Με ${eur(sav.budget)} τον μήνα, σε ${yrs} μαζεύεις`, budV) : "");
+    const range = [sav.target ? `Για τον στόχο σου χρειάζεσαι από ${eur(sc[2].monthly!)} ως ${eur(sc[0].monthly!)} τον μήνα, ανάλογα με το σενάριο.` : "", bud ? `Με ${eur(sav.budget)} τον μήνα, σε ${yrs} μαζεύεις από περίπου ${eur(sc[0].fromBudget)} ως ${eur(sc[2].fromBudget)}.` : ""].filter(Boolean).join(" ");
+    const fine = "Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ, το μεσαίο σενάριο απόδοσης και ένα εύρος γύρω από αυτό (χαμηλό και υψηλό), μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.";
+    const cells = [sav.target && r.monthly !== null ? cell("Ο στόχος σου", eur(sav.target)) + cell("Βάλε στην άκρη", eur(r.monthly) + " /μήνα", true) : "", bud ? cell(`Με ${eur(sav.budget)} /μήνα`, eur(r.fromBudget), !sav.target) : ""].join("");
+    savingsHtml = `<tr><td style="padding:14px 32px 4px">${label("Η ΑΠΟΤΑΜΙΕΥΣΗ ΣΟΥ")}<div style="font-size:13px;color:#5c5c5c;padding-bottom:8px">Σε ${esc(yrs)}</div><table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${cells}</tr></table>${scTable}` +
+      [range, goal, own].filter(Boolean).map((t) => `<p style="margin:10px 0 0;font-size:15px;line-height:1.6">${esc(t)}</p>`).join("") + (wait ? box(esc(wait)) : "") +
       `<div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">${fine}</div></td></tr>`;
-    savingsText = ["Η αποταμίευσή σου", goal, own, wait, fine].filter(Boolean).join("\n\n");
+    savingsText = ["Η αποταμίευσή σου", [sav.target ? NAMES.map((k, i) => `${k}: ${goalV(i)}`).join("\n") : "", bud ? NAMES.map((k, i) => `${k}: ${budV(i)}`).join("\n") : ""].filter(Boolean).join("\n\n"), range, goal, own, wait, fine].filter(Boolean).join("\n\n");
   }
 
   let costHtml = "", costText = "";
