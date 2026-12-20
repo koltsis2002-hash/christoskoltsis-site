@@ -3,7 +3,7 @@ import { href } from './routes'
 import { Topic } from './Decks'
 import { ReviewLink } from './Reviews'
 import { type A, type Deck, THEMES, WORD, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
-import { SPREADS, calc as calcSavings, sanitize as sanitizeSavings, scenarios } from '../supabase/functions/site-lead/apotamieusi'
+import { SPREADS, calc as calcSavings, per, sanitize as sanitizeSavings, scenarios } from '../supabase/functions/site-lead/apotamieusi'
 
 const eur = (n: number) => Math.round(n).toLocaleString('el-GR') + ' €'
 
@@ -13,7 +13,7 @@ const PHONE = '6989118348'
 type Opt = [string, string]
 type Q = {
   id: string; part: string; q: string; hint?: string
-  kind: 'one' | 'many' | 'range' | 'kids'
+  kind: 'one' | 'many' | 'range' | 'kids' | 'num'
   opts?: Opt[]; min?: number; max?: number; step?: number; unit?: string; def?: number
   show?: (a: A) => boolean
 }
@@ -48,8 +48,9 @@ const QS: Q[] = [
   { id: 'savings_plan', part: 'apotamieusi', q: 'Βάζεις ήδη χρήματα στην άκρη για το μέλλον;', kind: 'one', opts: [['yes', 'Ναι, έχω ήδη ένα πρόγραμμα αποταμίευσης'], ['soon', 'Όχι ακόμα, αλλά θέλω να ξεκινήσω'], ['family', 'Στηρίζομαι στην οικογένεια ή σε άλλα έσοδα (π.χ. ενοίκια)'], ['no', 'Όχι, δεν το έχω σκεφτεί ακόμα']] },
   { id: 'savings_view', part: 'apotamieusi', q: 'Πώς θα θέλεις να το δούμε;', kind: 'one', opts: [['goal', 'Έχω στόχο: ένα ποσό σε κάποια χρόνια'], ['monthly', 'Ξέρω πόσα μπορώ να βάζω κάθε μήνα']] },
   { id: 'target_amount', part: 'apotamieusi', show: a => a.savings_view === 'goal', q: 'Πόσα θα ήθελες να έχεις μαζέψει;', hint: 'Είναι ο δικός σου στόχος. Θα δούμε μαζί πώς φτάνεις εκεί.', kind: 'one', opts: [['20000', '20.000 €'], ['50000', '50.000 €'], ['100000', '100.000 €'], ['200000', '200.000 € ή περισσότερα'], ['none', 'Δεν με απασχολεί τώρα']] },
-  { id: 'target_years', part: 'apotamieusi', q: 'Σε πόσα χρόνια;', hint: 'Ο χρόνος είναι ο μεγαλύτερος σύμμαχός σου.', kind: 'range', min: 10, max: 60, def: 15, unit: 'χρόνια', show: a => a.savings_view === 'monthly' || (a.savings_view === 'goal' && !!a.target_amount && a.target_amount !== 'none') },
-  { id: 'monthly_budget', part: 'Τέλος', q: 'Πόσα θα μπορούσες να διαθέτεις άνετα κάθε μήνα;', hint: 'Ένα ποσό που δεν σε πιέζει. Από αυτό ξεκινάμε, και μπορεί να αλλάξει όποτε θέλεις.', kind: 'range', min: 30, max: 1000, step: 10, def: 100, unit: '€ τον μήνα' },
+  { id: 'target_years', part: 'apotamieusi', q: 'Σε πόσα χρόνια;', hint: 'Γράψε έναν αριθμό από 10 έως 60. Ο χρόνος είναι ο μεγαλύτερος σύμμαχός σου.', kind: 'num', min: 10, max: 60, unit: 'χρόνια', show: a => a.savings_view === 'monthly' || (a.savings_view === 'goal' && !!a.target_amount && a.target_amount !== 'none') },
+  { id: 'monthly_budget', part: 'Τέλος', q: 'Πόσα θα μπορούσες να διαθέτεις άνετα κάθε μήνα;', hint: 'Ένα ποσό που δεν σε πιέζει. Από αυτό ξεκινάμε, και μπορεί να αλλάξει όποτε θέλεις.', kind: 'range', min: 100, max: 2000, step: 10, def: 200, unit: '€ τον μήνα' },
+  { id: 'pay_freq', part: 'Τέλος', q: 'Πώς θα προτιμούσες να πληρώνεις την αποταμίευση;', hint: 'Το ποσό κάθε πληρωμής προσαρμόζεται ανάλογα.', kind: 'one', opts: [['1', 'Κάθε μήνα'], ['3', 'Κάθε τρίμηνο'], ['6', 'Κάθε εξάμηνο'], ['12', 'Κάθε χρόνο']], show: a => !!a.savings_view },
 ]
 
 const label = (id: string, v: A[string] | undefined) => {
@@ -76,7 +77,7 @@ function summary(a: A, t: Deck | null) {
     `Υγεία: ${label('fund_satisfaction', a.fund_satisfaction)} · απλό: ${label('hospital_mild', a.hospital_mild)} · σοβαρό: ${label('hospital_severe', a.hospital_severe)} · ${ded}${a.coverage_scope ? ' · ' + label('coverage_scope', a.coverage_scope) : ''} · σοβαρή ασθένεια: ${label('ci_pref', a.ci_pref)} · ημερήσιο: ${label('hospital_allowance', a.hospital_allowance)}`,
     `Ζωή: ${label('income_concern', a.income_concern)} · ${(Array.isArray(a.uncovered_needs) ? a.uncovered_needs : []).map(v => label('uncovered_needs', v)).join(', ') || '—'} · κεφάλαιο ${str(a.life_capital)}`,
     `Αποταμίευση: ${label('pension_estimate', a.pension_estimate)} · ${label('savings_plan', a.savings_plan)} · στόχος ${a.target_amount === 'none' ? '—' : `${str(a.target_amount)}€ σε ${a.target_years ?? 15} χρόνια`}`,
-    `Μηνιαίο ποσό: ${a.monthly_budget}€`,
+    `Μηνιαίο ποσό: ${a.monthly_budget}€${a.pay_freq && a.pay_freq !== '1' ? ` · πληρωμή ανά ${a.pay_freq} μήνες` : ''}`,
   ]
   return (t ? [`Μόνο ${WORD[t]}`, lines[1], lines[{ ygeia: 2, zoi: 3, apotamieusi: 4 }[t]], lines[5]] : lines).join('\n')
 }
@@ -107,7 +108,8 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
   const val = a[q.id] ?? q.def
   const kidsN = Math.min(Number(a.children || 0), 3)
   const kidsAges = Array.isArray(a.kids_ages) ? a.kids_ages : []
-  const ok = q.kind === 'many' ? Array.isArray(val) && val.length > 0 : q.kind === 'kids' ? kidsAges.length === kidsN && kidsAges.every(x => x !== '' && Number(x) >= 0 && Number(x) <= 40) : val !== undefined && val !== ''
+  const numOk = (v: A[string] | undefined) => /^\d+$/.test(str(v)) && Number(v) >= (q.min ?? 0) && Number(v) <= (q.max ?? 1e9)
+  const ok = q.kind === 'num' ? numOk(val) : q.kind === 'many' ? Array.isArray(val) && val.length > 0 : q.kind === 'kids' ? kidsAges.length === kidsN && kidsAges.every(x => x !== '' && Number(x) >= 0 && Number(x) <= 40) : val !== undefined && val !== ''
   const total = list.length + 1, at = phase === 'q' ? i : list.length
 
   const scroll = () => requestAnimationFrame(() => (document.querySelector('.qz') ?? top.current)?.scrollIntoView({
@@ -182,8 +184,8 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
           <p className="small">Χρειάζεσαι από {eur(sc[2].monthly!)} ως {eur(sc[0].monthly!)} τον μήνα, ανάλογα με το σενάριο.</p></>}
         {sc && showBud && <><p className="small">Με {eur(sv.budget)} τον μήνα, σε {yrs} μαζεύεις:</p><div className="sc3">{['Χαμηλό σενάριο', 'Μεσαίο σενάριο', 'Υψηλό σενάριο'].map((k, i) => <div key={k} className={i === 1 ? 'mid' : ''}><small>{k}</small><b>{eur(sc[i].fromBudget)}</b></div>)}</div>
           <p className="small">Δηλαδή από περίπου {eur(sc[0].fromBudget)} ως {eur(sc[2].fromBudget)}.</p></>}
-        {sv.target && sr.monthly !== null && <p>Για να μαζέψεις {eur(sv.target)} σε {yrs}, χρειάζεται να βάζεις περίπου {eur(sr.monthly)} τον μήνα. Σε σημερινά χρήματα, τα {eur(sv.target)} τότε αξίζουν περίπου {eur(sr.targetToday!)}.</p>}
-        {showBud && <p>Με τα {eur(sv.budget)} τον μήνα που μου είπες, σε {yrs} βάζεις {eur(sr.paidIn)} και μαζεύεις περίπου {eur(sr.fromBudget)}.</p>}
+        {sv.target && sr.monthly !== null && <p>Για να μαζέψεις {eur(sv.target)} σε {yrs}, χρειάζεται να βάζεις περίπου {eur(sr.monthly)} τον μήνα{sv.freq > 1 && <> ({per(sr.monthly, sv.freq)})</>}. Σε σημερινά χρήματα, τα {eur(sv.target)} τότε αξίζουν περίπου {eur(sr.targetToday!)}.</p>}
+        {showBud && <p>Με τα {eur(sv.budget)} τον μήνα{sv.freq > 1 && <> ({per(sv.budget, sv.freq)})</>} που μου είπες, σε {yrs} βάζεις {eur(sr.paidIn)} και μαζεύεις περίπου {eur(sr.fromBudget)}.</p>}
         {sr.delayMonthly !== null && <div className="note">Αν ξεκινήσεις {sr.delayYears} {sr.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, για τον ίδιο στόχο χρειάζεσαι {eur(sr.delayMonthly)} τον μήνα αντί για {eur(sr.monthly!)}.</div>}
         <p className="small">Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ, το μεσαίο σενάριο απόδοσης και ένα εύρος γύρω από αυτό (χαμηλό και υψηλό), μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</p>
       </section>}
@@ -216,6 +218,7 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
         {q.kind === 'many' && <div className="qz-opts" role="group" aria-labelledby="qz-q">{q.opts!.map(([v, l]) => <label className="pick" key={v}><input type="checkbox" checked={Array.isArray(val) && val.includes(v)} onChange={() => toggle(v)} /><span>{l}</span></label>)}</div>}
         {q.kind === 'range' && <><div className="bigval">{q.unit?.startsWith('€') ? Number(val).toLocaleString('el-GR') + ' €' : val}<small>{q.unit?.startsWith('€') ? 'τον μήνα' : q.unit}</small></div>
           <div className="num-in"><input type="range" aria-labelledby="qz-q" min={q.min} max={q.max} step={q.step ?? 1} value={Number(val)} onChange={e => setA(o => ({ ...o, [q.id]: +e.target.value }))} /></div></>}
+        {q.kind === 'num' && <div className="num-in"><input type="number" inputMode="numeric" aria-labelledby="qz-q" min={q.min} max={q.max} step={1} placeholder="π.χ. 15" value={str(val)} onChange={e => setA(o => ({ ...o, [q.id]: e.target.value }))} /><small className="qz-hint">{q.unit}</small></div>}
         {q.kind === 'kids' && <div className="qz-kids">{Array.from({ length: kidsN }, (_, j) => <label key={j}>{`${j + 1}ο παιδί`}<input inputMode="numeric" placeholder="π.χ. 6" value={kidsAges[j] ?? ''} onChange={e => setKid(j, e.target.value)} /></label>)}</div>}
         </div></div>
         <div className="actions">{i > 0 && <button className="btn ghost" onClick={back}>← Πίσω</button>}<button className="btn" disabled={!ok} onClick={next}>Επόμενο →</button></div>

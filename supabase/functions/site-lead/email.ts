@@ -1,5 +1,5 @@
 import { type A, WORD, letter, rank, reasons, thema } from "./needs.ts";
-import { calc as calcSavings, sanitize as sanitizeSavings, scenarios } from "./apotamieusi.ts";
+import { calc as calcSavings, per as perPay, sanitize as sanitizeSavings, scenarios } from "./apotamieusi.ts";
 import { type Kid, MODEL_LABEL, calc } from "./spoudes.ts";
 import { calc as calcPension, sanitize as sanitizePension } from "./syntaxi.ts";
 import { NONE as BIZ_NONE, TAX as BIZ_TAX, findings as bizFindings, sanitize as sanitizeBiz } from "./biz.ts";
@@ -115,8 +115,8 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
     const r = calcSavings(sav), yrs = `${sav.years} ${sav.years === 1 ? "χρόνο" : "χρόνια"}`;
     const box = (t: string) => `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px">${t}</div>`;
     const cell = (k: string, v: string, on = false) => `<td style="background:${on ? "#e56410" : "#f6f6f6"};border-radius:12px;padding:12px;font-size:12px;color:${on ? "#111" : "#5c5c5c"}">${k}<br><b style="font-size:18px;color:#111;white-space:nowrap">${v}</b></td>`;
-    const goal = sav.target && r.monthly !== null ? `Για να μαζέψεις ${eur(sav.target)} σε ${yrs}, χρειάζεται να βάζεις περίπου ${eur(r.monthly)} τον μήνα. Σε σημερινά χρήματα, τα ${eur(sav.target)} τότε αξίζουν περίπου ${eur(r.targetToday!)}.` : "";
-    const own = bud ? `Με τα ${eur(sav.budget)} τον μήνα που μου είπες, σε ${yrs} βάζεις ${eur(r.paidIn)} και μαζεύεις περίπου ${eur(r.fromBudget)}.` : "";
+    const goal = sav.target && r.monthly !== null ? `Για να μαζέψεις ${eur(sav.target)} σε ${yrs}, χρειάζεται να βάζεις περίπου ${eur(r.monthly)} τον μήνα${sav.freq > 1 ? ` (${perPay(r.monthly, sav.freq)})` : ""}. Σε σημερινά χρήματα, τα ${eur(sav.target)} τότε αξίζουν περίπου ${eur(r.targetToday!)}.` : "";
+    const own = bud ? `Με τα ${eur(sav.budget)} τον μήνα${sav.freq > 1 ? ` (${perPay(sav.budget, sav.freq)})` : ""} που μου είπες, σε ${yrs} βάζεις ${eur(r.paidIn)} και μαζεύεις περίπου ${eur(r.fromBudget)}.` : "";
     const wait = r.delayMonthly !== null ? `Αν ξεκινήσεις ${r.delayYears} ${r.delayYears === 1 ? "χρόνο" : "χρόνια"} αργότερα, για τον ίδιο στόχο χρειάζεσαι ${eur(r.delayMonthly)} τον μήνα αντί για ${eur(r.monthly!)}.` : "";
     const sc = scenarios(sav), NAMES = ["Χαμηλό σενάριο", "Μεσαίο σενάριο", "Υψηλό σενάριο"];
     const box3 = (title: string, v: (i: number) => string) => `<div style="font-size:14px;color:#111;font-weight:bold;padding-top:10px">${esc(title)}</div><table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${NAMES.map((k, i) => cell(k, v(i), i === 1)).join("")}</tr></table>`;
