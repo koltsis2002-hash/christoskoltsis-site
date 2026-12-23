@@ -82,9 +82,29 @@ export function calc(s: Sav) {
   }
 }
 
+// Studies and pension: the first year's monthly amount that reaches `today` (in today's money) in `years`, after the same charges.
+// It goes up with inflation every year, so it stays the same in today's money. Nobody is near the end age of the cover, so the age plays no part.
+export const forToday = (today: number, years: number) => (today > 0 ? monthlyFor(today * Math.pow(1 + INF, years), Math.max(1, years), 35, 1, INF * 100) : 0)
+
+// The monthly amount the chart (page) and the table (email) follow: what the goal takes, or else the visitor's own amount
+export const planOf = (s: Sav) => Math.max(MIN_MONTHLY, s.target ? monthlyFor(s.target, s.years, s.age, s.freq, s.esc) : s.budget)
+
+// ΕΠΙΧΕΙΡΗΣΕΙΣ: the three amounts a business owner types after a "yes" or "maybe" to savings as an expense. Null when any is missing or out of range.
+export const BIZ_FIELDS = [
+  { id: 'sav_age', label: 'Η ηλικία σου', unit: 'ετών', min: 18, max: 70 },
+  { id: 'sav_monthly', label: 'Πόσα κάθε μήνα', unit: '€', min: 50, max: 10000 },
+  { id: 'sav_years', label: 'Για πόσα χρόνια', unit: 'χρόνια', min: 10, max: 60 },
+]
+export const bizFieldOk = (f: typeof BIZ_FIELDS[number], v: unknown) => /^\d+$/.test(String(v ?? '')) && Number(v) >= f.min && Number(v) <= f.max
+export function bizSav(a: Record<string, unknown>): Sav | null {
+  if ((a.apotamieusi_exp !== 'nai' && a.apotamieusi_exp !== 'isos') || !BIZ_FIELDS.every((f) => bizFieldOk(f, a[f.id]))) return null
+  return { target: null, years: Number(a.sav_years), budget: Number(a.sav_monthly), mode: 'monthly', freq: 1, age: Number(a.sav_age), esc: 2 }
+}
+
 // Rows for the email table: years 5, 10, 15, 20 (as far as the plan goes) and the last year chosen
 export function yearly(s: Sav, spread = SPREADS[1]) {
-  const [lo, mid, hi] = [RATE - spread, RATE, RATE + spread].map((r) => project(s.budget, s.years, s.age, s.freq, s.esc, r))
+  const m = planOf(s)
+  const [lo, mid, hi] = [RATE - spread, RATE, RATE + spread].map((r) => project(m, s.years, s.age, s.freq, s.esc, r))
   const ys = [5, 10, 15, 20].filter((y) => y < s.years).concat(s.years)
   return ys.map((y) => ({ y, paid: mid[y].paid, low: lo[y].value, mid: mid[y].value, high: hi[y].value }))
 }

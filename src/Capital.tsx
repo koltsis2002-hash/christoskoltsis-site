@@ -1,6 +1,7 @@
 import { type FormEvent, useMemo, useState } from 'react'
 import type { Slide } from './Decks'
 import { href } from './routes'
+import { vocative } from './name'
 import { RATES, calc as calcCap, disclaimer, type Row, type Cap } from '../supabase/functions/site-lead/kefalaia'
 
 // Lump-sum capital programme: same model as Christos's JARVIS (charges taken monthly, three scenario returns),
@@ -62,7 +63,7 @@ export function CapitalQuiz() {
     requestAnimationFrame(() => document.querySelector('.cq')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }))
   }
   const set = (k: string, v: string | boolean) => setF(o => ({ ...o, [k]: v }))
-  const first = f.name.trim().split(' ')[0]
+  const first = vocative(f.name)
   const Out = ({ withPayout }: { withPayout: boolean }) => {
     const rows = (withPayout ? res.pay : res.none).map(r => r.rows)
     const last = (k: number) => rows[k][c.years - 1]

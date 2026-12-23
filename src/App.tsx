@@ -1,3 +1,4 @@
+import { vocative } from './name'
 import { CareAppBanner, CareAppCard, CareAppPage } from './CareApp'
 import { Channels, FooterIcons } from './social'
 import { Share } from './Share'
@@ -152,14 +153,6 @@ const TIMES = Array.from({ length: 25 }, (_, i) => `${String(9 + Math.floor(i / 
 
 const VIBER = 'viber://chat?number=%2B30' + PHONE + '&draft=' + encodeURIComponent('Γεια σου Χρήστο, θέλω να μιλήσουμε.')
 const Viber = () => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.4 3 10c0 2.6 1.2 4.8 3.2 6.2V21l3.7-2.2c.7.1 1.4.2 2.1.2 5.1 0 9-3.4 9-8s-3.9-9-9-9Zm4.4 11.6c-.3.7-1.4 1.3-2 1.3-.5 0-1.1.1-3.4-.9-2.9-1.2-4.6-4.2-4.8-4.4-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.4.2.5.3.1.2.1.7-.2 1.4Z"/></svg>
-
-// Same rules as firstName() in supabase/functions/site-lead/email.ts: Νίκος → Νίκο, Αθανάσιος → Αθανάσιε
-const vocative = (full: string) => {
-  const w = full.trim().split(/\s+/)[0] || ''
-  if (w.length < 3 || !/^[Ά-ώ]+$/.test(w)) return w
-  const t = w.charAt(0).toLocaleUpperCase('el') + w.slice(1).toLocaleLowerCase('el')
-  return /ιος$/.test(t) ? t.slice(0, -2) + 'ε' : /[αά]ος$/.test(t) ? t.slice(0, -2) : t.endsWith('ς') ? t.slice(0, -1) : t
-}
 
 // Name, phone and email are enough; how, which days and which hours sit in an optional fold. One send, one message.
 function Callback({ topic = '' }: { topic?: string }) {

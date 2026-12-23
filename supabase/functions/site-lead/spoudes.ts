@@ -1,12 +1,14 @@
 // Studies cost calculator, shared by the page (src/Spoudes.tsx) and the lead function, so the numbers on screen
-// and in the email are the same. No imports on purpose. All amounts are written by the visitor, never assumed.
+// and in the email are the same. The monthly amount is after charges, with the formula of ΑΠΟΤΑΜΙΕΥΣΗ. All amounts are written by the visitor, never assumed.
+
+import { forToday } from './apotamieusi.ts'
 
 export type Model = 'home' | 'city' | 'abroad'
 export type Kid = {
   age: number; model: Model; years: number; months: number; tuition: number
   housing: number; food: number; transport: number; books: number; other: number
 }
-export const INF = 0.02, RETURN = 0.064, RR = 0.03
+export const INF = 0.02, RR = 0.03
 
 const real = (x: number) => (1 + x) / (1 + INF) - 1
 const num = (v: unknown, lo: number, hi: number, def = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def }
@@ -26,10 +28,10 @@ export function sanitize(raw: unknown): Kid[] | null {
 const monthlySum = (k: Kid) => k.housing + k.food + k.transport + k.books + k.other
 
 // Monthly saving from today until the child turns 18, in today's money, to fund `payout` per month for `years` years
-function saving(payout: number, years: number, monthsToStart: number, rate = RETURN) {
-  const rd = real(RR) / 12, ra = real(rate) / 12
+function saving(payout: number, years: number, yearsToStart: number) {
+  const rd = real(RR) / 12
   const capital = payout * (1 - Math.pow(1 + rd, -years * 12)) / rd
-  return capital * ra / (Math.pow(1 + ra, Math.max(1, monthsToStart)) - 1)
+  return forToday(capital, yearsToStart)
 }
 
 export function calc(kids: Kid[]) {
@@ -39,8 +41,8 @@ export function calc(kids: Kid[]) {
     const annual = monthlySum(k) * k.months + k.tuition
     return {
       annual, startT: 18 - k.age, years: k.years,
-      save: saving(annual / 12, k.years, (18 - k.age) * 12),
-      delaySave: delay > 0 ? saving(annual / 12, k.years, (18 - k.age - delay) * 12) : null,
+      save: saving(annual / 12, k.years, 18 - k.age),
+      delaySave: delay > 0 ? saving(annual / 12, k.years, 18 - k.age - delay) : null,
     }
   })
   const t0 = Math.min(...per.map((p) => p.startT)), t1 = Math.max(...per.map((p) => p.startT + p.years - 1))
