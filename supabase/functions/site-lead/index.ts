@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildEmail } from "./email.ts";
+import { CID, chartPng } from "./chart.ts";
 import { type A, WORD, thema } from "./needs.ts";
 import { calc as calcSavings, sanitize as sanitizeSavings } from "./apotamieusi.ts";
 import { sanitize } from "./spoudes.ts";
@@ -143,10 +144,11 @@ Deno.serve(async (req) => {
       const { count } = await sb.from("site_leads").select("id", { count: "exact", head: true }).eq("email", lead.email).gte("emailed_at", since);
       if ((count ?? 0) < 10) {
         const m = buildEmail(lead, answers as A | null, costToClient ? cost : null);
+        const png = m.chart ? await chartPng(m.chart.plan, m.chart.business).catch(() => "") : "";
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
         const r = await fetch("https://api.resend.com/emails", {
           method: "POST", signal: ctl.signal, headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ from: Deno.env.get("EMAIL_FROM") ?? "Χρήστος Κόλτσης <onboarding@resend.dev>", to: [lead.email], reply_to: "christos.koltsis@nnadvisors.gr", subject: m.subject, html: m.html, text: m.text }),
+          body: JSON.stringify({ from: Deno.env.get("EMAIL_FROM") ?? "Χρήστος Κόλτσης <onboarding@resend.dev>", to: [lead.email], reply_to: "christos.koltsis@nnadvisors.gr", subject: m.subject, html: m.html, text: m.text, ...(png ? { attachments: [{ filename: "poreia.png", content: png, content_type: "image/png", content_id: CID }] } : {}) }),
         });
         clearTimeout(timer);
         if (r.ok) await sb.from("site_leads").update({ emailed_at: new Date().toISOString() }).eq("id", data.id);

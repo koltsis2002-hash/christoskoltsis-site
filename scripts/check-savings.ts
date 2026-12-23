@@ -1,4 +1,4 @@
-import { bizSav, calc, monthlyFor, project, scenarios, SPREADS, yearly, RATE, type Sav } from '../supabase/functions/site-lead/apotamieusi.ts'
+import { bizSav, calc, forToday, monthlyFor, project, scenarios, SPREADS, yearly, RATE, type Sav } from '../supabase/functions/site-lead/apotamieusi.ts'
 
 const R = Math.round
 const sav = (budget: number, years: number, age: number, freq: number, esc: number, target: number | null = null): Sav => ({ target, years, budget, mode: target ? 'goal' : 'monthly', freq, age, esc })
@@ -27,5 +27,8 @@ eq('business amounts', bizSav({ apotamieusi_exp: 'nai', sav_age: '45', sav_month
 eq('business without amounts', bizSav({ apotamieusi_exp: 'nai' }), null)
 eq('business out of range', bizSav({ apotamieusi_exp: 'isos', sav_age: '45', sav_monthly: '20', sav_years: '20' }), null)
 eq('business said no', bizSav({ apotamieusi_exp: 'oxi', sav_age: '45', sav_monthly: '300', sav_years: '20' }), null)
-void project; void RATE
+const T = 100000 * Math.pow(1.02, 32), f32 = forToday(100000, 32)
+eq('today money: first amount that reaches the goal after charges', [project(f32, 32, 35, 1, 2)[32].value >= T, project(f32 - 5, 32, 35, 1, 2)[32].value >= T], [true, false])
+eq('today money: nothing needed', forToday(0, 32), 0)
+void RATE
 if (bad) { console.log(bad, 'αποτυχίες'); process.exit(1) } else console.log('Όλοι οι έλεγχοι πέρασαν')

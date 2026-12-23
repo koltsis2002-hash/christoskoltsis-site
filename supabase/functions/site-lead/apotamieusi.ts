@@ -82,6 +82,10 @@ export function calc(s: Sav) {
   }
 }
 
+// Studies and pension: the first year's monthly amount that reaches `today` (in today's money) in `years`, after the same charges.
+// It goes up with inflation every year, so it stays the same in today's money. Nobody is near the end age of the cover, so the age plays no part.
+export const forToday = (today: number, years: number) => (today > 0 ? monthlyFor(today * Math.pow(1 + INF, years), Math.max(1, years), 35, 1, INF * 100) : 0)
+
 // The monthly amount the chart (page) and the table (email) follow: what the goal takes, or else the visitor's own amount
 export const planOf = (s: Sav) => Math.max(MIN_MONTHLY, s.target ? monthlyFor(s.target, s.years, s.age, s.freq, s.esc) : s.budget)
 
