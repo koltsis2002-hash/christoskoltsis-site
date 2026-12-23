@@ -15,7 +15,7 @@ type Opt = [string, string]
 type Q = {
   id: string; part: string; q: string; hint?: string
   kind: 'one' | 'many' | 'range' | 'kids' | 'num'
-  opts?: Opt[]; min?: number; max?: number; step?: number; unit?: string; def?: number
+  opts?: Opt[]; min?: number; max?: number; step?: number; unit?: string; ph?: string; def?: number
   show?: (a: A) => boolean
 }
 
@@ -48,7 +48,7 @@ const QS: Q[] = [
   { id: 'pension_estimate', part: 'apotamieusi', q: 'Όταν βγεις στη σύνταξη, πώς πιστεύεις ότι θα είσαι οικονομικά;', kind: 'one', opts: [['none', 'Δύσκολα, δεν υπολογίζω σε σύνταξη'], ['small', 'Όχι καλά, δεν θα μου φτάνει'], ['adequate', 'Εντάξει, θα καλύπτω τα βασικά'], ['big', 'Πολύ καλά, θα ζω άνετα']] },
   { id: 'savings_plan', part: 'apotamieusi', q: 'Βάζεις ήδη χρήματα στην άκρη για το μέλλον;', kind: 'one', opts: [['yes', 'Ναι, έχω ήδη ένα πρόγραμμα αποταμίευσης'], ['soon', 'Όχι ακόμα, αλλά θέλω να ξεκινήσω'], ['family', 'Στηρίζομαι στην οικογένεια ή σε άλλα έσοδα (π.χ. ενοίκια)'], ['no', 'Όχι, δεν το έχω σκεφτεί ακόμα']] },
   { id: 'savings_view', part: 'apotamieusi', q: 'Πώς θα θέλεις να το δούμε;', kind: 'one', opts: [['goal', 'Έχω στόχο: ένα ποσό σε κάποια χρόνια'], ['monthly', 'Ξέρω πόσα μπορώ να βάζω κάθε μήνα']] },
-  { id: 'target_amount', part: 'apotamieusi', show: a => a.savings_view === 'goal', q: 'Πόσα θα ήθελες να έχεις μαζέψει;', hint: 'Είναι ο δικός σου στόχος. Θα δούμε μαζί πώς φτάνεις εκεί.', kind: 'one', opts: [['20000', '20.000 €'], ['50000', '50.000 €'], ['100000', '100.000 €'], ['200000', '200.000 € ή περισσότερα'], ['none', 'Δεν με απασχολεί τώρα']] },
+  { id: 'target_amount', part: 'apotamieusi', show: a => a.savings_view === 'goal', q: 'Πόσα θα ήθελες να έχεις μαζέψει;', hint: 'Γράψε το ποσό που θες, από 1.000 έως 10.000.000 €. Είναι ο δικός σου στόχος και θα δούμε μαζί πώς φτάνεις εκεί.', kind: 'num', min: 1000, max: 10000000, unit: '€', ph: 'π.χ. 50000' },
   { id: 'target_years', part: 'apotamieusi', q: 'Σε πόσα χρόνια;', hint: 'Γράψε έναν αριθμό από 10 έως 60. Ο χρόνος είναι ο μεγαλύτερος σύμμαχός σου.', kind: 'num', min: 10, max: 60, unit: 'χρόνια', show: a => a.savings_view === 'monthly' || (a.savings_view === 'goal' && !!a.target_amount && a.target_amount !== 'none') },
   { id: 'monthly_budget', part: 'Τέλος', q: 'Πόσα θα μπορούσες να διαθέτεις άνετα κάθε μήνα;', hint: 'Ένα ποσό που δεν σε πιέζει. Από αυτό ξεκινάμε, και μπορεί να αλλάξει όποτε θέλεις.', kind: 'range', min: 100, max: 2000, step: 10, def: 200, unit: '€ τον μήνα' },
   { id: 'pay_freq', part: 'Τέλος', q: 'Πώς θα προτιμούσες να πληρώνεις την αποταμίευση;', hint: 'Το ποσό κάθε πληρωμής προσαρμόζεται ανάλογα.', kind: 'one', opts: [['1', 'Κάθε μήνα'], ['3', 'Κάθε τρίμηνο'], ['6', 'Κάθε εξάμηνο'], ['12', 'Κάθε χρόνο']], show: a => !!a.savings_view },
@@ -180,7 +180,7 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
           <p className="small">Χρειάζεσαι από {eur(sc[2].monthly!)} ως {eur(sc[0].monthly!)} τον μήνα, ανάλογα με το σενάριο.</p></>}
         {sv.target && sr.monthly !== null && <p>Για να μαζέψεις {eur(sv.target)} σε {yrs}, χρειάζεται να βάζεις περίπου {eur(sr.monthly)} τον μήνα{sv.freq > 1 && <> ({per(sr.monthly, sv.freq)})</>}. Σε σημερινά χρήματα, τα {eur(sv.target)} τότε αξίζουν περίπου {eur(sr.targetToday!)}.</p>}
         {sr.delayMonthly !== null && <div className="note">Αν ξεκινήσεις {sr.delayYears} {sr.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, για τον ίδιο στόχο χρειάζεσαι {eur(sr.delayMonthly)} τον μήνα αντί για {eur(sr.monthly!)}.</div>}
-        <SavingsChart init={{ monthly: Math.min(10000, Math.max(50, Math.round(sv.target && sr.monthly !== null ? sr.monthly : sv.budget))), years: sv.years, age: sv.age, freq: sv.freq, esc: sv.esc }} bizOption={t === 'apotamieusi'} />
+        <SavingsChart init={{ monthly: Math.min(10000, Math.max(50, Math.round(sv.target && sr.monthly !== null ? sr.monthly : sv.budget))), years: sv.years, age: sv.age, freq: sv.freq, esc: sv.esc }} />
       </section>}
       <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.{t && <> Θες να δεις και τις άλλες ανάγκες σου; <a href={href('erotimatologio')}>Κάνε όλο το ερωτηματολόγιο</a>.</>}</div>
       <section className="card letter">
@@ -211,7 +211,7 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
         {q.kind === 'many' && <div className="qz-opts" role="group" aria-labelledby="qz-q">{q.opts!.map(([v, l]) => <label className="pick" key={v}><input type="checkbox" checked={Array.isArray(val) && val.includes(v)} onChange={() => toggle(v)} /><span>{l}</span></label>)}</div>}
         {q.kind === 'range' && <><div className="bigval">{q.unit?.startsWith('€') ? Number(val).toLocaleString('el-GR') + ' €' : val}<small>{q.unit?.startsWith('€') ? 'τον μήνα' : q.unit}</small></div>
           <div className="num-in"><input type="range" aria-labelledby="qz-q" min={q.min} max={q.max} step={q.step ?? 1} value={Number(val)} onChange={e => setA(o => ({ ...o, [q.id]: +e.target.value }))} /></div></>}
-        {q.kind === 'num' && <div className="num-in"><input type="number" inputMode="numeric" aria-labelledby="qz-q" min={q.min} max={q.max} step={1} placeholder="π.χ. 15" value={str(val)} onChange={e => setA(o => ({ ...o, [q.id]: e.target.value }))} /><small className="qz-hint">{q.unit}</small></div>}
+        {q.kind === 'num' && <div className="num-in"><input type="number" inputMode="numeric" aria-labelledby="qz-q" min={q.min} max={q.max} step={1} placeholder={q.ph ?? 'π.χ. 15'} value={str(val)} onChange={e => setA(o => ({ ...o, [q.id]: e.target.value }))} /><small className="qz-hint">{q.unit}</small></div>}
         {q.kind === 'kids' && <div className="qz-kids">{Array.from({ length: kidsN }, (_, j) => <label key={j}>{`${j + 1}ο παιδί`}<input inputMode="numeric" placeholder="π.χ. 6" value={kidsAges[j] ?? ''} onChange={e => setKid(j, e.target.value)} /></label>)}</div>}
         </div></div>
         <div className="actions">{i > 0 && <button className="btn ghost" onClick={back}>← Πίσω</button>}<button className="btn" disabled={!ok} onClick={next}>Επόμενο →</button></div>
