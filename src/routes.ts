@@ -49,20 +49,28 @@ const META: Record<string, Meta> = {
   careapp: { title: 'NN CareApp: γιατρός στο κινητό 24/7, στην Έδεσσα', description: 'Video call με γενικό γιατρό 24/7, online ραντεβού με παιδίατρο, δερματολόγο ή διατροφολόγο και επείγουσα μεταφορά. Δωρεάν για 2 χρόνια· την αίτηση τη συμπληρώνουμε μαζί, δωρεάν.' },
   ergaleia: { title: 'Δωρεάν εργαλεία', description: 'Ο χάρτης της προστασίας σου, πόσο να βάζεις για τη σύνταξη, το κόστος των σπουδών και πώς δουλεύει η αποταμίευση. Μικρά, δωρεάν εργαλεία, χωρίς εγγραφή.' },
   erotimatologio: { title: 'Τι χρειάζεσαι πραγματικά; Ερωτηματολόγιο αναγκών', description: 'Λίγες απλές ερωτήσεις, μία τη φορά: δες ποια ανάγκη σου έρχεται πρώτη, υγεία, ζωή ή αποταμίευση. Δωρεάν, χωρίς υποχρέωση.' },
-  xartis: { title: 'Ο χάρτης της προστασίας σου', description: 'Έξι περιοχές, ένα πάτημα στην καθεμιά: δες αμέσως πού είσαι καλυμμένος και πού υπάρχουν κενά.' },
+  xartis: { title: 'Ο χάρτης της προστασίας σου', description: 'Έξι περιοχές της ζωής σου, ένα πάτημα στην καθεμιά: δες αμέσως πού είσαι καλυμμένος και πού υπάρχουν κενά. Δωρεάν, χωρίς υποχρέωση.' },
   kalypsi: { title: 'Πόση ασφάλεια ζωής χρειάζομαι;', description: 'Έξι απλές ερωτήσεις και βλέπεις πόσο κεφάλαιο θα χρειάζονταν οι δικοί σου, αν λείψεις εσύ: εισόδημα, δάνεια και τα παιδιά. Με τα δικά σου νούμερα.' },
   syntaxi: { title: 'Πόσο να βάζω για τη σύνταξη;', description: 'Τρεις ερωτήσεις, μία τη φορά, και ένα νούμερο για κάθε μήνα από σήμερα, για να ζεις στη σύνταξη όπως θέλεις.' },
   spoudes: { title: 'Πόσο θα κοστίσουν οι σπουδές των παιδιών;', description: 'Γράψε τα έξοδα που υπολογίζεις και δες το κόστος των σπουδών σε σημερινά χρήματα και με πληθωρισμό, και πόσο να βάζεις στην άκρη κάθε μήνα.' },
-  blog: { title: 'Άρθρα', description: 'Σκέψεις, νέα και μικρές, απλές εξηγήσεις από τον Χρήστο Κόλτση για όσα αξίζει να ξέρεις πριν διαλέξεις ασφάλιση υγείας, ζωής ή σύνταξης.' },
+  blog: { title: 'Άρθρα για ασφάλιση και χρήματα', description: 'Σκέψεις, νέα και μικρές, απλές εξηγήσεις από τον Χρήστο Κόλτση για όσα αξίζει να ξέρεις πριν διαλέξεις ασφάλιση υγείας, ζωής ή σύνταξης.' },
   grafo: { title: 'Νέα δημοσίευση', description: 'Σελίδα δημοσιεύσεων του Χρήστου Κόλτση.' },
   epikoinonia: { title: 'Επικοινωνία · Ασφαλιστικός σύμβουλος στην Έδεσσα', description: `Μίλα με τον ${NAME}: τηλέφωνο 6989118348 ή άφησε το τηλέφωνό σου και σε καλώ εγώ, τηλεφωνικά ή με βιντεοκλήση.` },
   aporrito: { title: 'Πολιτική απορρήτου', description: 'Ποια στοιχεία ζητούνται στη φόρμα, για ποιον λόγο και πώς ζητάς να τα δεις, να τα διορθώσεις ή να τα διαγράψεις.' },
 }
 
+// A guide's lead alone is too short for a search result, so the first sentence of the text follows it
+const guideDescription = (p: { lead: string; body: string[] }) => {
+  const d = `${p.lead} ${p.body[0] ?? ''}`.trim()
+  if (d.length <= 158) return d
+  const cut = d.slice(0, 157), at = cut.lastIndexOf(' ')
+  return cut.slice(0, at > 100 ? at : 157).replace(/[,.;:\s]+$/, '') + '…'
+}
+
 export function meta(key: string): Meta {
   const post = key.startsWith('arthro-') && POSTS.find(p => p.id === key.slice(7))
   const moment = key.startsWith('stigmi-') && MOMENTS.find(m => m.id === key.slice(7))
-  const m = post ? { title: post.title, description: post.lead }
+  const m = post ? { title: post.title, description: guideDescription(post) }
     : moment ? { title: moment.title, description: `${moment.lead} ${moment.needs.map(n => n.t).join(', ')}: τι αξίζει να σκεφτείς, με απλά λόγια.` }
     : key === 'careapp' && !BUILT_ACTIVE ? { title: 'NN CareApp', description: 'Η σελίδα δεν είναι πια ενεργή. Δες την ασφάλεια υγείας ή πάρε με τηλέφωνο.' }
     : META[key] ?? META.arxiki
