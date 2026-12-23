@@ -158,10 +158,10 @@ export default function Referral({ code }: { code: string }) {
         <button className="rf-btn rf-big" disabled={busy} onClick={() => send({ action: 'soon' }, { kind: 'soon' })}>Ναι, καλέστε με σύντομα</button>
         <p className="rf-or">ή διαλέξτε ημέρα και ώρα</p>
         <div className="rf-chips" role="group" aria-label="Ημέρα">
-          {info.days.map(d => <button key={d.key} type="button" className="rf-chip" aria-pressed={day === d.key} onClick={() => setDay(d.key)}>{d.label}</button>)}
+          {info.days.map(d => <button key={d.key} type="button" className="rf-chip" aria-pressed={day === d.key} onClick={() => { setDay(d.key); if (!(info.daySlots?.[d.key] ?? info.slots).includes(slot)) setSlot('') }}>{d.label}</button>)}
         </div>
         <div className="rf-chips" role="group" aria-label="Ώρα">
-          {info.slots.map(s => <button key={s} type="button" className="rf-chip" aria-pressed={slot === s} onClick={() => setSlot(s)}>{s}</button>)}
+          {(info.daySlots?.[day] ?? info.slots).map(s => <button key={s} type="button" className="rf-chip" aria-pressed={slot === s} onClick={() => setSlot(s)}>{info.daySlots ? short(s) : s}</button>)}
         </div>
         {day && slot && <button className="rf-btn" disabled={busy} onClick={() => send({ action: 'slot', day, slot }, { kind: 'slot', label: dayLabel, slot })}>Επιβεβαίωση: {dayLabel}, {slot}</button>}
         {info.hasPhone && <p className="rf-phone">Θα σας καλέσω στο <b>{info.phone}</b>. <button type="button" className="rf-link" aria-expanded={other} onClick={() => setOther(o => !o)}>Άλλος αριθμός;</button></p>}
