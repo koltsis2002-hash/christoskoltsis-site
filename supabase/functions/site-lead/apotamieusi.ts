@@ -1,13 +1,46 @@
-// Savings goal, the same way as the studies and pension calculators: the visitor's own goal and monthly amount,
-// grown with the NN Hellas middle scenario (after charges). No imports on purpose. Shown on the questionnaire result page and in the email, with no percentage on screen.
+// Savings goal, the same way as the JARVIS presentation: the visitor's own goal and monthly amount, grown month by month with the
+// NN Hellas middle scenario after charges (annual charge on the account, a fixed fee and the cover cost), plus a range around it.
+// No imports on purpose: the page, the email and the Telegram message all use this file, so they show the same amounts.
+// Shown on the questionnaire result page and in the email, with no percentage on screen (the scenarios wait for NN Hellas approval).
 
-export const RETURN = 0.064, INF = 0.02
-// The range is the middle scenario plus or minus a spread, like the JARVIS presentation (± 1%, ± 2%, ± 4%)
-export const SPREADS = [0.01, 0.02, 0.04]
+export const RATE = 0.064, SPREADS = [0.01, 0.02, 0.04], ESCS = [2, 3, 5], MIN_MONTHLY = 50
+// For a business: the share of the payments that may come back as lower tax. Never shown as a percentage; the accountant confirms it.
+export const TAX = 0.22
+const CHG = [0.025, 0.015], FEE = 25, COVER_LOAD = 1.1575, COVER_END = 85, INF = 0.02
+const COVER: [number, number][] = [[600, 42.5], [1000, 65], [1500, 95], [2000, 125]]
+export type Row = { y: number; paid: number; value: number }
+
+// monthly: € τον μήνα τον 1ο χρόνο · every: κάθε πόσους μήνες πληρώνει (1, 3, 6, 12) · esc: αύξηση % τον χρόνο
+export function project(monthly: number, years: number, age: number, every: number, esc: number, rate = RATE): Row[] {
+  const g = Math.pow(1 + rate, 1 / 12) - 1
+  const cover = COVER.reduce((c, [from, price]) => (monthly * 12 >= from ? price : c), 0)
+  let value = 0, paid = 0, pay = monthly
+  const rows: Row[] = [{ y: 0, paid: 0, value: 0 }]
+  for (let y = 1; y <= years; y++) {
+    const c = y <= 10 ? CHG[0] : CHG[1]
+    const fixed = (FEE + (age + y - 1 < COVER_END ? cover * COVER_LOAD : 0)) / 12
+    for (let m = 0; m < 12; m++) {
+      if (m % every === 0) { value += pay * every; paid += pay * every }
+      value = Math.max(value * (1 + g) - value * c / 12 - fixed, 0)
+    }
+    rows.push({ y, paid, value })
+    pay *= 1 + esc / 100
+  }
+  return rows
+}
+
+// Για στόχο: το μικρότερο μηνιαίο ποσό (ανά 5 €) που φτάνει τον στόχο με το δοσμένο σενάριο
+export function monthlyFor(target: number, years: number, age: number, every: number, esc: number, rate = RATE) {
+  const end = (m: number) => project(m, years, age, every, esc, rate)[years].value
+  let lo = MIN_MONTHLY, hi = Math.max(MIN_MONTHLY, target)
+  if (end(lo) >= target) return lo
+  for (let i = 0; i < 40 && hi - lo > 0.01; i++) { const mid = (lo + hi) / 2; if (end(mid) >= target) hi = mid; else lo = mid }
+  return Math.ceil(hi / 5) * 5
+}
 
 const num = (v: unknown, lo: number, hi: number, def: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def }
 
-export type Sav = { target: number | null; years: number; budget: number; mode: 'goal' | 'monthly' | null; freq: number }
+export type Sav = { target: number | null; years: number; budget: number; mode: 'goal' | 'monthly' | null; freq: number; age: number; esc: number }
 
 // How often the visitor pays: every 1, 3, 6 or 12 months. The amount per payment is the monthly amount times that.
 export const FREQS = [1, 3, 6, 12]
@@ -19,31 +52,39 @@ export function sanitize(a: Record<string, unknown> | null): Sav | null {
   const t = Number(a.target_amount)
   const target = Number.isFinite(t) && t >= 1000 ? Math.min(1e7, Math.round(t)) : null
   const mode = a.savings_view === 'goal' || a.savings_view === 'monthly' ? a.savings_view : null
-  return { target: mode === 'monthly' ? null : target, years: num(a.target_years, 1, 60, 15), budget: num(a.monthly_budget, 10, 10000, 100), mode, freq: FREQS.includes(Number(a.pay_freq)) ? Number(a.pay_freq) : 1 }
+  return {
+    target: mode === 'monthly' ? null : target, years: num(a.target_years, 10, 60, 15), budget: num(a.monthly_budget, 10, 10000, 100), mode,
+    freq: FREQS.includes(Number(a.pay_freq)) ? Number(a.pay_freq) : 1, age: num(a.age, 18, 70, 35), esc: ESCS.includes(Number(a.esc)) ? Number(a.esc) : 2,
+  }
 }
-
-// Each payment is made at the start of its period; with monthly payments this is the usual end-of-month annuity
-const fac = (months: number, freq: number, rate: number) => { const i = rate / 12; let f = 0; for (let j = 0; j < months / freq; j++) f += freq * Math.pow(1 + i, months - 1 - j * freq); return f }
-const grow = (monthly: number, months: number, freq: number, rate = RETURN) => monthly * fac(months, freq, rate)
-const need = (target: number, months: number, freq: number, rate = RETURN) => target / fac(Math.max(freq, months), freq, rate)
 
 // The same figures in the low, middle and high case, in that order
 export function scenarios(s: Sav, spread = SPREADS[1]) {
-  const n = s.years * 12
-  return [RETURN - spread, RETURN, RETURN + spread].map((rate) => ({ fromBudget: grow(s.budget, n, s.freq, rate), monthly: s.target ? need(s.target, n, s.freq, rate) : null }))
+  return [RATE - spread, RATE, RATE + spread].map((rate) => ({
+    fromBudget: project(s.budget, s.years, s.age, s.freq, s.esc, rate)[s.years].value,
+    monthly: s.target ? monthlyFor(s.target, s.years, s.age, s.freq, s.esc, rate) : null,
+  }))
 }
 
 export function calc(s: Sav) {
-  const n = s.years * 12
-  const delayYears = Math.min(5, s.years - 1)
+  const mid = project(s.budget, s.years, s.age, s.freq, s.esc)[s.years]
+  // Starting later only makes sense while at least 10 years are left
+  const delayYears = s.years - 5 >= 10 ? 5 : 0
   return {
-    // What the visitor's own monthly amount becomes, and how much of it they put in
-    fromBudget: grow(s.budget, n, s.freq),
-    paidIn: s.budget * n,
+    // What the visitor's own monthly amount becomes, and how much of it they put in (the yearly increase included)
+    fromBudget: mid.value,
+    paidIn: mid.paid,
     // For a goal: the monthly amount it takes, the goal in today's money, and the cost of starting later
-    monthly: s.target ? need(s.target, n, s.freq) : null,
+    monthly: s.target ? monthlyFor(s.target, s.years, s.age, s.freq, s.esc) : null,
     targetToday: s.target ? s.target / Math.pow(1 + INF, s.years) : null,
     delayYears,
-    delayMonthly: s.target && delayYears > 0 ? need(s.target, n - delayYears * 12, s.freq) : null,
+    delayMonthly: s.target && delayYears > 0 ? monthlyFor(s.target, s.years - delayYears, s.age + delayYears, s.freq, s.esc) : null,
   }
+}
+
+// Rows for the email table: years 5, 10, 15, 20 (as far as the plan goes) and the last year chosen
+export function yearly(s: Sav, spread = SPREADS[1]) {
+  const [lo, mid, hi] = [RATE - spread, RATE, RATE + spread].map((r) => project(s.budget, s.years, s.age, s.freq, s.esc, r))
+  const ys = [5, 10, 15, 20].filter((y) => y < s.years).concat(s.years)
+  return ys.map((y) => ({ y, paid: mid[y].paid, low: lo[y].value, mid: mid[y].value, high: hi[y].value }))
 }

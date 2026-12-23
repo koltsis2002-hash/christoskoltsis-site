@@ -3,7 +3,8 @@ import { href } from './routes'
 import { Topic } from './Decks'
 import { ReviewLink } from './Reviews'
 import { type A, type Deck, THEMES, WORD, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
-import { SPREADS, calc as calcSavings, per, sanitize as sanitizeSavings, scenarios } from '../supabase/functions/site-lead/apotamieusi'
+import { calc as calcSavings, per, sanitize as sanitizeSavings, scenarios } from '../supabase/functions/site-lead/apotamieusi'
+import { SavingsChart } from './SavingsChart'
 
 const eur = (n: number) => Math.round(n).toLocaleString('el-GR') + ' €'
 
@@ -89,7 +90,6 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
   const [phase, setPhase] = useState<'q' | 'contact' | 'done'>('q')
   const [f, setF] = useState({ name: '', email: '', phone: '', consent: false, website: '' })
   const [sent, setSent] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
-  const [dev, setDev] = useState(1)
   const [t0] = useState(() => Date.now())
   const timer = useRef<number>(undefined)
   const top = useRef<HTMLDivElement>(null)
@@ -162,7 +162,7 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
     const sv = t === 'apotamieusi' || (!t && r.some(x => x.d === 'apotamieusi')) ? sanitizeSavings(a) : null
     const showBud = !!sv && (t === 'apotamieusi' || sv.mode === 'monthly')
     const sr = sv && (showBud || sv.target) ? calcSavings(sv) : null
-    const sc = sv && sr ? scenarios(sv, SPREADS[dev]) : null
+    const sc = sv && sr ? scenarios(sv) : null
     const yrs = sv ? `${sv.years} ${sv.years === 1 ? 'χρόνο' : 'χρόνια'}` : ''
     return <div ref={top} className="quiz" id={embedded ? 'erotiseis-thema' : undefined}>
       <span className="tag">Τα αποτελέσματά σου</span>
@@ -175,19 +175,12 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
       {sv && sr && <section className="card sav-res">
         <span className="tag">Η ΑΠΟΤΑΜΙΕΥΣΗ ΣΟΥ</span>
         <p className="small">Σε {yrs}</p>
-        <div className="pills3">
-          {sv.target && sr.monthly !== null && <><div><small>Ο στόχος σου</small><b>{eur(sv.target)}</b></div><div className="hot"><small>Βάλε στην άκρη</small><b>{eur(sr.monthly)}</b><span>/μήνα</span></div></>}
-          {showBud && <div className={sv.target ? '' : 'hot'}><small>Με {eur(sv.budget)} /μήνα</small><b>{eur(sr.fromBudget)}</b></div>}
-        </div>
-        {sc && <div className="sc-tabs" role="group" aria-label="Πόσο μπορεί να κινηθεί η απόδοση">{['Μικρή διακύμανση', 'Μέτρια διακύμανση', 'Μεγάλη διακύμανση'].map((k, i) => <button type="button" key={k} className={'chip' + (i === dev ? ' on' : '')} aria-pressed={i === dev} onClick={() => setDev(i)}>{k}</button>)}</div>}
+        {sv.target && sr.monthly !== null && <div className="pills3"><div><small>Ο στόχος σου</small><b>{eur(sv.target)}</b></div><div className="hot"><small>Βάλε στην άκρη</small><b>{eur(sr.monthly)}</b><span>/μήνα</span></div></div>}
         {sc && sv.target && <><p className="small">Για τον στόχο σου, τι να βάζεις τον μήνα:</p><div className="sc3">{['Χαμηλό σενάριο', 'Μεσαίο σενάριο', 'Υψηλό σενάριο'].map((k, i) => <div key={k} className={i === 1 ? 'mid' : ''}><small>{k}</small><b>{eur(sc[i].monthly!)}<span> /μήνα</span></b></div>)}</div>
           <p className="small">Χρειάζεσαι από {eur(sc[2].monthly!)} ως {eur(sc[0].monthly!)} τον μήνα, ανάλογα με το σενάριο.</p></>}
-        {sc && showBud && <><p className="small">Με {eur(sv.budget)} τον μήνα, σε {yrs} μαζεύεις:</p><div className="sc3">{['Χαμηλό σενάριο', 'Μεσαίο σενάριο', 'Υψηλό σενάριο'].map((k, i) => <div key={k} className={i === 1 ? 'mid' : ''}><small>{k}</small><b>{eur(sc[i].fromBudget)}</b></div>)}</div>
-          <p className="small">Δηλαδή από περίπου {eur(sc[0].fromBudget)} ως {eur(sc[2].fromBudget)}.</p></>}
         {sv.target && sr.monthly !== null && <p>Για να μαζέψεις {eur(sv.target)} σε {yrs}, χρειάζεται να βάζεις περίπου {eur(sr.monthly)} τον μήνα{sv.freq > 1 && <> ({per(sr.monthly, sv.freq)})</>}. Σε σημερινά χρήματα, τα {eur(sv.target)} τότε αξίζουν περίπου {eur(sr.targetToday!)}.</p>}
-        {showBud && <p>Με τα {eur(sv.budget)} τον μήνα{sv.freq > 1 && <> ({per(sv.budget, sv.freq)})</>} που μου είπες, σε {yrs} βάζεις {eur(sr.paidIn)} και μαζεύεις περίπου {eur(sr.fromBudget)}.</p>}
         {sr.delayMonthly !== null && <div className="note">Αν ξεκινήσεις {sr.delayYears} {sr.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, για τον ίδιο στόχο χρειάζεσαι {eur(sr.delayMonthly)} τον μήνα αντί για {eur(sr.monthly!)}.</div>}
-        <p className="small">Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ, το μεσαίο σενάριο απόδοσης και ένα εύρος γύρω από αυτό (χαμηλό και υψηλό), μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.</p>
+        <SavingsChart init={{ monthly: Math.min(10000, Math.max(50, Math.round(sv.target && sr.monthly !== null ? sr.monthly : sv.budget))), years: sv.years, age: sv.age, freq: sv.freq, esc: sv.esc }} bizOption={t === 'apotamieusi'} />
       </section>}
       <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.{t && <> Θες να δεις και τις άλλες ανάγκες σου; <a href={href('erotimatologio')}>Κάνε όλο το ερωτηματολόγιο</a>.</>}</div>
       <section className="card letter">
