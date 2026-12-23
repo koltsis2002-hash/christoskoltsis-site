@@ -286,7 +286,7 @@ export function DeckPage({ k }: { k: DeckKey }) {
     <h1><Topic k={k} /><span className="h1-sub">{d.label}</span></h1>
     <p className="lead">{d.lead}{quiz || k === 'diaxeirisi' || k === 'epixeiriseis' ? '' : ' Πέρασε τις διαφάνειες με τα κουμπιά ή σύρε με το δάχτυλο.'}</p>
     {k !== 'diaxeirisi' && <Banner k={k} />}
-    {k === 'epixeiriseis' && <><h2 className="quiz-h">Οι ερωτήσεις για την επιχείρησή σου</h2><p className="lead">Τέσσερις απλές ερωτήσεις, λιγότερο από ένα λεπτό. Στο τέλος βλέπεις τι αξίζει να δούμε πρώτα, σου το στέλνω και στο email και σε καλώ για να τα δούμε μαζί.</p><BizQuiz /></>}
+    {k === 'epixeiriseis' && <><h2 className="quiz-h">Οι ερωτήσεις για την επιχείρησή σου</h2><p className="lead">Λίγες απλές ερωτήσεις, περίπου ένα λεπτό. Στο τέλος βλέπεις τι αξίζει να δούμε πρώτα, σου το στέλνω και στο email και σε καλώ για να τα δούμε μαζί.</p><BizQuiz /></>}
     {k === 'epixeiriseis' && <BusinessIntro />}
     {quiz && <QuizPage theme={k as 'ygeia' | 'zoi' | 'apotamieusi'} embedded />}
     {k === 'diaxeirisi' && <CapitalQuiz />}
