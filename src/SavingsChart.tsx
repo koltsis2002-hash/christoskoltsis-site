@@ -23,7 +23,8 @@ const useCompact = () => {
 
 export type SavingsInit = { monthly: number; years: number; age: number; freq: number; esc: number }
 
-export function SavingsChart({ init, bizOption, bizStart = false }: { init: SavingsInit; bizOption: boolean; bizStart?: boolean }) {
+// business: the version for business owners (payments as an expense, tax and real cost); otherwise the one for private persons
+export function SavingsChart({ init, business = false }: { init: SavingsInit; business?: boolean }) {
   const id = useId()
   const [cur, setCur] = useState({ m: init.monthly, y: init.years })
   const [draft, setDraft] = useState({ m: String(init.monthly), y: String(init.years) })
@@ -31,7 +32,7 @@ export function SavingsChart({ init, bizOption, bizStart = false }: { init: Savi
   const [freq, setFreq] = useState(init.freq)
   const [esc, setEsc] = useState(init.esc)
   const [dev, setDev] = useState(1)
-  const [biz, setBiz] = useState(bizOption && bizStart)
+  const biz = business
   const compact = useCompact()
 
   const apply = (e: FormEvent) => {
@@ -93,8 +94,6 @@ export function SavingsChart({ init, bizOption, bizStart = false }: { init: Savi
         <div className="sv-chips" role="group" aria-labelledby={id + 'e'}>{ESCS.map(e => <button type="button" key={e} aria-pressed={e === esc} onClick={() => setEsc(e)}>{e}%</button>)}</div></div>
       <div className="sv-f"><span className="sv-lab" id={id + 'p'}>Πώς πληρώνεις</span>
         <div className="sv-chips" role="group" aria-labelledby={id + 'p'}>{FREQS.map(n => <button type="button" key={n} aria-pressed={n === freq} onClick={() => setFreq(n)}>{FR.find(f => f[0] === n)![1]}</button>)}</div></div>
-      {bizOption && <div className="sv-f"><span className="sv-lab" id={id + 'w'}>Για ποιον είναι</span>
-        <div className="sv-chips" role="group" aria-labelledby={id + 'w'}>{[[false, 'Για μένα'], [true, 'Για την επιχείρησή μου']].map(([v, l]) => <button type="button" key={String(v)} aria-pressed={v === biz} onClick={() => setBiz(v as boolean)}>{l as string}</button>)}</div></div>}
       <button className="btn sv-go" type="submit">Υπολογισμός</button>
     </form>
 

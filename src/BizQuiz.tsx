@@ -1,6 +1,7 @@
 import { type FormEvent, useRef, useState } from 'react'
 import { href } from './routes'
 import { findings, TAX } from '../supabase/functions/site-lead/biz'
+import { SavingsChart } from './SavingsChart'
 
 // A short questionnaire for business owners on /epixeiriseis/. No prices. The visitor leaves name, email and phone, sees what is worth
 // looking at first (same list as in the email, src/../biz.ts) and Christos gets the summary (Telegram / JARVIS) and calls back.
@@ -10,13 +11,10 @@ type Opt = [string, string]
 type Q = { id: string; q: string; hint?: string; many?: boolean; opts: Opt[]; show?: (a: Record<string, string | string[]>) => boolean }
 
 const QS: Q[] = [
-  { id: 'eidos', q: 'Τι είδους επιχείρηση έχεις;', opts: [['katastima', 'Κατάστημα ή εστίαση'], ['grafeio', 'Γραφείο ή υπηρεσίες'], ['paragogi', 'Παραγωγή, κατασκευές ή αγροτική'], ['eleftheros', 'Ελεύθερος επαγγελματίας'], ['allo', 'Κάτι άλλο']] },
-  { id: 'atoma', q: 'Πόσα άτομα δουλεύουν μαζί σου;', opts: [['1', 'Μόνο εγώ'], ['2-5', '2 έως 5'], ['6-20', '6 έως 20'], ['20+', 'Πάνω από 20']] },
-  { id: 'synetairoi', q: 'Έχεις συνεταίρους;', opts: [['oxi', 'Όχι'], ['enas', 'Ναι, έναν'], ['polloi', 'Ναι, περισσότερους']] },
-  { id: 'daneio', q: 'Έχει η επιχείρηση δάνειο;', opts: [['oxi', 'Όχι'], ['egg', 'Ναι, με εγγυητή εμένα ή την οικογένειά μου'], ['nai', 'Ναι, χωρίς προσωπική εγγύηση']] },
-  { id: 'apousia', q: 'Αν έλειπες εσύ για μερικούς μήνες, τι θα γινόταν με τη δουλειά;', opts: [['synexizei', 'Θα συνέχιζε κανονικά'], ['dyskolevei', 'Θα δυσκολευόταν'], ['stamata', 'Θα σταματούσε']] },
-  { id: 'prosopiko', q: 'Έχουν οι άνθρωποί σου σήμερα κάποια κάλυψη από την επιχείρηση;', show: a => a.atoma !== '1', opts: [['oxi', 'Όχι'], ['ygeia', 'Ναι, υγείας'], ['syntaxi', 'Ναι, σύνταξης'], ['ola', 'Και τα δύο']] },
+  { id: 'apotamieusi_exp', q: 'Θα σε ενδιέφερε να αξιοποιείς την αποταμίευσή σου και ως έξοδο της επιχείρησης;', hint: 'Αν ισχύει για την επιχείρησή σου, το συζητάμε μαζί με τον λογιστή σου.', opts: [['nai', 'Ναι, θέλω να το δω'], ['isos', 'Ίσως, πες μου περισσότερα'], ['oxi', 'Όχι τώρα']] },
   { id: 'endiaferon', q: 'Τι σε ενδιαφέρει περισσότερο;', hint: 'Διάλεξε όσα ισχύουν.', many: true, opts: [['ego', 'Προστασία για μένα και την οικογένειά μου'], ['omada', 'Παροχές για τους ανθρώπους μου'], ['synexeia', 'Να συνεχίσει η επιχείρηση αν λείψει κάποιος'], ['daneia', 'Να μη βαρύνουν τα δάνεια το σπίτι'], ['xoros', 'Χώρος, εξοπλισμός και δεδομένα']] },
+  { id: 'apousia', q: 'Αν έλειπες εσύ για μερικούς μήνες, τι θα γινόταν με τη δουλειά;', opts: [['synexizei', 'Θα συνέχιζε κανονικά'], ['dyskolevei', 'Θα δυσκολευόταν'], ['stamata', 'Θα σταματούσε']] },
+  { id: 'synetairoi', q: 'Έχεις συνεταίρους;', opts: [['oxi', 'Όχι'], ['enas', 'Ναι, έναν'], ['polloi', 'Ναι, περισσότερους']] },
 ]
 const label = (id: string, v: string) => QS.find(q => q.id === id)?.opts.find(([k]) => k === v)?.[1] ?? v
 
@@ -75,6 +73,7 @@ export function BizQuiz() {
         <p>Θα σε καλέσω σύντομα για να τα δούμε μαζί, χωρίς καμία δέσμευση. Θα σου έρθει και email με τα παρακάτω. Από τις απαντήσεις σου, αξίζει να δούμε πρώτα:</p>
         <ul className="sav-know">{look.map(t => <li key={t}>{t}</li>)}</ul>
         <p className="note">{TAX}</p>
+        {(a.apotamieusi_exp === 'nai' || a.apotamieusi_exp === 'isos') && <SavingsChart business init={{ monthly: 300, years: 20, age: 40, freq: 1, esc: 2 }} />}
       </> : <p>Πάρε με απευθείας στο 6989118348 και τα λέμε.</p>}
       <div className="actions"><a className="btn" href="tel:6989118348">Πάρε με τηλέφωνο</a><a className="btn ghost" href={href('epikoinonia')}>Επικοινωνία</a></div>
     </div>
