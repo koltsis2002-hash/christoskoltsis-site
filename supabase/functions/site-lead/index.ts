@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
           cost!.lines.filter((l) => l.need === d).map((l) => esc(`${l.who ? l.who + " " : ""}${l.program}${l.capital ? ` (κεφάλαιο ${l.capital.toLocaleString("el-GR")} €)` : ""} ${eurTg(l.monthly)}`)).join(" · ")).join("\n"),
       only === "apotamieusi" && (() => {
         const sv = sanitizeSavings(answers as Record<string, unknown>)!, r = calcSavings(sv);
-        return `💰 ${sv.budget} €/μήνα × ${sv.years} χρόνια → ~${Math.round(r.fromBudget).toLocaleString("el-GR")} €` + (r.monthly !== null ? ` · στόχος ${sv.target!.toLocaleString("el-GR")} € → ${Math.round(r.monthly)} €/μήνα` : "");
+        return `💰 ${sv.budget} €/μήνα (αύξηση ${sv.esc}%) × ${sv.years} χρόνια → ~${Math.round(r.fromBudget).toLocaleString("el-GR")} €` + (r.monthly !== null ? ` · στόχος ${sv.target!.toLocaleString("el-GR")} € → ${Math.round(r.monthly)} €/μήνα` : "");
       })(),
     ].filter(Boolean).join("\n");
     try {

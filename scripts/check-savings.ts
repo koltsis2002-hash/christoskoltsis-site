@@ -1,0 +1,26 @@
+import { calc, monthlyFor, project, scenarios, SPREADS, yearly, RATE, type Sav } from '../supabase/functions/site-lead/apotamieusi.ts'
+
+const R = Math.round
+const sav = (budget: number, years: number, age: number, freq: number, esc: number, target: number | null = null): Sav => ({ target, years, budget, mode: target ? 'goal' : 'monthly', freq, age, esc })
+let bad = 0
+const eq = (name: string, got: unknown, want: unknown) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`) }
+const trio = (s: Sav, sp = SPREADS[1]) => scenarios(s, sp).map((x) => R(x.fromBudget))
+
+for (const [b, y, a, f, e, paid, lo, mid, hi] of [[200, 20, 35, 1, 2, 58314, 70520, 85976, 105636], [200, 20, 35, 12, 2, 58314, 71314, 87728, 108741], [100, 15, 40, 3, 2, 20752, 22959, 26629, 31002], [300, 30, 30, 1, 5, 239180, 327705, 427134, 568472]]) {
+  const s = sav(b, y, a, f, e)
+  eq(`${b}/${y}/${a}/${f}/${e}`, [R(calc(s).paidIn), ...trio(s)], [paid, lo, mid, hi])
+}
+eq('±1%', [trio(sav(200, 20, 35, 1, 2), 0.01)[0], trio(sav(200, 20, 35, 1, 2), 0.01)[2]], [77787, 95212])
+eq('±4%', [trio(sav(200, 20, 35, 1, 2), 0.04)[0], trio(sav(200, 20, 35, 1, 2), 0.04)[2]], [58330, 130707])
+const g = sav(200, 15, 35, 1, 2, 50000)
+eq('goal 50.000 σε 15', scenarios(g).map((x) => x.monthly), [215, 190, 165])
+eq('goal late 5y', calc(g).delayMonthly, 330)
+const g2 = sav(200, 20, 35, 1, 2, 50000)
+eq('delay shown with 20 years', calc(g2).delayYears, 5)
+eq('delay hidden under 10 left', calc(sav(200, 14, 35, 1, 2, 50000)).delayYears, 0)
+eq('50.000 σε 15, 35 ετών, αργότερα 5 χρόνια (monthlyFor 10 χρόνια, 40 ετών)', monthlyFor(50000, 10, 40, 1, 2), 330)
+eq('yearly rows', yearly(sav(200, 20, 35, 1, 2)).map((r) => [r.y, R(r.paid), R(r.low), R(r.mid), R(r.high)]),
+  [[5, 12490, 12186, 12795, 13431], [10, 26279, 26889, 29629, 32684], [15, 41504, 46383, 53711, 62433], [20, 58314, 70520, 85976, 105636]])
+eq('yearly with 12 years', yearly(sav(200, 12, 35, 1, 2)).map((r) => r.y), [5, 10, 12])
+void project; void RATE
+if (bad) { console.log(bad, 'αποτυχίες'); process.exit(1) } else console.log('Όλοι οι έλεγχοι πέρασαν')
