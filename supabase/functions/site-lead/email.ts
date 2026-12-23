@@ -1,5 +1,5 @@
 import { type A, WORD, letter, rank, reasons, thema } from "./needs.ts";
-import { calc as calcSavings, per as perPay, sanitize as sanitizeSavings, scenarios, yearly } from "./apotamieusi.ts";
+import { TAX as TAX_SHARE, bizSav, calc as calcSavings, per as perPay, planOf, sanitize as sanitizeSavings, scenarios, type Sav, yearly } from "./apotamieusi.ts";
 import { type Kid, MODEL_LABEL, calc } from "./spoudes.ts";
 import { calc as calcPension, sanitize as sanitizePension } from "./syntaxi.ts";
 import { NONE as BIZ_NONE, TAX as BIZ_TAX, findings as bizFindings, sanitize as sanitizeBiz } from "./biz.ts";
@@ -53,6 +53,15 @@ const photoRow = (img: string) =>
 const SOCIAL: [string, string][] = [["Facebook", "https://www.facebook.com/share/1dAr6VsC8o/"], ["Instagram", "https://www.instagram.com/koltsis_advisor/"], ["LinkedIn", "https://www.linkedin.com/in/christos-koltsis"], ["WhatsApp", `https://wa.me/30${PHONE}`]];
 
 const eur = (n: number) => Math.round(n).toLocaleString("el-GR") + " €";
+
+const ordinal = (y: number) => `${y}${y >= 20 && y % 10 === 0 ? "ό" : "ο"} έτος`;
+// How the savings may grow, year by year (ΑΠΟΤΑΜΙΕΥΣΗ and ΕΠΙΧΕΙΡΗΣΕΙΣ)
+function yearTable(s: Sav) {
+  const th = (t: string, right = true) => `<td style="padding:6px 8px;font-size:12px;color:#5c5c5c;${right ? "text-align:right;" : ""}border-bottom:1px solid #e2e2e2">${t}</td>`;
+  const td = (t: string, o = "") => `<td style="padding:7px 8px;font-size:14px;text-align:right;white-space:nowrap;border-bottom:1px solid #eee;${o}">${t}</td>`;
+  return `<div style="font-size:14px;color:#111;font-weight:bold;padding-top:10px">Πώς μπορεί να εξελιχθεί η αξία, με ${eur(planOf(s))} τον μήνα και αύξηση ${s.esc}% κάθε χρόνο</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:6px"><tr>${th("Έτος", false)}${th("Έχεις βάλει")}${th("Χαμηλό")}${th("Μεσαίο")}${th("Υψηλό")}</tr>${yearly(s).map((x) => `<tr><td style="padding:7px 8px;font-size:14px;border-bottom:1px solid #eee">${ordinal(x.y)}</td>${td(eur(x.paid))}${td(eur(x.low))}${td(eur(x.mid), "font-weight:bold;background:#fff4ec")}${td(eur(x.high))}</tr>`).join("")}</table>`;
+}
+const yearText = (s: Sav) => [`Με ${eur(planOf(s))} τον μήνα: έτος · έχεις βάλει · χαμηλό · μεσαίο · υψηλό`, ...yearly(s).map((x) => `${ordinal(x.y)} · ${eur(x.paid)} · ${eur(x.low)} · ${eur(x.mid)} · ${eur(x.high)}`)].join("\n");
 
 // `cost` is passed only when Christos has switched on indicative prices for visitors (secret COST_TO_CLIENT=on)
 export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null) {
@@ -121,18 +130,16 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
     const sc = scenarios(sav), NAMES = ["Χαμηλό σενάριο", "Μεσαίο σενάριο", "Υψηλό σενάριο"];
     const box3 = (title: string, v: (i: number) => string) => `<div style="font-size:14px;color:#111;font-weight:bold;padding-top:10px">${esc(title)}</div><table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${NAMES.map((k, i) => cell(k, v(i), i === 1)).join("")}</tr></table>`;
     const goalV = (i: number) => eur(sc[i].monthly!) + " /μήνα";
-    const yr = bud ? yearly(sav) : [];
-    const th = (t: string, right = true) => `<td style="padding:6px 8px;font-size:12px;color:#5c5c5c;${right ? "text-align:right;" : ""}border-bottom:1px solid #e2e2e2">${t}</td>`;
-    const td = (t: string, o = "") => `<td style="padding:7px 8px;font-size:14px;text-align:right;white-space:nowrap;border-bottom:1px solid #eee;${o}">${t}</td>`;
-    const yTable = bud ? `<div style="font-size:14px;color:#111;font-weight:bold;padding-top:10px">Πώς μπορεί να εξελιχθεί η αξία, με ${eur(sav.budget)} τον μήνα και αύξηση ${sav.esc}% κάθε χρόνο</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:6px"><tr>${th("Έτος", false)}${th("Έχεις βάλει")}${th("Χαμηλό")}${th("Μεσαίο")}${th("Υψηλό")}</tr>${yr.map((x) => `<tr><td style="padding:7px 8px;font-size:14px;border-bottom:1px solid #eee">${x.y}${x.y >= 20 && x.y % 10 === 0 ? "ό" : "ο"} έτος</td>${td(eur(x.paid))}${td(eur(x.low))}${td(eur(x.mid), "font-weight:bold;background:#fff4ec")}${td(eur(x.high))}</tr>`).join("")}</table>` : "";
+    // The table follows the same monthly amount as the chart on the page: what the goal takes, or the visitor's own amount
+    const yTable = yearTable(sav);
     const scTable = (sav.target ? box3("Για τον στόχο σου, τι να βάζεις τον μήνα", goalV) : "") + yTable;
-    const range = [sav.target ? `Για τον στόχο σου χρειάζεσαι από ${eur(sc[2].monthly!)} ως ${eur(sc[0].monthly!)} τον μήνα, ανάλογα με το σενάριο.` : "", bud ? `Με ${eur(sav.budget)} τον μήνα, σε ${yrs} μαζεύεις από περίπου ${eur(sc[0].fromBudget)} ως ${eur(sc[2].fromBudget)}.` : ""].filter(Boolean).join(" ");
+    const range = [sav.target ? `Για τον στόχο σου χρειάζεσαι από ${eur(sc[2].monthly!)} ως ${eur(sc[0].monthly!)} τον μήνα, ανάλογα με το σενάριο.` : "", bud && !sav.target ? `Με ${eur(sav.budget)} τον μήνα, σε ${yrs} μαζεύεις από περίπου ${eur(sc[0].fromBudget)} ως ${eur(sc[2].fromBudget)}.` : ""].filter(Boolean).join(" ");
     const fine = "Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ, το μεσαίο σενάριο απόδοσης και ένα εύρος γύρω από αυτό (χαμηλό και υψηλό), μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Δεν είναι επενδυτική συμβουλή.";
-    const cells = [sav.target && r.monthly !== null ? cell("Ο στόχος σου", eur(sav.target)) + cell("Βάλε στην άκρη", eur(r.monthly) + " /μήνα", true) : "", bud ? cell(`Με ${eur(sav.budget)} /μήνα`, eur(r.fromBudget), !sav.target) : ""].join("");
+    const cells = [sav.target && r.monthly !== null ? cell("Ο στόχος σου", eur(sav.target)) + cell("Βάλε στην άκρη", eur(r.monthly) + " /μήνα", true) : "", bud && !sav.target ? cell(`Με ${eur(sav.budget)} /μήνα`, eur(r.fromBudget), true) : ""].join("");
     savingsHtml = `<tr><td style="padding:14px 32px 4px">${label("Η ΑΠΟΤΑΜΙΕΥΣΗ ΣΟΥ")}<div style="font-size:13px;color:#5c5c5c;padding-bottom:8px">Σε ${esc(yrs)}</div><table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${cells}</tr></table>${scTable}` +
       [range, goal, own].filter(Boolean).map((t) => `<p style="margin:10px 0 0;font-size:15px;line-height:1.6">${esc(t)}</p>`).join("") + (wait ? box(esc(wait)) : "") +
       `<div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">${fine}</div></td></tr>`;
-    savingsText = ["Η αποταμίευσή σου", [sav.target ? NAMES.map((k, i) => `${k}: ${goalV(i)}`).join("\n") : "", bud ? ["Έτος · έχεις βάλει · χαμηλό · μεσαίο · υψηλό", ...yr.map((x) => `${x.y}${x.y >= 20 && x.y % 10 === 0 ? "ό" : "ο"} έτος · ${eur(x.paid)} · ${eur(x.low)} · ${eur(x.mid)} · ${eur(x.high)}`)].join("\n") : ""].filter(Boolean).join("\n\n"), range, goal, own, wait, fine].filter(Boolean).join("\n\n");
+    savingsText = ["Η αποταμίευσή σου", [sav.target ? NAMES.map((k, i) => `${k}: ${goalV(i)}`).join("\n") : "", yearText(sav)].filter(Boolean).join("\n\n"), range, goal, own, wait, fine].filter(Boolean).join("\n\n");
   }
 
   let costHtml = "", costText = "";
@@ -232,7 +239,19 @@ export function buildEmail(lead: Lead, input: unknown, cost: Cost | null = null)
     const items = bizFindings(bizA);
     bizHtml = `<tr><td style="padding:6px 32px 4px">${label("ΤΙ ΑΞΙΖΕΙ ΝΑ ΔΟΥΜΕ ΠΡΩΤΑ")}<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${items.map((t) => `<tr><td width="18" valign="top" style="color:#e56410;font-size:18px;line-height:1.5">•</td><td style="padding:2px 0;font-size:15px;line-height:1.6">${esc(t)}</td></tr>`).join("")}</table>` +
       `<div style="background:#fff4ec;border-left:4px solid #e56410;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px">${esc(BIZ_TAX)}</div></td></tr>`;
+    const bs = bizSav(bizA);
     bizText = ["Τι αξίζει να δούμε πρώτα:", ...items.map((t) => (t === BIZ_NONE ? t : "• " + t)), BIZ_TAX].join("\n");
+    if (bs) {
+      const r = calcSavings(bs), sc = scenarios(bs), tax = r.paidIn * TAX_SHARE, net = r.paidIn - tax;
+      const cell = (k: string, v: string, on = false) => `<td valign="top" style="background:${on ? "#e56410" : "#f6f6f6"};border-radius:12px;padding:12px;font-size:12px;color:${on ? "#111" : "#5c5c5c"}">${k}<br><b style="font-size:18px;color:#111;white-space:nowrap">${v}</b></td>`;
+      const total = `Συνολικό όφελος με το μεσαίο σενάριο: ${eur(r.fromBudget - net)}. Είναι ${eur(r.fromBudget - r.paidIn)} από την αύξηση της αξίας και ${eur(tax)} από τον φόρο που μπορεί να γλιτώσεις. Το πραγματικό κόστος για την επιχείρηση είναι ${eur(net)}.`;
+      const span = `Με χαμηλότερη ή υψηλότερη απόδοση, το συνολικό όφελος είναι από ${eur(sc[0].fromBudget - net)} έως ${eur(sc[2].fromBudget - net)}.`;
+      const fine = "Ενδεικτικός υπολογισμός με τα ποσά που έδωσες εσύ, μετά τις χρεώσεις. Οι αποδόσεις δεν είναι εγγυημένες. Το φορολογικό όφελος εξαρτάται από την επιχείρησή σου και το συμβόλαιο, και το συζητάμε μαζί με τον λογιστή σου. Δεν είναι επενδυτική συμβουλή.";
+      const where = `${eur(bs.budget)} τον μήνα · ${bs.years} χρόνια · ${bs.age} ετών`;
+      bizHtml += `<tr><td style="padding:14px 32px 4px">${label("Η ΑΠΟΤΑΜΙΕΥΣΗ ΤΗΣ ΕΠΙΧΕΙΡΗΣΗΣ ΣΟΥ")}<div style="font-size:13px;color:#5c5c5c;padding-bottom:8px">${esc(where)}</div><table role="presentation" width="100%" cellspacing="8" cellpadding="0"><tr>${cell("Καταβολές", eur(r.paidIn))}${cell("Φόρος που μπορεί να γλιτώσεις", eur(tax))}${cell("Συνολική αξία, μεσαίο σενάριο", eur(r.fromBudget), true)}</tr></table>${yearTable(bs)}` +
+        [total, span].map((t) => `<p style="margin:10px 0 0;font-size:15px;line-height:1.6">${esc(t)}</p>`).join("") + `<div style="font-size:12px;line-height:1.5;color:#777;padding-top:10px">${esc(fine)}</div></td></tr>`;
+      bizText += "\n\n" + [`Η αποταμίευση της επιχείρησής σου (${where})`, `Καταβολές: ${eur(r.paidIn)}\nΦόρος που μπορεί να γλιτώσεις: ${eur(tax)}\nΣυνολική αξία, μεσαίο σενάριο: ${eur(r.fromBudget)}`, yearText(bs), total, span, fine].join("\n\n");
+    }
   }
 
   const steps = (calcDone ? [

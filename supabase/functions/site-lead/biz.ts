@@ -2,7 +2,7 @@
 // so both say the same. No prices and no programmes. Tax questions always go "together with your accountant". No imports on purpose.
 
 export type BizA = Record<string, string | string[]>
-const KEYS = ['apotamieusi_exp', 'eidos', 'atoma', 'synetairoi', 'daneio', 'apousia', 'prosopiko', 'endiaferon']
+const KEYS = ['apotamieusi_exp', 'eidos', 'atoma', 'synetairoi', 'daneio', 'apousia', 'prosopiko', 'endiaferon', 'sav_age', 'sav_monthly', 'sav_years']
 const str = (v: unknown) => String(v ?? '').slice(0, 40)
 
 // Only the known answers, short and plain, from whatever the browser sent

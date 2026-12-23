@@ -3,8 +3,9 @@ import { href } from './routes'
 import { Topic } from './Decks'
 import { ReviewLink } from './Reviews'
 import { type A, type Deck, THEMES, WORD, letter, rank, reasons, scores, str } from '../supabase/functions/site-lead/needs'
-import { calc as calcSavings, per, sanitize as sanitizeSavings, scenarios } from '../supabase/functions/site-lead/apotamieusi'
+import { calc as calcSavings, per, planOf, sanitize as sanitizeSavings, scenarios } from '../supabase/functions/site-lead/apotamieusi'
 import { SavingsChart } from './SavingsChart'
+import { vocative } from './name'
 
 const eur = (n: number) => Math.round(n).toLocaleString('el-GR') + ' €'
 
@@ -157,7 +158,7 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
   const restart = () => { setA({}); setI(0); setPhase('q'); setSent('idle'); scroll() }
 
   if (phase === 'done') {
-    const r = rank(a), L = letter(a), calm = r[0].score < 45, first = f.name.trim().split(' ')[0]
+    const r = rank(a), L = letter(a), calm = r[0].score < 45, first = vocative(f.name)
     // Same figures and sentences as the email: the visitor's own goal and monthly amount (on the full questionnaire only when there is a goal)
     const sv = t === 'apotamieusi' || (!t && r.some(x => x.d === 'apotamieusi')) ? sanitizeSavings(a) : null
     const showBud = !!sv && (t === 'apotamieusi' || sv.mode === 'monthly')
@@ -180,7 +181,8 @@ export function QuizPage({ theme, embedded }: { theme?: Deck; embedded?: boolean
           <p className="small">Χρειάζεσαι από {eur(sc[2].monthly!)} ως {eur(sc[0].monthly!)} τον μήνα, ανάλογα με το σενάριο.</p></>}
         {sv.target && sr.monthly !== null && <p>Για να μαζέψεις {eur(sv.target)} σε {yrs}, χρειάζεται να βάζεις περίπου {eur(sr.monthly)} τον μήνα{sv.freq > 1 && <> ({per(sr.monthly, sv.freq)})</>}. Σε σημερινά χρήματα, τα {eur(sv.target)} τότε αξίζουν περίπου {eur(sr.targetToday!)}.</p>}
         {sr.delayMonthly !== null && <div className="note">Αν ξεκινήσεις {sr.delayYears} {sr.delayYears === 1 ? 'χρόνο' : 'χρόνια'} αργότερα, για τον ίδιο στόχο χρειάζεσαι {eur(sr.delayMonthly)} τον μήνα αντί για {eur(sr.monthly!)}.</div>}
-        <SavingsChart init={{ monthly: Math.min(10000, Math.max(50, Math.round(sv.target && sr.monthly !== null ? sr.monthly : sv.budget))), years: sv.years, age: sv.age, freq: sv.freq, esc: sv.esc }} />
+        {showBud && sv.target && <p>Με τα {eur(sv.budget)} τον μήνα που μου είπες, με αύξηση {sv.esc}% κάθε χρόνο, σε {yrs} μαζεύεις περίπου {eur(sr.fromBudget)}.</p>}
+        <SavingsChart init={{ monthly: planOf(sv), years: sv.years, age: sv.age, freq: sv.freq, esc: sv.esc }} />
       </section>}
       <div className="note">Είναι μια πρώτη εικόνα από τις απαντήσεις σου. Το πρόγραμμα και το κόστος τα βρίσκουμε μαζί, πάνω σε ό,τι σου ταιριάζει.{t && <> Θες να δεις και τις άλλες ανάγκες σου; <a href={href('erotimatologio')}>Κάνε όλο το ερωτηματολόγιο</a>.</>}</div>
       <section className="card letter">
